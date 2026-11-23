@@ -1,0 +1,14 @@
+label,prepared_rows
+BENIGN,70616
+DoS Hulk,12526
+PortScan,8587
+DDoS,6892
+DoS GoldenEye,558
+DoS slowloris,299
+DoS Slowhttptest,293
+Bot,104
+Web Attack - Brute Force,84
+Web Attack - XSS,33
+Infiltration,6
+Heartbleed,1
+Web Attack - SQL Injection,1

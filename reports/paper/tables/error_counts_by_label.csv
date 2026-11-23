@@ -1,0 +1,59 @@
+protocol,model,error,original_label,rows
+grouped,hist_gradient_boosting,false_negative,Bot,11
+grouped,hist_gradient_boosting,false_negative,DDoS,2
+grouped,hist_gradient_boosting,false_negative,DoS GoldenEye,9
+grouped,hist_gradient_boosting,false_negative,DoS Hulk,84
+grouped,hist_gradient_boosting,false_negative,DoS Slowhttptest,4
+grouped,hist_gradient_boosting,false_negative,DoS slowloris,3
+grouped,hist_gradient_boosting,false_negative,PortScan,1
+grouped,hist_gradient_boosting,false_negative,Web Attack - Brute Force,6
+grouped,hist_gradient_boosting,false_negative,Web Attack - XSS,3
+grouped,hist_gradient_boosting,false_positive,BENIGN,33
+grouped,logistic_regression,false_negative,Bot,20
+grouped,logistic_regression,false_negative,DDoS,40
+grouped,logistic_regression,false_negative,DoS GoldenEye,16
+grouped,logistic_regression,false_negative,DoS Hulk,214
+grouped,logistic_regression,false_negative,DoS Slowhttptest,28
+grouped,logistic_regression,false_negative,DoS slowloris,38
+grouped,logistic_regression,false_negative,PortScan,17
+grouped,logistic_regression,false_negative,Web Attack - Brute Force,2
+grouped,logistic_regression,false_positive,BENIGN,742
+grouped,random_forest,false_negative,Bot,8
+grouped,random_forest,false_negative,DDoS,3
+grouped,random_forest,false_negative,DoS GoldenEye,8
+grouped,random_forest,false_negative,DoS Hulk,71
+grouped,random_forest,false_negative,DoS Slowhttptest,8
+grouped,random_forest,false_negative,DoS slowloris,1
+grouped,random_forest,false_negative,PortScan,2
+grouped,random_forest,false_negative,Web Attack - Brute Force,5
+grouped,random_forest,false_positive,BENIGN,46
+standard,hist_gradient_boosting,false_negative,Bot,15
+standard,hist_gradient_boosting,false_negative,DDoS,4
+standard,hist_gradient_boosting,false_negative,DoS GoldenEye,7
+standard,hist_gradient_boosting,false_negative,DoS Hulk,72
+standard,hist_gradient_boosting,false_negative,DoS Slowhttptest,2
+standard,hist_gradient_boosting,false_negative,PortScan,6
+standard,hist_gradient_boosting,false_negative,Web Attack - Brute Force,10
+standard,hist_gradient_boosting,false_negative,Web Attack - XSS,5
+standard,hist_gradient_boosting,false_positive,BENIGN,133
+standard,logistic_regression,false_negative,Bot,25
+standard,logistic_regression,false_negative,DDoS,46
+standard,logistic_regression,false_negative,DoS GoldenEye,24
+standard,logistic_regression,false_negative,DoS Hulk,106
+standard,logistic_regression,false_negative,DoS Slowhttptest,24
+standard,logistic_regression,false_negative,DoS slowloris,23
+standard,logistic_regression,false_negative,Infiltration,1
+standard,logistic_regression,false_negative,PortScan,6
+standard,logistic_regression,false_negative,Web Attack - Brute Force,5
+standard,logistic_regression,false_negative,Web Attack - XSS,1
+standard,logistic_regression,false_positive,BENIGN,1002
+standard,random_forest,false_negative,Bot,14
+standard,random_forest,false_negative,DDoS,8
+standard,random_forest,false_negative,DoS GoldenEye,5
+standard,random_forest,false_negative,DoS Hulk,64
+standard,random_forest,false_negative,DoS Slowhttptest,4
+standard,random_forest,false_negative,Infiltration,1
+standard,random_forest,false_negative,PortScan,5
+standard,random_forest,false_negative,Web Attack - Brute Force,11
+standard,random_forest,false_negative,Web Attack - XSS,6
+standard,random_forest,false_positive,BENIGN,135

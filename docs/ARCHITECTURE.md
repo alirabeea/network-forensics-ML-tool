@@ -1,13 +1,26 @@
-# Planned architecture
+# System architecture
 
-PCAP upload → flow extraction → feature preprocessing → machine-learning classification → forensic analysis dashboard → export.
+The CLI and Streamlit call the same analysis service. The service opens a seekable local upload, checks byte limits and hashes it, reconstructs bidirectional TCP and UDP flows, projects the features to a versioned allowlist, and runs a saved preprocessing/classifier pipeline. It returns a flow table and a capture/run summary. The forensic layer generates a Wireshark endpoint/time filter and CSV, JSON, and HTML exports.
 
-| Stage | Planned responsibility |
-| --- | --- |
-| Upload | The Streamlit app accepts a packet capture for analysis. |
-| Flow extraction | `network_forensics.extraction` converts packets into flows and derives model features. |
-| Preprocessing | `network_forensics.preprocessing` aligns incoming features with the training schema and applies transformations fitted on training data. |
-| Classification | `network_forensics.inference` applies a trained model to classify each flow as benign or malicious. |
-| Forensic analysis and export | `network_forensics.forensics` prepares flow summaries for inspection in the dashboard and export for reporting. |
+| Component | Runtime behavior |
+|---|---|
+| `extraction/capture.py` | Reads classic PCAP microsecond or nanosecond records and PCAPNG sections, per-interface timestamp options, and timestamped packet blocks. Checks lengths before parsing. |
+| `extraction/flows.py` | Uses dpkt for IP/transport decoding. Supports Ethernet and VLAN tags, raw IP, loopback, and Linux cooked capture. Tracks flows by unordered endpoint pair and protocol. |
+| `extraction/schema.py` | Defines the fixed 21-feature order, schema checksum, 120-second legacy timeout, and extractor version. |
+| `preprocessing/schema.py` | Resolves column aliases, rejects missing/conflicting features, coerces numeric fields, and keeps identifiers outside predictive inputs. |
+| `models/` | Fits fold-local preprocessing, tunes classifiers, selects thresholds, and saves a trusted local model with a JSON sidecar. |
+| `evaluation/` | Implements raw/reference alignment, valid binary metrics, held-out evaluation reports, and figures. |
+| `inference/analysis.py` | Checks the model bundle, generates predictions, and records run metadata. |
+| `forensics/report.py` | Escapes HTML, preserves capture and model hashes, and includes evidence pointers and downloadable artifacts. |
 
-`network_forensics.data` will handle dataset loading. The `models` and `evaluation` packages will cover training and model comparison. The current Streamlit entry point displays project status.
+## Flow semantics
+
+Forward follows the first observed packet. A segment expires after a later packet exceeds 120 seconds from its start and an immediately resumed tuple inherits direction. Legacy TCP closes on the first FIN after the opening packet. A FIN can therefore produce a short follow-up segment. No flow depends on header flag *counts* for its prediction. Directional lengths follow legacy transport lengths and can include six bytes of Ethernet minimum-frame padding. The table also records true transport payload bytes separately. Timing uses UTC microseconds. Zero-duration rates are missing and imputed inside the fitted pipeline. Empty directional statistics are zero. Sample standard deviation uses the n−1 denominator with zero for fewer than two observations.
+
+Global packet counters identify records skipped because they could not be decoded, were snaplen-truncated, or used unsupported protocols or link types. Large captures fail explicitly at configured limits. A structurally broken capture stops processing. Packet content is discarded after header and length calculation. Uploads never execute captured bytes and no raw payload is included in findings.
+
+The 21 fields are duration, forward/backward packet counts, directional lengths (sum, extrema, mean, and sample standard deviation), traffic rates, flow interarrival statistics, and directional interarrival totals. Investigative metadata additionally includes active/idle means, header lengths, TCP flags, and aggregate packet-length statistics. Excluded research columns have legacy counting or rounding differences, weak parity evidence, or identifier leakage risk.
+
+## Trust boundary
+
+Model files come from a configured local directory. The loader checks artifact, preprocessing, and extractor versions, feature order, scikit-learn release, fitted class orientation, and SHA-256. A checksum detects changes to the model file relative to its sidecar. The source of each Joblib bundle must be trusted independently. The application binds to loopback by default.

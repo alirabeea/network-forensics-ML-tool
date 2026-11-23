@@ -1,7 +1,37 @@
-# Dataset
+# CIC-IDS2017 provenance
 
-CIC-IDS2017 provides packet captures and labeled flow CSVs generated with CICFlowMeter. The Canadian Institute for Cybersecurity at the University of New Brunswick collected benign and attack traffic from July 3 to July 7, 2017. [Official dataset description](https://www.unb.ca/cic/datasets/ids-2017.html)
+The Canadian Institute for Cybersecurity at the University of New Brunswick produced CIC-IDS2017 from five days of captured lab traffic in July 2017. Original resources include PCAPs and feature tables with benign, brute-force, DoS, DDoS, scan, web, infiltration, bot, and Heartbleed labels. The broader release and its labeling design are described by Sharafaldin et al. [Official dataset](https://www.unb.ca/cic/datasets/ids-2017.html) [Original paper](https://doi.org/10.5220/0006639801080116)
 
-The planned experiments use the labeled flow CSVs. Map benign rows to the benign class and documented attack labels to the malicious class. Inspect the labels, feature schema, duplicate records, and missing or non-finite values before preparing the training and test partitions. Record the feature schema so the PCAP pipeline can produce compatible inputs.
+The publisher offers access through a registration form. The executable acquisition route uses a pinned public mirror of the original release. It verifies the labeled archive's SHA-256 and records source range and hashes for the captures. Original ZIP members remain intact. [Pinned distribution](https://huggingface.co/datasets/bencorn/CICIDS2017/tree/811c007f08d693a8a8b4226c197c138391806ce6)
 
-Keep original files in `data/raw/` and derived datasets in `data/processed/`. Use `data/samples/` for small shareable fixtures.
+| Material | Source and verification |
+|---|---|
+| `GeneratedLabelledFlows.zip` | Original TrafficLabelling CSVs. SHA-256 `7bdbef286f8893f31c6db12105fa097fa5c2dcc6733179037a08129d150ea27a`. |
+| `Monday-bounded.pcapng` | First 67,108,864 bytes of the original Monday file, with only the incomplete final block dropped. SHA-256 `3c9593ed5c99230e2a74645fc380f498953214c99bc6fa1cd42a2373f88b0e9d`. |
+| `Tuesday-bounded.pcapng` | Original bytes 2,000,004,424–2,125,833,543 inclusive plus the first 92 bytes for section/interface headers. The derived capture retained 93,971 packet records. SHA-256 `78b37f6c29880a260c9423399865cf43bc8b65c341567f42cace3a62fc064db2`. |
+
+Use the labeled archive containing identifiers and protocol, `GeneratedLabelledFlows.zip`. The alternate `MachineLearningCSV.zip` distribution omits metadata needed for protocol eligibility and pair validation. Files named `.pcap` by the distribution may contain PCAPNG bytes.
+
+## Cohort and quality rules
+
+The reproducible course sample contains 100,000 eligible TCP/UDP rows drawn with seeded uniform priorities from the six Wednesday through Friday tables. Monday and Tuesday were excluded by CSV filename before sampling and model training. With that holdout design, Tuesday FTP and SSH brute-force classes are outside the training cohort. Headers are normalized to snake case. The documented duplicate forward-header column is outside the feature allowlist. Duplicate modeled headers fail validation. Empty labels are counted and excluded. Unrecognized non-empty labels stop preparation. Recognized labels are canonicalized while the original label text remains separately available. Source row and capture membership are retained for error analysis.
+
+Negative values, infinities, and nonnumeric values become missing. Rows without a coherent positive packet count are excluded. Median imputation, optional log transform, and scaling occur after the split. Invalid rates at zero duration remain missing until imputation. IPs, ports, protocols, timestamps, filenames, row identifiers, and labels are excluded from predictors.
+
+| Prepared label | Rows |
+|---|---:|
+| BENIGN | 70,616 |
+| DoS Hulk | 12,526 |
+| PortScan | 8,587 |
+| DDoS | 6,892 |
+| DoS GoldenEye | 558 |
+| DoS slowloris | 299 |
+| DoS Slowhttptest | 293 |
+| Bot | 104 |
+| Web Attack - Brute Force | 84 |
+| Web Attack - XSS | 33 |
+| Infiltration | 6 |
+| Heartbleed | 1 |
+| Web Attack - SQL Injection | 1 |
+
+The raw counts, exclusions, invalid cells, sample, and hashes are machine-readable in `results/experiments/course/dataset.json`. Synthetic captures are used for deterministic engineering tests only.

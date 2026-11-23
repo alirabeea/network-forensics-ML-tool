@@ -1,53 +1,110 @@
 # Machine Learning for Network Traffic Forensic Analysis
 
-**CS 565 Computer Security final project** · Ali Rabeea and Mitchell Calapai
+Ali Rabeea and Mitchell Calapai · UMass Amherst CS 565 Computer Security
 
-The project will help analysts review packet captures by classifying network flows as benign or malicious and surfacing flows for forensic review.
+This offline research tool reconstructs TCP and UDP flows from raw PCAP or PCAPNG files and ranks them for forensic investigation. Investigators can review endpoints, timing, packet counts, and model scores, then export findings and take an endpoint-and-time filter into Wireshark. Model flags are hypotheses that require independent review.
 
-## Current status
+## Install
 
-The initial scaffold includes an installable Python package, an import test, project documentation, and a Streamlit status page. Dataset preparation, PCAP processing, model training, and forensic analysis are planned.
-
-## Planned analysis
-
-CIC-IDS2017, published by the Canadian Institute for Cybersecurity at the University of New Brunswick, provides packet captures and labeled flow CSVs for benign and attack traffic collected over five days in July 2017. [Official dataset description](https://www.unb.ca/cic/datasets/ids-2017.html)
-
-The planned pipeline is PCAP upload → flow extraction → feature preprocessing → machine-learning classification → forensic analysis dashboard → export. The project will compare Logistic Regression, Random Forest, and Gradient Boosting for binary classification.
-
-## Repository layout
-
-| Path | Purpose |
-| --- | --- |
-| `app/` | Streamlit entry point |
-| `src/network_forensics/` | Python package with modules reserved for the analysis pipeline |
-| `configs/`, `scripts/`, `tests/` | Configuration, reusable commands, and tests |
-| `data/`, `models/`, `results/` | Local datasets, trained models, and experiment outputs |
-| `reports/`, `presentation/` | Course deliverables and forensic reports |
-| `docs/` | [Architecture](docs/ARCHITECTURE.md), [dataset](docs/DATASET.md), [experiments](docs/EXPERIMENTS.md), and [milestones](docs/MILESTONE_STATUS.md) |
-
-## Local setup
-
-Use Python 3.11 or later. From the repository root, create and activate a virtual environment and install the project with its development dependencies.
+Run from the repository root with Python 3.11 or later. The evaluated environment used Python 3.11.17 and scikit-learn 1.9.1. The constraints install the direct dependency versions used for the reported experiments. Serialized models require the exact scikit-learn release recorded in their JSON sidecars.
 
 ```bash
 python3.11 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt
+python -m pip install -r requirements.txt -c configs/experiment-constraints.txt
+python -m pip check
+cs565-forensics --help
+python -m pytest -q
 ```
 
-Launch the Streamlit page.
+## Acquire and prepare CIC-IDS2017
+
+The pinned public mirror contains the original UNB labeled flow archive and captures. Acquisition downloads the archive and two bounded capture excerpts. For an existing official archive, supply its local path to the prepare and reference commands. [UNB dataset and access form](https://www.unb.ca/cic/datasets/ids-2017.html)
+
+```bash
+cs565-forensics acquire --output data/raw --capture Monday --capture Tuesday
+cs565-forensics prepare \
+    --dataset data/raw/GeneratedLabelledFlows.zip \
+    --source-url https://huggingface.co/datasets/bencorn/CICIDS2017/resolve/811c007f08d693a8a8b4226c197c138391806ce6/csvs/GeneratedLabelledFlows.zip \
+    --output data/processed/cic2017-course --limit 100000 --seed 565 \
+    --exclude-capture Monday --exclude-capture Tuesday
+cs565-forensics verify-schema --capture data/raw/Monday-bounded.pcapng \
+    --dataset data/raw/GeneratedLabelledFlows.zip --reference-prefix Monday \
+    --output results/experiments/course/compatibility.json
+```
+
+## Train and evaluate
+
+Both five-fold studies tune Logistic Regression, Random Forest, and Histogram Gradient Boosting. The standard split uses 80/20 stratification. The grouped split targets 80/20 while keeping rounded feature groups together. Training writes six fitted pipelines and their metadata, per-fold search results, split assignments, thresholds, predictions, and timing data. Use a separate prepared dataset with a smaller sample and `--budget 1` for development.
+
+```bash
+cs565-forensics train --prepared data/processed/cic2017-course \
+    --compatibility results/experiments/course/compatibility.json \
+    --output results/experiments/course --models models/course \
+    --protocol both --budget 5 --seed 565 --jobs 1
+
+cs565-forensics evaluate --run results/experiments/course --output results/figures/course
+
+MODEL=$(python -c 'import json; from pathlib import Path; p=Path("models/course"); m=json.loads((p/"recommended.json").read_text()); print(p/m["protocol"]/(m["model"]+".joblib"))')
+
+cs565-forensics evaluate-pcap --capture data/raw/Monday-bounded.pcapng \
+    --dataset data/raw/GeneratedLabelledFlows.zip --model "$MODEL" \
+    --reference-prefix Monday --output results/experiments/course/pcap-monday
+
+cs565-forensics evaluate-pcap --capture data/raw/Tuesday-bounded.pcapng \
+    --dataset data/raw/GeneratedLabelledFlows.zip --model "$MODEL" \
+    --reference-prefix Tuesday --timestamp-resolution minute \
+    --output results/experiments/course/pcap-tuesday
+
+CS565_REAL_TESTS=1 python -m pytest -q
+```
+
+## Analyze a capture
+
+The repository includes the validation-selected Histogram Gradient Boosting pipeline in `models/release/`. The app uses this bundle on a fresh clone. After a local training run it loads the models in `models/course/`.
 
 ```bash
 python -m streamlit run app/main.py
 ```
 
-Run the tests.
+Open the local URL printed by Streamlit. Select a saved model, upload a capture, and click **Analyze capture**. Use the flow table to filter by prediction, protocol, or endpoint and sort by score. **Inspect a flow** shows the endpoints, capture record span, timestamp range, and a copyable Wireshark display filter. **Export** provides both flow CSVs, a JSON summary, and a portable HTML report.
+
+The same pipeline is available without the browser. These commands use the published model and the excerpts acquired above.
 
 ```bash
-python -m pytest
+MODEL=models/release/grouped/hist_gradient_boosting.joblib
+cs565-forensics demo --capture data/raw/Tuesday-bounded.pcapng \
+    --model "$MODEL" --output reports/forensic/runs/tuesday
+
+cs565-forensics analyze --capture data/raw/Monday-bounded.pcapng \
+    --model "$MODEL" --output reports/forensic/runs/monday
+
+cs565-forensics export --analysis reports/forensic/runs/tuesday \
+    --output reports/forensic/runs/tuesday-export
 ```
 
-## Course deadlines
+Override default artifact folders with `CS565_MODELS` or `CS565_RESULTS`. Joblib loads Python objects. Only place artifacts you created or obtained from a trusted source in the local model directory.
 
-- **Mid-project** — November 30, 2026
-- **Final** — December 9, 2026
+## Repository and troubleshooting
+
+| Path | Contents |
+|---|---|
+| `src/network_forensics/` | Capture reader, feature extraction, preprocessing, training, evaluation, and exports |
+| `app/main.py` | Local Streamlit investigation interface |
+| `tests/` | Unit, end-to-end, and opt-in genuine-capture tests |
+| `data/raw/`, `data/processed/` | Local source and prepared data |
+| `models/release/` | Published model, provenance, and validation feature importance |
+| `models/course/`, `results/` | Local training runs and regenerated results |
+| `reports/`, `presentation/` | Paper, forensic exports, slides, and recording materials |
+
+- Missing models require the `verify-schema` and `train` commands. A checksum or version mismatch requires restoring the matching bundle or retraining.
+- Empty, malformed, and packet-record-truncated captures produce explicit errors. Unsupported traffic and snaplen-truncated packets are counted and skipped. Export a complete TCP or UDP capture if no supported flows remain.
+- Analysis accepts up to 128 MiB, 1.5 million packet records, and 150,000 flows. Use size-bounded excerpts for larger captures. Cutting through a session can change the reconstructed features.
+- Inference runs locally and uses the versioned extractor. IPv4 fragments, IPv6 extension chains, and protocols outside TCP/UDP are outside the supported contract.
+- The training traffic comes from a 2017 research environment. New networks, encrypted traffic, incomplete captures, and unseen attack families can change score distributions. An unlabeled upload has no measured detection accuracy.
+
+Published figures and aggregate tables are in `reports/paper/`. Rebuild the paper PDF with `python -m pip install '.[paper]'` and then `python scripts/render_paper.py`. The final presentation and team recording instructions are in `presentation/`.
+
+More details are in [architecture](docs/ARCHITECTURE.md), [dataset provenance](docs/DATASET.md), [experiments](docs/EXPERIMENTS.md), [milestones](docs/MILESTONE_STATUS.md), and [implementation status](docs/IMPLEMENTATION_STATUS.md).
+
+The mid-project deadline is November 30, 2026 at 11:59 PM EST. The final deadline is December 9, 2026 at 11:59 PM EST.

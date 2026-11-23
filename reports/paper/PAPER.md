@@ -1,0 +1,178 @@
+# Machine Learning for Network Traffic Forensic Analysis
+
+Ali Rabeea and Mitchell Calapai · University of Massachusetts Amherst
+
+CS 565 Computer Security · Final project · December 2026
+
+## Abstract
+
+Packet captures preserve evidence that can be reviewed after an incident, but packet-by-packet inspection takes time and requires an investigator to decide where to begin. We developed a local application that reconstructs bidirectional TCP and UDP flows and scores them with supervised classifiers. Training used 100,000 eligible rows from original CIC-IDS2017 labeled flow tables. Five-fold randomized hyperparameter search compared Logistic Regression, Random Forest, and Histogram Gradient Boosting. We contrasted a conventional stratified split with a split that kept rounded feature duplicates together. The model selected on grouped training folds achieved 98.66% malicious-class F1 and 0.23% false-positive rate on 20,001 held-out flows. The validation false-positive constraint was infeasible in that grouped study. Same-capture comparison paired 6,680 extracted Monday flows with original reference rows and verified the 21 modeled features on those pairs. On the independently excluded Monday slice, the system flagged 21 of 6,680 matched benign flows. A second excluded raw slice exposes the risks of transferring tabular scores to a previously unseen attack family. The application supplies ranked leads, timestamps, and Wireshark filters for manual review.
+
+## 1. Introduction
+
+A packet capture can answer questions about the endpoints, timing, and direction of a network event. Investigators examining a long capture usually have to narrow the search by protocol, host, or time before inspecting individual packets. Machine learning can supply a second way to prioritize that work. A classifier trained on aggregate transport behavior can summarize thousands of connections before the investigator reviews the raw evidence.
+
+The unit of analysis is a bidirectional flow segment. This distinction matters because an unusual segment does not identify a malicious packet or confirm a compromise. A flow-level score can help an investigator find candidates and preserve the evidence needed for later inspection. It cannot establish attacker intent or substitute for endpoint logs and a full chronology.
+
+## 2. Research questions
+
+**RQ1.** How effectively can supervised machine learning distinguish benign and malicious flows in the CIC-IDS2017 benchmark?
+
+**RQ2.** Which model offers the best validation balance between malicious-class F1, recall, and false-positive rate?
+
+**RQ3.** How reliably does the chosen model operate on raw captures excluded from training and model selection?
+
+**RQ4.** Which parts of forensic triage can the application assist, and which require manual review?
+
+<!-- pagebreak -->
+## 3. Background and related work
+
+Sharafaldin, Lashkari, and Ghorbani [1] introduced a controlled traffic generation and labeling process for intrusion detection evaluation. The resulting CIC-IDS2017 release [2] contains network captures alongside flow summaries. This makes it possible to study tabular classifiers and then examine whether their feature contract can be reproduced from packets. The lab environment collected background and scheduled attack traffic across five workdays in July 2017.
+
+Engelen, Rimmer, and Joosen [3] identified material errors in the dataset, including legacy TCP termination behavior, flag counts, and labels. Their analysis motivated three choices here. First, we retain the original labels and source rows to make errors traceable. Second, we measure feature agreement by pairing extracted and published flows. Third, we avoid known incompatible feature columns. Our results refer to the original dataset and its label conventions. They do not validate the correctness of every original label.
+
+## 4. Dataset and cohort
+
+We acquired the original TrafficLabelling archive from a pinned public mirror of the publisher's release [2, 8]. The verified archive SHA-256 is `7bdbef286f8893f31c6db12105fa097fa5c2dcc6733179037a08129d150ea27a`. Six Wednesday through Friday tables supplied eligible training and tabular test flows. We excluded Monday and Tuesday by filename before sampling. A seed-565 uniform sample of 100,000 eligible TCP and UDP rows limited memory and repeated model fit time. The full capture days and eligible source distributions remain documented in the run provenance.
+
+| Prepared label | Count | Prepared label | Count |
+|---|---:|---|---:|
+| Benign | 70,616 | DoS GoldenEye | 558 |
+| DoS Hulk | 12,526 | Bot | 104 |
+| PortScan | 8,587 | Web Attack - Brute Force | 84 |
+| DDoS | 6,892 | Web Attack - XSS | 33 |
+| DoS slowloris | 299 | Infiltration | 6 |
+| DoS Slowhttptest | 293 | Heartbleed / Web SQL | 1 each |
+
+The six supplied tables parsed to 2,143,518 records before eligibility checks. Of these, 288,602 lacked a label and 1,063 labeled rows used protocols outside TCP and UDP. Numeric quality checks found 1,093 missing or nonnumeric cells, 3,239 infinite cells, and 2,282 finite negative cells in modeled columns of TCP and UDP candidates. The loader records these counts before sampling. Every recognized attack label maps to 1, while benign maps to 0. Original attack strings and source indices remain available for audit.
+
+The cohort has large classes for some attack families and single-digit counts for others. Its aggregate scores largely reflect the dominant classes. FTP- and SSH-Patator are absent from training because their capture day was reserved for raw evaluation, so they can only inform an out-of-training-family study.
+
+<!-- pagebreak -->
+## 5. Packet capture reconstruction
+
+The Streamlit interface and CLI share the same analysis service. The service checks file integrity and limits, decodes link and transport headers with a bounded parser, groups packets into flows, projects the modeled feature vector, and runs a saved preprocessing and classification pipeline. The result includes a capture fingerprint, counts of skipped records, one row per supported flow, and an investigation report.
+
+Classic PCAP and PCAPNG are recognized by their binary headers. PCAPNG parsing observes section byte order and interface timestamp resolution. IPv4 and uncomplicated IPv6 TCP and UDP are supported. Fragmented packets and IPv6 extension chains are skipped with counts. A capture with broken record framing fails explicitly. For supported records, packet lengths and timing are accumulated incrementally without retaining application payloads. A flow key uses protocol and an unordered endpoint pair. Direction comes from the first observed record, with direction inherited at the legacy duration timeout.
+
+We used the upstream CICFlowMeter repository [4] and the documented v3 behavior [3] to choose framing and feature semantics. The examined upstream command accepts a PCAP file or folder and an output folder, uses jNetPcap, and outputs flow CSV files. Its current TCP handling differs from the version that produced the published labels. Our local adapter deliberately closes a TCP flow on the first FIN after its opening packet and expires a segment after 120 seconds. It includes observed Ethernet minimum-frame padding in the CIC lengths where the original reference does so, while preserving the true payload byte count separately. Timing is measured in microseconds. An undefined byte or packet rate at zero duration becomes missing.
+
+## 6. Compatibility checks
+
+The 21-feature intersection includes directional counts, length sums and statistics, rates, and directional or aggregate interarrival statistics. We exclude the duplicate header-length column, known incompatible flag counts, aggregate length columns with legacy counting differences, and other fields without parity evidence. Packets, times, and endpoint metadata remain accessible for manual inspection.
+
+For the genuine Monday excerpt, we compared directional endpoints, ports, protocol, and starting second to form 6,822 unambiguous candidate pairs. Exact duration and both directional packet counts retained 6,680 pairs, including 1,850 TCP and 4,830 UDP flows. Thus 97.9% of candidate identities passed the structural check. Twenty feature columns had 100% agreement conditional on that cohort, and flow minimum interarrival time differed in four pairs (99.94% agreement). We set relative tolerance to 1e-7 for most calculations and 0.5% for selected rounded IAT fields. The result supports use of the selected features with these capture conventions. Unmatched or ambiguous flows remain outside the paired accuracy analysis.
+
+For a raw reference with only minute resolution, the match also requires exact duration, counts, and directional byte totals, with uniqueness on each side. Other modeled features remain independent parity checks. Timestamps alone are insufficient to transfer a label.
+
+<!-- pagebreak -->
+## 7. Preprocessing and model training
+
+Only the ordered predictive allowlist enters a classifier. Endpoints, ports, timestamps, capture filenames, row IDs, and labels are kept outside the numerical matrix. Numeric coercion converts malformed values and infinities to missing. Negative feature values also become missing. A median imputer estimates values within training data. Logistic Regression applies `log1p` to nonnegative features and standardizes the transformed features. Random Forest and Histogram Gradient Boosting use the imputed original scale. We used scikit-learn pipelines [5] to fit any learned transformation separately inside each fold and save it alongside the classifier.
+
+We considered Logistic Regression as a baseline for tractable comparison. Its search varies C and class weighting. Random Forest varies ensemble size, depth, split and leaf constraints, feature subsampling, and class weights. Histogram Gradient Boosting varies iterations, learning rate, leaf size and count, L2 regularization, and class weights. Each model receives five randomized settings and five training folds. The budget keeps the course run on a student workstation while exploring separate complexity and class-weight choices. Wider searches can use the same CLI and seed.
+
+## 8. Statistical evaluation
+
+The standard study uses an 80,000/20,000 stratified split. The grouped study rounds every model feature to three significant figures and keeps identical rounded vectors together in both holdout and training folds. It selected 79,999 training and 20,001 test rows while preserving approximately the same class prevalence. This separates duplicates and a defined near-duplicate proxy. It can still retain related traffic from the same underlying host, connection, or day across partitions.
+
+Hyperparameters maximize malicious-class F1 at threshold 0.5 across training validation folds. After choosing hyperparameters, we use out-of-fold predictions from the training partition to select a threshold. The comparison prefers a threshold with recall at least 95% and FPR no more than 1%. If this combination is infeasible, it records the failure and selects the highest validation F1 threshold. Among models it prefers a feasible threshold, then validation F1, lower validation FPR, and default-threshold CV F1. The grouped protocol is designated for deployment because it enforces feature identity isolation. No final test labels are used to select the configuration or threshold.
+
+Malicious traffic is the positive class. Precision conditions on flags, recall on attack labels, and false-positive rate on benign labels. F1 is the harmonic mean of precision and recall, while F2 weights recall more heavily. The false-negative rate is the fraction of attacks missed. Average precision summarizes the precision-recall curve, and ROC-AUC summarizes the true-positive and false-positive tradeoff. Metrics with absent denominators are undefined. We compute both default and validation-selected operating points.
+
+<!-- pagebreak -->
+## 9. Held-out results
+
+| Protocol | Model | Threshold | Accuracy | Precision | Recall | F1 | FPR |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Standard | Logistic | 0.6173 | 93.69% | 84.86% | 95.56% | 89.89% | 7.095% |
+| Standard | Random Forest | 0.7375 | 98.74% | 97.71% | 97.99% | 97.85% | 0.956% |
+| Standard | Histogram GB | 0.8716 | 98.73% | 97.74% | 97.94% | 97.84% | 0.942% |
+| Grouped | Logistic | 0.6260 | 94.42% | 88.12% | 93.62% | 90.78% | 5.253% |
+| Grouped | Random Forest | 0.5684 | 99.24% | 99.21% | 98.20% | 98.70% | 0.326% |
+| Grouped | Histogram GB | 0.7542 | 99.22% | 99.43% | 97.91% | 98.66% | 0.234% |
+
+![Figure 1. Malicious-class precision and recall on the grouped holdout. Legend values are average precision.](figures/grouped_pr.png)
+
+The standard validation selected Random Forest with 97.39% out-of-fold F1. The grouped validation selected Histogram Gradient Boosting with 97.53% out-of-fold F1, versus 97.47% for Random Forest. No grouped candidate threshold met both desired validation constraints. At its selected threshold the chosen model had 98.33% OOF recall and 1.38% OOF FPR. On the grouped holdout the fitted model had F2 0.9821, average precision 0.9992, ROC-AUC 0.9997, and 2.09% FNR. The reported held-out difference between the tree ensembles is small. It does not change the training-based choice.
+
+The grouped boosting fit, search, and OOF threshold scoring took 92.1 seconds. The equivalent grouped forest stage took 260.4 seconds. Grouped boosting scored 20,001 tabular flows in 0.052 seconds in that run. These times are single-environment observations and omit feature extraction. The process high-water RSS was approximately 842 MiB. Optimum settings, default thresholds, runtime CSVs, and other curves remain in the experiment artifacts.
+
+<!-- pagebreak -->
+## 10. Duplicate leakage and operating tradeoffs
+
+The prepared cohort contained 75,336 distinct exact feature vectors and 73,602 distinct rounded vectors. Excess exact duplicates were 24.66% of all rows. There were 199 exact feature groups with conflicting binary labels. The standard holdout shared exact vectors with training for 5,207 of 20,000 rows and rounded groups for 5,651. The grouped holdout shared zero in either category. Grouping changed the examples in the holdout, and tree scores were slightly higher in this grouped test. That comparison demonstrates sensitivity to the partition and supplies no basis for assuming that duplicates alone caused optimistic scores. Both tabular holdouts still draw from the same measured lab sessions.
+
+The selected threshold on grouped boosting reduced holdout false positives from 79 to 33 and increased missed attacks from 59 to 123. Holdout F1 at 0.5 was 98.83%. Threshold selection took place without those labels. The held-out default threshold is useful context for explaining the operational cost of the higher, preselected threshold.
+
+![Figure 2. Validation permutation importance for the deployed model. Whiskers show dispersion over three repeats.](figures/grouped_importance.png)
+
+## 11. Error cases
+
+The highest-scoring benign holdout example (Wednesday source row 376,052) scored 0.9998. It included 5 forward and 6 backward packets over 77,881 microseconds, and 10,427 CIC length bytes in the backward direction compared with 367 forward. The pronounced size asymmetry is worth checking against the underlying service and peer history. These observations do not isolate the cause of the score. In an investigation, a strong benign outlier can waste review time if ranked without service and host context.
+
+The model missed 123 attack-labeled holdout flows. Examples include 84 DoS Hulk, 11 Bot, 9 DoS GoldenEye, and 6 web brute force. A Friday morning Bot-labeled row (113,098) scored 0.0138. It consisted of one forward and one backward packet over 99 microseconds and recorded six CIC length bytes per direction. A very short segment can contain little behavioral information and can resemble commonplace traffic after legacy padding. The predictor also lacks session history and host context. Analysts should correlate related connections and independent telemetry even when individual scores are low.
+
+<!-- pagebreak -->
+## 12. End-to-end raw capture evaluation
+
+We passed the same selected model and threshold directly into the production capture pipeline. The original Monday and Tuesday files were excluded before any tabular fitting, tuning, or model selection. Downloaded byte ranges preserve original packet bytes. Incomplete final records are removed. A selected non-prefix slice also carries the original PCAPNG section and interface headers. The cutoff can truncate the lifetime of flows near interval boundaries.
+
+| Raw capture | Packets | Extracted TCP/UDP flows | Paired labels | Paired outcomes |
+|---|---:|---:|---:|---|
+| Monday | 109,931 | 7,914 | 6,680 benign | 6,659 TN and 21 FP |
+| Tuesday | 93,971 | 454 | 105 benign and 14 FTP-Patator | 105 TN and 14 FN |
+
+Monday paired coverage was 84.41%. Its paired false-positive rate was 0.314%, compared with 0.449% at threshold 0.5. No malicious labels were available in that slice, so it cannot estimate attack recall or ROC-AUC. Extraction took 0.81 seconds in one CLI run. The same run skipped 2,740 unsupported records with no malformed or snaplen-truncated records. On all 7,914 Monday flow predictions, the application flagged 71. Those unlabeled-upload results represent the triage workload, while the 21 false positives come only from paired reference labels.
+
+Tuesday paired 119 flows (26.21% of the extracted flows), including 105 original benign labels and 14 FTP-Patator labels. All independently checked features met the parity gate. One rate measurement differed in the paired cohort. The deployed model missed all 14 paired attack flows at both the selected threshold and 0.5. It flagged none of the paired benign flows. Average precision was 0.627 and ROC-AUC 0.959, so the ranking retained signal even though those fixed thresholds found no paired attacks. The application flagged 27 of all 454 extracted flows, all outside the paired cohort. Extraction took 0.69 seconds in the demonstration run and skipped 42 unsupported records. The lower pairing coverage and small attack count mean this result describes the slice, not the full Tuesday capture.
+
+## 13. Investigative use
+
+The dashboard shows capture metadata, extraction coverage, and the selected model. A reviewer sorts by model score, filters by protocol and endpoints, and examines the relevant size and timing fields. Each row includes UTC capture bounds, endpoint ports, and first and last observed record ordinals. The application creates a Wireshark display filter with both endpoint directions and inclusive timestamp bounds [6]. Other records may fall inside the ordinal range. A filter narrows the evidence review and does not establish that every matching packet belongs to an attack.
+
+The file hashes, model identifier, settings, and time range can accompany the exported CSV/JSON and HTML findings. The investigator can verify the original capture and compare it with endpoint logs, host context, and surrounding flows. Scores are uncalibrated rankings. Global permutation importance describes associations on validation data and offers no individual causal explanation. This use follows established forensic practice of preserving and examining original evidence [7].
+
+<!-- pagebreak -->
+## 14. Threats to validity and limitations
+
+**Dataset age and coverage.** CIC-IDS2017 is a controlled 2017 study. It reflects a specific capture setup, application mix, and attack schedule. Modern encrypted traffic exposes fewer visible details to an investigator and different statistical behavior to a classifier. Its training classes cannot represent unknown attack families or every benign workload.
+
+**Ground truth.** Original labels are evidence supplied by the dataset, with documented errors in timing, flow termination, and direction-sensitive assignment [3]. We preserve them for reproducibility. Exact agreement on anchored feature fields confirms the matching gate rather than an independent percentage. Agreement on remaining fields provides the stronger parity check. A capture excerpt can omit part of a connection, and label pairing favors flows complete enough to match. Accuracy on paired rows does not describe all extracted flows.
+
+**Dependence and class imbalance.** Rounded grouping prevents observed feature overlap. It does not isolate every relationship among hosts, ports, applications, and time periods. Capture-day holdout is a stronger shift, but two bounded slices provide limited evidence. The two-class slice samples one attack family, and rare tabular classes yield unstable rates. We report aggregate and per-family errors together to prevent common classes from masking the tail.
+
+**Transport visibility and score meaning.** Unseen link types, malformed or truncated records, unsupported protocols, NAT, encryption, and missing packets can change coverage or interpretations. We preserve packet ordinal spans and endpoints, while the detector uses flow behavior extracted from the available packet records. Model scores should be treated as prioritization signals. High scores do not confirm malicious behavior, and low scores do not rule it out.
+
+## 15. Conclusions and future work
+
+**RQ1 and RQ2.** Both tree ensembles scored strongly on the original tabular cohorts. Grouped validation selected Histogram Gradient Boosting, which reached 98.66% F1 on the corresponding held-out set. The validation constraint remained infeasible at the tested settings. The selected threshold reduced benign alerts on the held-out table, with a measurable recall cost.
+
+**RQ3.** Byte-level parsing and paired feature comparisons supported the deployed 21-feature schema in the bounded original captures. Monday demonstrated low false-positive behavior on paired benign flows. Tuesday tests a previously unseen attack family, where the held-out tabular score is a poor substitute for raw-capture evaluation.
+
+**RQ4.** The app shortens the path from a packet capture to a reviewable list of flows. Stronger evidence requires correlation with the original packet stream and independent logs. Future tests should evaluate multiple environments, use capture-group and family holdouts, and assess calibration and threshold stability before operational deployment.
+
+<!-- pagebreak -->
+## References
+
+[1] I. Sharafaldin, A. H. Lashkari, and A. A. Ghorbani. “Toward Generating a New Intrusion Detection Dataset and Intrusion Traffic Characterization.” ICISSP, 2018, pp. 108–116. [DOI](https://doi.org/10.5220/0006639801080116)
+
+[2] Canadian Institute for Cybersecurity, University of New Brunswick. “Intrusion Detection Evaluation Dataset (CIC-IDS2017).” [Publisher](https://www.unb.ca/cic/datasets/ids-2017.html)
+
+[3] G. Engelen, V. Rimmer, and W. Joosen. “Troubleshooting an Intrusion Detection Dataset: the CICIDS2017 Case Study.” IEEE Security and Privacy Workshops, 2021, pp. 7–12. [DOI](https://doi.org/10.1109/SPW53761.2021.00009) [Extended documentation](https://intrusion-detection.distrinet-research.be/WTMC2021/extended_doc.html)
+
+[4] A. H. Lashkari et al. CICFlowMeter, upstream source inspected at commit `98a5ebad0df579cc8b43eedd3421b3ae87699901`. [Repository](https://github.com/ahlashkari/CICFlowMeter/tree/98a5ebad0df579cc8b43eedd3421b3ae87699901)
+
+[5] F. Pedregosa et al. “Scikit-learn: Machine Learning in Python.” Journal of Machine Learning Research, 12, 2011, pp. 2825–2830. [JMLR](https://jmlr.org/papers/v12/pedregosa11a.html)
+
+[6] Wireshark Foundation. Wireshark User’s Guide, “Building Display Filter Expressions.” [User guide](https://www.wireshark.org/docs/wsug_html_chunked/ChWorkBuildDisplayFilterSection.html)
+
+[7] K. Kent, S. Chevalier, T. Grance, and H. Dang. Guide to Integrating Forensic Techniques into Incident Response. NIST SP 800-86, 2006. [DOI](https://doi.org/10.6028/NIST.SP.800-86)
+
+[8] bencorn. CICIDS2017 mirror of the original Canadian Institute for Cybersecurity artifacts. Revision `811c007f08d693a8a8b4226c197c138391806ce6`. [Pinned archive and captures](https://huggingface.co/datasets/bencorn/CICIDS2017/tree/811c007f08d693a8a8b4226c197c138391806ce6)
+
+## Reproducibility
+
+The repository README supplies the commands for acquisition, preparation, reference comparison, experiments, and inference. The study uses random seed 565. Original acquisition hashes and study selection are recorded in the output JSON. Model sidecars record the software environment and feature checksum. Rebuilding the figures from the saved scores checks the numerical agreement with the exported metrics. The artifact directory contains separate raw evaluation results, including the full counts, comparison coverage, exclusion rules, and timings.
+
+Engineering tests use small synthetic packet fixtures for deterministic framing, timing, export, and error-handling checks. Separate integration tests replay the genuine bytes above with the real fitted model. Synthetic outputs do not contribute to any result presented in this paper.

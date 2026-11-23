@@ -1,8 +1,29 @@
-# Milestones
+# CS 565 Gradescope milestone coverage
 
-| Milestone | Due date | Planned goals |
-| --- | --- | --- |
-| Mid-project | November 30, 2026 | Prepare CIC-IDS2017 flow data, establish preprocessing and the evaluation protocol, and run baseline classifier experiments. |
-| Final | December 9, 2026 | Complete the PCAP-to-export workflow, compare the three classifiers on held-out data, and prepare the final report and presentation. |
+Ali Rabeea and Mitchell Calapai · UMass Amherst CS 565 Computer Security
 
-The initial milestone covers repository setup, the installable package, the Streamlit status page, and the import tests. The milestone goals above are based on the course project scope and dates supplied for this setup.
+The README gives exact commands with data and artifact paths. Both captures are original CIC-IDS2017 packet bytes in bounded PCAPNG files. The separate mid-project demonstration is the CLI `demo` command and its report. The final presentation adds the browser workflow, scientific comparisons, error analysis, and the investigation artifacts.
+
+## Mid-project · November 30, 2026 at 11:59 PM EST
+
+| Approved goal | Implementation | Verification | Observed status |
+|---|---|---|---|
+| Complete PCAP-to-classifier pipeline | `extraction/flows.py`, `inference/analysis.py` | `cs565-forensics demo`; `CS565_REAL_TESTS=1 python -m pytest -q` | Classified flows from original Tuesday bytes through to export. |
+| Accept raw PCAP input | `extraction/capture.py`, `app/main.py` | Classic PCAP and PCAPNG tests; genuine Monday and Tuesday browser uploads | Both binary formats supported. Both original PCAPNG files uploaded and analyzed. |
+| Extract bidirectional network flows | `extraction/flows.py` | `verify-schema`; genuine integration tests | Monday reconstructed 7,914 flows from 109,931 records. Tuesday reconstructed 454 from 93,971. |
+| Preprocess and extract model-compatible features | `extraction/schema.py`, `preprocessing/schema.py`, `evaluation/compatibility.py` | `cs565-forensics verify-schema` | The 21-feature gate passed on 6,680 original Monday reference pairs and 119 Tuesday pairs. |
+| Feed features to a trained classifier | `models/artifacts.py`, `inference/analysis.py` | `cs565-forensics analyze`; browser demo | The selected saved grouped boosting pipeline loaded and produced scores on both captures. |
+| Output actual classification results | `inference/analysis.py`, `forensics/report.py` | `cs565-forensics demo`; inspect both CSVs and `summary.json` | Tuesday produced 427 benign predictions and 27 suspicious predictions for forensic review. |
+| Optimize malicious-class F1 | `evaluation/metrics.py`, `models/training.py` | `cs565-forensics train`; `grouped/hist_gradient_boosting_metrics.json` | Grouped validation selected boosting with 97.53% OOF F1 at threshold 0.754194. |
+| Tune model hyperparameters | `models/training.py` | Six `*_search.csv` files in the standard and grouped run folders | Three classifiers, five randomized candidates and five training folds per candidate in both protocols. |
+
+## Final · December 9, 2026 at 11:59 PM EST
+
+| Approved goal | Implementation or deliverable | Verification | Observed status |
+|---|---|---|---|
+| Support other compatible PCAP files | `extraction/capture.py`, `tests/integration/test_workflow.py` | Genuine Monday and Tuesday integration tests; classic PCAP tests | Both original capture days exercised. Tuesday produced identical flows after recontainerizing the genuine packets as classic PCAP. |
+| Build a functional interface | `app/main.py`, `scripts/record_demo.py` | Browser workflow on both original excerpts | Upload, extraction, ranking, inspection, Wireshark filter, and browser downloads verified. |
+| Minimize false-positive rates | `evaluation/metrics.py`, `evaluation/pcap.py` | Default and selected confusion counts | Grouped holdout false positives fell from 79 to 33. Monday paired false positives fell from 30 to 21. The 1% FPR and 95% recall constraint was infeasible in grouped validation. |
+| Evaluate performance and generalization | `evaluation/reporting.py`, `evaluation/pcap.py` | `cs565-forensics evaluate`; both `evaluate-pcap` runs | Standard/grouped comparisons, confusion counts, PR/ROC, timing, and validation importance generated. Tuesday missed all 14 paired unseen FTP-Patator flows. |
+| Produce the research paper | `reports/paper/PAPER.md`, `reports/paper/CS565-Research-Paper.pdf` | `python scripts/render_paper.py` | Nine pages, with genuine experiments, error cases, and measured limitations. |
+| Prepare and record the final video report | `presentation/CS565-Final-Presentation.pptx`, `presentation/NARRATION.md`, `presentation/CS565-Live-Demo.webm` | Replay the actual browser recording and follow the narration guide | Recorded demonstration and presentation package available. The team still needs to record narration, confirm individual contributions, and submit the final video. |

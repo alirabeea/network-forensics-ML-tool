@@ -13,6 +13,10 @@ authors = [
     { name = "Mitchell Calapai" },
 ]
 dependencies = [
+    "dpkt>=1.9.8,<2",
+    "pyarrow>=15,<28",
+    "scipy>=1.11,<2",
+    "threadpoolctl>=3.2,<4",
     "numpy>=1.26,<3",
     "pandas>=2.2,<3",
     "scikit-learn>=1.5,<2",
@@ -22,8 +26,12 @@ dependencies = [
     "joblib>=1.4,<2",
 ]
 
+[project.scripts]
+cs565-forensics = "network_forensics.cli:main"
+
 [project.optional-dependencies]
 dev = ["pytest>=8,<10"]
+paper = ["reportlab>=4,<5"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -31,3 +39,4 @@ namespaces = false
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = ["real_data: uses the optional genuine CIC-IDS2017 materials and trained artifacts"]

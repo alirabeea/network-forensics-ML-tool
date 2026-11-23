@@ -1,0 +1,4 @@
+{
+  "protocol": "grouped",
+  "model": "hist_gradient_boosting"
+}

@@ -45,6 +45,7 @@ Thumbs.db
 /models/**/*.pth
 /models/**/*.h5
 /models/**/*.keras
+!/models/release/grouped/hist_gradient_boosting.joblib
 
 # Generated experiments and temporary reports
 /results/metrics/*
@@ -61,3 +62,10 @@ Thumbs.db
 /.runtime/
 /logs/
 *.log
+
+# Local model bundles and forensic runs
+/models/course/
+/reports/forensic/runs/
+/presentation/.build/
+/tmp/slides/
+/tmp/pdfs/
