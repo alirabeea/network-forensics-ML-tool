@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cs565-network-forensics-ml"
+version = "0.1.0"
+description = "Machine learning for network traffic forensic analysis"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [
+    { name = "Ali Rabeea" },
+    { name = "Mitchell Calapai" },
+]
+dependencies = [
+    "numpy>=1.26,<3",
+    "pandas>=2.2,<3",
+    "scikit-learn>=1.5,<2",
+    "streamlit>=1.41,<2",
+    "matplotlib>=3.8,<4",
+    "plotly>=5.24,<7",
+    "joblib>=1.4,<2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+namespaces = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

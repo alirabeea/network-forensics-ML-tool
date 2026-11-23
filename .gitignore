@@ -1,0 +1,63 @@
+# Python bytecode, build output, and test caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+/build/
+/dist/
+.pytest_cache/
+.coverage
+/htmlcov/
+
+# Local environments and secrets
+.venv/
+venv/
+env/
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+/.streamlit/secrets.toml
+
+# Editor and operating system files
+/.idea/
+/.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Datasets and packet captures
+/data/raw/*
+!/data/raw/.gitkeep
+/data/processed/*
+!/data/processed/.gitkeep
+*.[pP][cC][aA][pP]
+*.[pP][cC][aA][pP][nN][gG]
+*.[pP][cC][aA][pP].gz
+*.[pP][cC][aA][pP][nN][gG].gz
+
+# Serialized model artifacts
+/models/**/*.joblib
+/models/**/*.pkl
+/models/**/*.pickle
+/models/**/*.onnx
+/models/**/*.pt
+/models/**/*.pth
+/models/**/*.h5
+/models/**/*.keras
+
+# Generated experiments and temporary reports
+/results/metrics/*
+!/results/metrics/.gitkeep
+/results/figures/*
+!/results/figures/.gitkeep
+/results/experiments/*
+!/results/experiments/.gitkeep
+/reports/**/tmp/
+*.tmp
+
+# Application runtime files
+/.cache/
+/.runtime/
+/logs/
+*.log
