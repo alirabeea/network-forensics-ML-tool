@@ -1,182 +1,246 @@
-"""Local Streamlit workflow for investigating previously collected captures."""
+"""Local capture analysis and forensic review workspace."""
 
+from dataclasses import dataclass
 import json
 import logging
 import os
 from pathlib import Path
 
-import pandas as pd
-import plotly.express as px
 import streamlit as st
 
-from network_forensics.extraction.flows import MAX_BYTES
-from network_forensics.extraction.schema import FEATURES
-from network_forensics.forensics.report import export_payloads, wireshark_filter
-from network_forensics.inference.analysis import analyze
+from app import views
+from network_forensics.extraction.flows import MAX_BYTES, MAX_FLOWS, MAX_PACKETS
+from network_forensics.inference.analysis import CaptureAnalysis, ModelRequest, analyze_models
 from network_forensics.models.artifacts import load_model, read_metadata
 
 ROOT = Path(__file__).resolve().parents[1]
+TITLE = "Network Forensics"
 LOGGER = logging.getLogger(__name__)
-TITLE = "Machine Learning for Network Traffic Forensic Analysis"
-COURSE_MODELS = ROOT / "models" / "course"
-RELEASE_MODELS = ROOT / "models" / "release"
-default_models = COURSE_MODELS if (COURSE_MODELS / "recommended.json").is_file() else RELEASE_MODELS
-MODELS = Path(os.environ.get("CS565_MODELS", default_models))
-default_results = RELEASE_MODELS if MODELS.resolve() == RELEASE_MODELS else ROOT / "results" / "experiments" / "course"
-RESULTS = Path(os.environ.get("CS565_RESULTS", default_results))
-LABELS = {"logistic_regression": "Logistic Regression", "random_forest": "Random Forest",
-          "hist_gradient_boosting": "Histogram Gradient Boosting"}
-TABLE = {
-    "flow_id": "Flow", "classification": "Prediction", "model_score": "Score",
-    "source_ip": "Source IP", "source_port": "Source port", "destination_ip": "Destination IP",
-    "destination_port": "Destination port", "protocol": "Protocol", "start_time": "Start (UTC)",
-    "flow_duration": "Duration (µs)", "total_fwd_packets": "Forward packets",
-    "total_backward_packets": "Backward packets", "cic_payload_bytes": "CIC length bytes",
-    "transport_payload_bytes": "Transport payload bytes",
+RELEASE = ROOT / "models" / "release"
+MODELS = Path(os.environ.get("CS565_MODELS", RELEASE)).resolve()
+DEFAULT_RESULTS = RELEASE if MODELS == RELEASE else ROOT / "results" / "experiments" / "course"
+RESULTS = Path(os.environ.get("CS565_RESULTS", DEFAULT_RESULTS))
+PAPER = ROOT / "reports" / "paper"
+
+PAGES = {
+    "Overview": ":material/home:",
+    "Capture analysis": ":material/monitoring:",
+    "Flow explorer": ":material/table_rows:",
+    "Flow investigation": ":material/travel_explore:",
+    "Model performance": ":material/query_stats:",
+    "Export and reports": ":material/description:",
 }
 
 
-@st.cache_resource(show_spinner=False, ttl=1800)
-def cached_model(path, model_mtime, metadata_mtime):
+@dataclass
+class Run:
+    number: int
+    batch: CaptureAnalysis
+    flow_id: str | None = None
+
+
+def _read_json(path, default=None):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return default
+
+
+def discover(directory):
+    available, unavailable = {}, {}
+    for path in sorted(directory.glob("*/*.joblib")):
+        key = f"{path.parent.name}/{path.stem}"
+        try:
+            metadata = read_metadata(path)
+            if key != f"{metadata['protocol']}/{metadata['model']}":
+                raise ValueError("Model identity does not match its bundle path.")
+            available[key] = (path, metadata)
+        except (KeyError, ValueError, OSError) as error:
+            unavailable[key] = str(error)
+    return available, unavailable
+
+
+@st.cache_resource(show_spinner=False, max_entries=8, ttl=1800)
+def _cached_model(path, artifact_version, metadata_version):
     return load_model(path)
 
 
-@st.cache_data(show_spinner=False, max_entries=1)
-def cached_payloads(analysis):
-    return export_payloads(analysis)
+def _load(path):
+    return _cached_model(str(path), path.stat().st_mtime_ns, path.with_suffix(".json").stat().st_mtime_ns)
 
 
-def discover():
-    found = {}
-    for path in sorted(MODELS.glob("*/*.joblib")):
-        try:
-            found[path] = read_metadata(path)
-        except (ValueError, OSError) as exc:
-            LOGGER.warning("Model %s unavailable: %s", path.name, exc)
-    return found
+def _page(name):
+    st.session_state["page"] = name
 
 
-def capture_view(result):
-    summary, flows = result.summary, result.flows
-    st.subheader(summary["filename"])
-    st.caption(
-        f"{summary['format']} • {summary['capture_start']} to {summary['capture_end']} • "
-        f"{LABELS.get(summary['model'], summary['model'])} ({summary['protocol']}) • "
-        f"threshold {summary['threshold']:.5f}"
+def _activate(number):
+    st.session_state["active_run"] = number
+    _page("Capture analysis")
+
+
+def _profile_threshold(evidence, key, meta, profile):
+    if profile == "Validated default":
+        return None
+    if profile == "Default 0.5":
+        return 0.5
+    protocol, name = key.split("/", 1)
+    model = evidence.get("protocols", {}).get(protocol, {}).get("models", {}).get(name, {})
+    entry = model.get("profiles", {}).get(profile)
+    if model.get("artifact_sha256") != meta["sha256"] or entry is None:
+        raise ValueError(f"{profile} is unavailable for {views.model_label(key)}.")
+    return entry["threshold"]
+
+
+def _sidebar(active):
+    with st.sidebar:
+        st.html(
+            '<div class="brand"><span class="brand-mark" aria-hidden="true"></span>'
+            '<div><strong>Network Forensics</strong><small>CS 565 · Capture workspace</small></div></div>'
+        )
+        for name, icon in PAGES.items():
+            st.button(name, icon=icon, key=f"nav_{name}", width="stretch",
+                      type="primary" if name == st.session_state["page"] else "secondary",
+                      on_click=_page, args=(name,))
+        st.divider()
+        st.markdown(":material/lock: **Local processing**")
+        if active:
+            first = next(iter(active.batch.models.values())).summary
+            st.caption(f"Active capture · {first['filename']}")
+            st.caption(f"{first['flows']:,} flows · {len(active.batch.models)} model(s)")
+        else:
+            st.caption("Upload a capture to start an investigation.")
+
+
+def overview(evidence):
+    st.html(
+        '<section class="hero"><div class="eyebrow">Offline packet capture analysis</div>'
+        '<h1>Investigate network traffic</h1>'
+        '<p>Turn a packet capture into a searchable flow record. Compare model predictions, inspect connections, '
+        'and export findings with Wireshark filters.</p></section>'
     )
-    metrics = st.columns(5)
-    metrics[0].metric("Packets read", f"{summary['packets']:,}")
-    metrics[1].metric("Flows", f"{summary['flows']:,}")
-    metrics[2].metric("Benign", f"{summary['benign']:,}")
-    metrics[3].metric("Suspicious", f"{summary['suspicious']:,}")
-    metrics[4].metric("Flagged", f"{summary['flagged_fraction']:.2%}")
-    st.caption(
-        f"{summary['unsupported_packets']:,} unsupported packets · {summary['malformed_packets']:,} malformed · "
-        f"{summary['truncated_packets']:,} snaplen-truncated · "
-        f"extraction {summary['extraction_seconds']:.2f} s · inference {summary['inference_seconds']:.3f} s"
-    )
-    with st.expander("Capture provenance"):
-        st.json({key: value for key, value in summary.items() if key != "scope"})
-    st.caption("Suspicious flows are model predictions that require investigator review. Scores are uncalibrated.")
-    view, inspect, export = st.tabs(["Flow table", "Inspect a flow", "Export"])
-    with view:
-        timeline = flows.assign(minute=pd.to_datetime(flows["start_time"], utc=True, errors="coerce").dt.floor("min"))
-        series = timeline.groupby(["minute", "classification"]).size().rename("Flows").reset_index()
-        figure = px.bar(
-            series, x="minute", y="Flows", color="classification", labels={"minute": "UTC", "classification": "Prediction"},
-            color_discrete_map={"Benign": "#3364a0", "Suspicious": "#b44822"}, height=275,
+    available, unavailable = discover(MODELS)
+    with st.container(key="overview_inputs"):
+        upload_col, model_col = st.columns([1.19, 1])
+    with upload_col.container(border=True, key="upload_panel"):
+        st.subheader("Upload a capture")
+        capture = st.file_uploader("Packet capture", type=["pcap", "pcapng"], label_visibility="collapsed")
+        st.caption(f"PCAP or PCAPNG · up to {MAX_BYTES // 1024**2} MiB · TCP and UDP")
+        if capture:
+            st.caption(f"Ready · {capture.size:,} bytes")
+    requested = []
+    with model_col.container(border=True, key="model_panel"):
+        st.subheader("Choose analysis models")
+        recommendation = _read_json(MODELS / "recommended.json", {})
+        suggested = f"{recommendation.get('protocol')}/{recommendation.get('model')}"
+        if not available:
+            st.error("No compatible model bundle was found. Check the model directory and scikit-learn version.")
+        else:
+            options = list(available)
+            index = options.index(suggested) if suggested in options else 0
+            selected = st.selectbox(
+                "Primary model", options, index=index, key="primary_model",
+                format_func=lambda key: views.model_label(key) + (" · Recommended" if key == suggested else ""),
+            )
+            additional = st.pills(
+                "Compare with", [key for key in options if key != selected], selection_mode="multi",
+                format_func=views.model_label, key=f"comparison_{selected}",
+            ) if len(options) > 1 else []
+            keys = [selected, *additional]
+            profiles = ["Validated default", "Default 0.5"]
+            for name in ("Maximize F1", "Lower false positives", "Higher recall"):
+                try:
+                    for key in keys:
+                        _profile_threshold(evidence, key, available[key][1], name)
+                except ValueError:
+                    continue
+                profiles.append(name)
+            profile = st.selectbox("Operating point", profiles, help="Each model uses its own threshold for this policy.")
+            for key in keys:
+                path, meta = available[key]
+                threshold = _profile_threshold(evidence, key, meta, profile)
+                requested.append(ModelRequest(key, path, threshold, profile))
+            st.caption(f"{len(keys)} selected · {len(available)} compatible models · 21 input features per flow")
+        if unavailable:
+            with st.expander("Unavailable model bundles"):
+                for key, problem in unavailable.items():
+                    st.error(f"{key} · {problem}")
+    if st.button("Analyze Capture", type="primary", width="stretch", icon=":material/play_arrow:",
+                 disabled=capture is None or not requested):
+        _run_capture(capture, requested)
+    if st.session_state["runs"]:
+        st.subheader("Recent analyses")
+        for run in st.session_state["runs"]:
+            summary = next(iter(run.batch.models.values())).summary
+            with st.container(border=True):
+                left, right = st.columns([3, 1])
+                left.markdown("**" + summary["filename"].replace("<", r"\<").replace(">", r"\>") + "**")
+                left.caption(f"{summary['flows']:,} flows · {len(run.batch.models)} model(s) · SHA-256 {summary['capture_sha256'][:12]}…")
+                right.button("Open analysis", key=f"open_run_{run.number}", width="stretch", on_click=_activate, args=(run.number,))
+    with st.expander("Capture limits and supported traffic"):
+        st.write(
+            f"The reader accepts {MAX_PACKETS:,} packet records and {MAX_FLOWS:,} flows per capture. "
+            "Ethernet and VLAN, raw IP, loopback, and Linux cooked headers are supported. "
+            "Fragments, capture cuts that break record framing, and protocols outside TCP and UDP require separate inspection."
         )
-        figure.update_layout(margin=dict(l=8, r=8, t=12, b=8))
-        st.plotly_chart(figure, use_container_width=True)
-        left, center, right = st.columns(3)
-        classes = left.multiselect("Prediction", ["Suspicious", "Benign"], default=["Suspicious", "Benign"])
-        protocols = center.multiselect("Protocol", ["TCP", "UDP"], default=["TCP", "UDP"])
-        endpoint = right.text_input("Endpoint contains")
-        keep = flows["classification"].isin(classes) & flows["protocol"].isin(protocols)
-        if endpoint:
-            keep &= flows["source_ip"].str.contains(endpoint, regex=False) | flows["destination_ip"].str.contains(endpoint, regex=False)
-        selection = flows.loc[keep].sort_values("model_score", ascending=False)
-        st.caption(f"{len(selection):,} matching flows. Select a column header to sort.")
-        st.dataframe(selection.loc[:, list(TABLE)].rename(columns=TABLE), hide_index=True, use_container_width=True)
-    with inspect:
-        ranked = flows.sort_values("model_score", ascending=False)
-        id_index = ranked.set_index("flow_id")
-        flow_id = st.selectbox("Flow ID", id_index.index, help="Highest model scores appear first.")
-        record = id_index.loc[flow_id]
-        st.write(f"**{record['classification']}** with model score **{record['model_score']:.4f}**")
-        st.code(wireshark_filter(record), language=None)
-        st.caption(
-            f"Capture record ordinals {record['first_packet']:,} to {record['last_packet']:,}. "
-            "Other flows may have records inside this range."
-        )
-        st.dataframe(
-            pd.DataFrame({"Characteristic": record.index, "Value": record.map(str).values}),
-            hide_index=True, use_container_width=True,
-        )
-        importance = RESULTS / summary["protocol"] / f"{summary['model']}_importance.csv"
-        bundled = MODELS / summary["protocol"] / f"{summary['model']}.json"
-        if importance.is_file() and bundled.is_file():
-            validation = pd.read_csv(importance).nlargest(8, "f1_decrease_mean")
-            st.subheader("Global validation importance")
-            st.bar_chart(validation.set_index("feature")["f1_decrease_mean"])
-            st.caption("Mean decrease in malicious-class F1 after shuffling a feature on a training validation fold. This describes model association across flows.")
-        st.caption(f"{len(FEATURES)} verified predictive features. Endpoints and timestamps support manual review.")
-    with export:
-        payloads = cached_payloads(result)
-        for column, (name, payload) in zip(st.columns(4), payloads.items()):
-            mime = {"csv": "text/csv", "json": "application/json", "html": "text/html"}[name.rsplit(".", 1)[1]]
-            column.download_button(name.replace("_", " "), payload, name, mime)
+
+
+def _run_capture(capture, requests):
+    progress_status = st.status("Analyzing capture", expanded=True)
+    progress_bar = progress_status.progress(0.0, text="Waiting for capture reader")
+    names = {request.key: views.model_label(request.key) for request in requests}
+
+    def on_stage(stage, detail):
+        progress_status.write(f"**{stage}** · {names.get(detail, detail)}")
+
+    def on_bytes(done, total):
+        progress_bar.progress(min(done / total, 1.0), text=f"Read {done:,} of {total:,} capture bytes")
+
+    try:
+        batch = analyze_models(capture, capture.name, requests, progress=on_bytes, stage=on_stage, loader=_load)
+    except (ValueError, OSError) as error:
+        LOGGER.warning("Capture analysis failed: %s", error)
+        progress_status.update(label="Capture analysis failed", state="error", expanded=False)
+        st.error(str(error), icon=":material/error:")
+        return
+    number = st.session_state["run_number"] + 1
+    st.session_state["run_number"] = number
+    st.session_state["runs"] = [Run(number, batch), *st.session_state["runs"][:1]]
+    progress_status.update(label=f"Analyzed {len(batch.flows):,} flows", state="complete")
+    _activate(number)
+    st.rerun()
 
 
 def main():
-    st.set_page_config(page_title=TITLE, layout="wide")
-    st.title(TITLE)
-    st.write("Upload an offline packet capture to rank TCP and UDP flows for forensic review.")
-    available = discover()
-    if not available:
-        st.error("No compatible trained models found. Run the training commands in README.md or set CS565_MODELS to a trusted model folder.")
-        return
-    ordered = list(available)
-    try:
-        selected = json.loads((MODELS / "recommended.json").read_text())
-        path = MODELS / selected["protocol"] / f"{selected['model']}.joblib"
-        default = ordered.index(path)
-    except (OSError, ValueError, KeyError, TypeError):
-        default = 0
-    def clear_analysis():
-        st.session_state.pop("analysis", None)
-
-    controls, upload = st.columns([2, 3])
-    model = controls.selectbox(
-        "Trained model", ordered, index=default, on_change=clear_analysis,
-        format_func=lambda p: f"{LABELS.get(p.stem, p.stem)} · {p.parent.name}",
-    )
-    meta = available[model]
-    threshold = controls.number_input(
-        "Flag threshold", 0.0, 1.0, float(meta["threshold"]), 0.01, format="%.6f",
-        key=f"threshold_{model}", on_change=clear_analysis, help="Defaults to the threshold selected on training-fold predictions.",
-    )
-    capture = upload.file_uploader(
-        "Packet capture", type=["pcap", "pcapng"], key="capture",
-        on_change=clear_analysis,
-        help=f"Classic PCAP or PCAPNG, up to {MAX_BYTES // 1024**2} MiB.",
-    )
-    if upload.button("Analyze capture", type="primary", disabled=capture is None):
-        st.session_state.pop("analysis", None)
-        progress_bar = st.progress(0, text="Reading capture and reconstructing flows")
-        try:
-            loaded = cached_model(str(model), model.stat().st_mtime_ns, model.with_suffix(".json").stat().st_mtime_ns)
-            st.session_state["analysis"] = analyze(
-                capture, capture.name, model, threshold=threshold, loaded=loaded,
-                progress=lambda done, total: progress_bar.progress(min(done / total, 1.0), text="Extracting flow features"),
-            )
-        except (ValueError, OSError) as exc:
-            LOGGER.warning("Analysis failed for %s: %s", capture.name, exc)
-            st.error(str(exc))
-        finally:
-            progress_bar.empty()
-    if "analysis" in st.session_state:
-        capture_view(st.session_state["analysis"])
+    st.set_page_config(page_title=TITLE, page_icon=":material/lan:", layout="wide")
+    st.html(Path(__file__).with_name("dashboard.css"))
+    for key, value in (("page", "Overview"), ("runs", []), ("active_run", None), ("run_number", 0)):
+        st.session_state.setdefault(key, value)
+    active = next((run for run in st.session_state["runs"] if run.number == st.session_state["active_run"]), None)
+    _sidebar(active)
+    page = st.session_state["page"]
+    evidence = _read_json(PAPER / "OPERATING_POINTS.json", {})
+    if page == "Overview":
+        overview(evidence)
+    elif page == "Model performance":
+        history = _read_json(PAPER / "EXPERIMENT_EVIDENCE.json", {})
+        if evidence and history:
+            views.performance(evidence, history, _read_json(PAPER / "CAPTURE_FOLLOWUP.json", {}))
+        else:
+            st.error("Published benchmark evidence is missing. Restore the research files.")
+    elif active is None:
+        views.heading(page, "Upload and analyze a capture to open this workspace.")
+        st.button("Go to upload", type="primary", icon=":material/upload_file:", on_click=_page, args=("Overview",))
+    elif page == "Capture analysis":
+        views.capture_page(active.batch, active.number)
+    elif page == "Flow explorer":
+        def open_flow(flow_id):
+            active.flow_id = flow_id
+            _page("Flow investigation")
+        views.explorer(active.batch, active.number, open_flow)
+    elif page == "Flow investigation":
+        views.investigate(active.batch, active.number, active.flow_id, MODELS, RESULTS)
+    else:
+        views.reports(active.batch, active.number)
 
 
 if __name__ == "__main__":

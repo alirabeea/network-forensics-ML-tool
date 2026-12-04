@@ -16,6 +16,8 @@ CAPTURES = {
                "3c9593ed5c99230e2a74645fc380f498953214c99bc6fa1cd42a2373f88b0e9d"),
     "Tuesday": ("Tuesday-WorkingHours.pcap", 2_000_004_424, 2_125_833_543, 92,
                 "78b37f6c29880a260c9423399865cf43bc8b65c341567f42cace3a62fc064db2"),
+    "Tuesday-late": ("Tuesday-WorkingHours.pcap", 4_000_001_608, 4_125_830_727, 92,
+                     "79651b6235c124f0ad47ca484d96dcaf871eb41ca58a891b4b280594011c6fa4"),
 }
 
 

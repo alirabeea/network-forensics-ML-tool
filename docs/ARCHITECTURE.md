@@ -1,11 +1,11 @@
 # System architecture
 
-The CLI and Streamlit call the same analysis service. The service opens a seekable local upload, checks byte limits and hashes it, reconstructs bidirectional TCP and UDP flows, projects the features to a versioned allowlist, and runs a saved preprocessing/classifier pipeline. It returns a flow table and a capture/run summary. The forensic layer generates a Wireshark endpoint/time filter and CSV, JSON, and HTML exports.
+The CLI and Streamlit call the same analysis service. The service opens a seekable local upload, checks byte limits and hashes it, reconstructs bidirectional TCP and UDP flows, projects the features to a versioned allowlist, and runs a saved preprocessing/classifier pipeline. For comparison, the service extracts and projects the capture once. Each requested model runs against the same ordered feature table and stores its own scores and classifications. The service returns a shared flow table, per-model decisions, timings, and capture/run summaries. The forensic layer generates a Wireshark endpoint/time filter and CSV, JSON, and HTML exports.
 
 | Component | Runtime behavior |
 |---|---|
 | `extraction/capture.py` | Reads classic PCAP microsecond or nanosecond records and PCAPNG sections, per-interface timestamp options, and timestamped packet blocks. Checks lengths before parsing. |
-| `extraction/flows.py` | Uses dpkt for IP/transport decoding. Supports Ethernet and VLAN tags, raw IP, loopback, and Linux cooked capture. Tracks flows by unordered endpoint pair and protocol. |
+| `extraction/flows.py` | Uses dpkt for IP/transport decoding. Supports Ethernet and VLAN tags, raw IP, loopback, and Linux cooked capture. Tracks flows by unordered endpoint pair and protocol. Common IPv6 options receive bounds-checked traversal. Unsupported traffic is counted by reason and supported packets by transport. |
 | `extraction/schema.py` | Defines the fixed 21-feature order, schema checksum, 120-second legacy timeout, and extractor version. |
 | `preprocessing/schema.py` | Resolves column aliases, rejects missing/conflicting features, coerces numeric fields, and keeps identifiers outside predictive inputs. |
 | `models/` | Fits fold-local preprocessing, tunes classifiers, selects thresholds, and saves a trusted local model with a JSON sidecar. |
@@ -20,6 +20,12 @@ Forward follows the first observed packet. A segment expires after a later packe
 Global packet counters identify records skipped because they could not be decoded, were snaplen-truncated, or used unsupported protocols or link types. Large captures fail explicitly at configured limits. A structurally broken capture stops processing. Packet content is discarded after header and length calculation. Uploads never execute captured bytes and no raw payload is included in findings.
 
 The 21 fields are duration, forward/backward packet counts, directional lengths (sum, extrema, mean, and sample standard deviation), traffic rates, flow interarrival statistics, and directional interarrival totals. Investigative metadata additionally includes active/idle means, header lengths, TCP flags, and aggregate packet-length statistics. Excluded research columns have legacy counting or rounding differences, weak parity evidence, or identifier leakage risk.
+
+## Analyst workspace
+
+Streamlit separates upload, capture analysis, flow browsing, inspection, benchmark evidence, and export. Navigation references the active result by run number. A new successful analysis adds a separately identified capture and retains one previous result in the current session. An invalid upload leaves the existing results available by name. Browser pages show the relevant capture and selected result model. The inference service keeps no raw packet payload after extraction.
+
+The supplied operating-point thresholds are available in the app only when the evaluated artifact hash matches the loaded model. Benchmark plots use precomputed aggregate evidence and stay separate from unlabeled capture predictions.
 
 ## Trust boundary
 

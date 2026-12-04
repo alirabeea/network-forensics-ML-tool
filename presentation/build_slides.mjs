@@ -15,6 +15,10 @@ const evidencePath = path.join(root, "reports/paper/EXPERIMENT_EVIDENCE.json");
 const evidence = JSON.parse(await fs.readFile(evidencePath, "utf8"));
 const training = evidence.study;
 const { monday, tuesday } = evidence.raw_reference_evaluation;
+const profiles = JSON.parse(await fs.readFile(path.join(root, "reports/paper/OPERATING_POINTS.json"), "utf8"));
+const followup = JSON.parse(await fs.readFile(path.join(root, "reports/paper/CAPTURE_FOLLOWUP.json"), "utf8"));
+const boosting = profiles.protocols.grouped.models.hist_gradient_boosting.profiles;
+const later = followup.paired_followup.models["grouped/hist_gradient_boosting"]["Validated default"];
 const choice = training.protocols.grouped.models.find(
   (model) => model.model === training.protocols.grouped.selected_model,
 );
@@ -120,26 +124,30 @@ table(page, [
   ["Operating point", "False positives", "False negatives", "Test F1"],
   ["Default threshold 0.5000", String(choice.test_default.fp), String(choice.test_default.fn), pct(choice.test_default.f1)],
   ["Selected threshold 0.7542", String(choice.test_selected.fp), String(choice.test_selected.fn), pct(choice.test_selected.f1)],
-], 76, 175, 1130, 210, 385);
-text(page, "threshold-limit", "Grouped validation FPR was 1.38% at 98.33% recall. The 1% target was infeasible at the requested recall.", 77, 450, 1100, 90, { fontSize: 26, color: teal, bold: true });
+  ...["Lower false positives", "Higher recall"].map((name) => [
+    name, String(boosting[name].heldout.fp), String(boosting[name].heldout.fn), pct(boosting[name].heldout.f1),
+  ]),
+], 76, 165, 1130, 285, 385);
+text(page, "threshold-limit", "The lower-FPR setting cut false alerts to 23. The combined 95% recall and 1% FPR target remained infeasible in grouped validation.", 77, 490, 1100, 105, { fontSize: 26, color: teal, bold: true });
 
 page = slide("What happened on held-out raw captures", "Sources results/experiments/course/pcap-monday/evaluation.json and results/experiments/course/pcap-tuesday/evaluation.json\nOnly paired original labels contribute to these denominators. Tuesday's FTP-Patator family was outside training. Mention small and incomplete coverage.");
 const tue = tuesday.test_selected;
 table(page, [
   ["Original PCAPNG slice", "Matched flows", "Paired FPR", "Paired attack recall"],
   ["Monday", monday.matched_reference_flows.toLocaleString("en-US"), pct(monday.test_selected.fpr, 3), "Undefined"],
-  ["Tuesday", tuesday.matched_reference_flows.toLocaleString("en-US"), pct(tue.fpr, 3), pct(tue.recall)],
-], 76, 165, 1130, 218, 345);
-text(page, "tuesday-detail", `Tuesday included ${tue.tp + tue.fn} FTP-Patator flows. ${tue.tp} were flagged and ${tue.fn} were missed.`,
+  ["Tuesday early", tuesday.matched_reference_flows.toLocaleString("en-US"), pct(tue.fpr, 3), pct(tue.recall)],
+  ["Tuesday later", later.n.toLocaleString("en-US"), pct(later.fpr, 3), pct(later.recall)],
+], 76, 165, 1130, 225, 345);
+text(page, "tuesday-detail", `Boosting missed all ${tue.fn} paired attacks in the first slice and all ${later.fn} in the later slice.`,
      77, 427, 1120, 66, { fontSize: 28, color: teal, bold: true });
 text(page, "paired-only", "Metrics apply to uniquely paired original reference rows. Unmatched flows remain outside the evaluation.",
      77, 518, 1090, 68, { fontSize: 23, color: muted });
 
-page = slide("Live forensic workflow", "Source authentic browser capture from the running Streamlit app. Open http://127.0.0.1:8501 and upload Tuesday-bounded.pcapng. Show extraction, suspicion-ranked results, Wireshark filter, and download the HTML report. The clip is a fallback for recording.");
-const screenshot = await fs.readFile(path.join(folder, "assets", "demo-inspection.png"));
+page = slide("Live forensic workflow", "Source authentic browser capture from the running Streamlit app. Open http://127.0.0.1:8501 and upload Monday-bounded.pcapng. The browser QA also uploaded an independent Wireshark PCAP. Show coverage, flow review, the Wireshark filter, and exports.");
+const screenshot = await fs.readFile(path.join(folder, "assets", "dashboard.png"));
 page.images.add({
-  blob: screenshot, contentType: "image/png", alt: "Authentic Streamlit inspection view from the Tuesday CIC-IDS2017 slice",
-  position: { left: 468, top: 160, width: 733, height: 458 },
+  blob: screenshot, contentType: "image/png", alt: "Verified dark Streamlit capture dashboard for the original CIC-IDS2017 Monday excerpt",
+  position: { left: 442, top: 145, width: 760, height: 538 },
 });
 text(page, "demo-steps", "Upload the capture\n\nInspect a ranked flow\n\nCopy the Wireshark filter\n\nDownload findings", 77, 185, 365, 350, { fontSize: 29 });
 
@@ -157,8 +165,9 @@ pairs(page, [
   ["Presenters", "Ali Rabeea presents the data, extractor, and experiments. Mitchell Calapai presents the live workflow and forensic findings."],
 ]);
 
-const scratch = path.join(root, "tmp", "slides");
-await fs.mkdir(scratch, { recursive: true });
+const buildRoot = path.join(root, "tmp", "slides");
+await fs.mkdir(buildRoot, { recursive: true });
+const scratch = await fs.mkdtemp(path.join(buildRoot, "build-"));
 const candidate = path.join(scratch, "cs565-draft.pptx");
 await (await PresentationFile.exportPptx(deck)).save(candidate);
 for (const [index, item] of deck.slides.items.entries()) {
@@ -166,10 +175,10 @@ for (const [index, item] of deck.slides.items.entries()) {
   await fs.writeFile(path.join(scratch, `slide-${String(index + 1).padStart(2, "0")}.png`), new Uint8Array(await png.arrayBuffer()));
 }
 const skill = process.env.CS565_PRESENTATION_SKILL ?? path.join(os.homedir(),
-  ".codex/plugins/cache/openai-primary-runtime/presentations/26.1104.12130/skills/presentations");
+  ".codex/plugins/cache/openai-primary-runtime/presentations/26.1123.11515/skills/presentations");
 const { finalizePresentation } = await import(pathToFileURL(path.join(skill, "container_tools/artifact_tool_utils.mjs")));
 await finalizePresentation({
-  workspaceDir: root, candidatePath: candidate, finalPath: path.join(folder, "CS565-Final-Presentation.pptx"),
+  workspaceDir: root, candidatePath: candidate, finalPath: process.env.CS565_SLIDES_OUTPUT ?? path.join(folder, "CS565-Final-Presentation.pptx"),
   pythonExecutable: path.join(runtime, "python/bin/python3"),
   integrityValidatorPath: path.join(skill, "container_tools/inspect_presentation_package_integrity.py"),
   layoutValidatorPath: path.join(skill, "container_tools/inspect_presentation_layout_geometry.py"),

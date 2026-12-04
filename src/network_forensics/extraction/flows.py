@@ -61,6 +61,9 @@ class CaptureStats:
     capture_start: str | None = None
     capture_end: str | None = None
     extraction_seconds: float = 0.0
+    packet_protocols: dict[str, int] = field(default_factory=dict)
+    unsupported_reasons: dict[str, int] = field(default_factory=dict)
+    link_types: dict[str, int] = field(default_factory=dict)
 
     def as_dict(self):
         return asdict(self)
@@ -186,6 +189,30 @@ class UnsupportedPacket(Exception):
     """Valid traffic outside the supported feature contract."""
 
 
+def _ipv6_transport(data):
+    if len(data) < 40 or data[0] >> 4 != 6:
+        raise dpkt.UnpackError("IPv6 header")
+    size = int.from_bytes(data[4:6], "big")
+    if size == 0:
+        raise UnsupportedPacket("IPv6 empty payload or jumbogram")
+    end = 40 + size
+    if end > len(data):
+        raise dpkt.UnpackError("IPv6 payload length")
+    header, offset = data[6], 40
+    # Options and routing headers leave transport lengths unchanged. Packets
+    # requiring fragment reassembly or IPsec interpretation stay out of scope.
+    while header in (0, 43, 60):
+        if offset + 2 > end:
+            raise dpkt.UnpackError("IPv6 extension header")
+        header, length = data[offset], data[offset + 1]
+        offset += (length + 1) * 8
+        if offset > end:
+            raise dpkt.UnpackError("IPv6 extension length")
+    if header == 44:
+        raise UnsupportedPacket("IPv6 fragment")
+    return data[8:24], data[24:40], header, data[offset:end]
+
+
 def _transport(raw, link):
     if link == 1:
         if len(raw) < 14:
@@ -212,7 +239,7 @@ def _transport(raw, link):
         family = {4: 0x0800, 6: 0x86DD}.get(raw[0] >> 4) if raw else None
         offset = 0
     else:
-        raise UnsupportedPacket
+        raise UnsupportedPacket(f"Link type {link}")
     data = raw[offset:]
     trailing = 0
     if family == 0x0800:
@@ -220,22 +247,16 @@ def _transport(raw, link):
         if ip.v != 4 or ip.hl < 5 or ip.len < ip.hl * 4 or ip.len > len(data):
             raise dpkt.UnpackError("IPv4 length")
         if ip.offset or ip.mf:
-            raise UnsupportedPacket
-        protocol = ip.p
+            raise UnsupportedPacket("IPv4 fragment")
+        src, dst, protocol = ip.src, ip.dst, ip.p
         payload = data[ip.hl * 4:ip.len]
         # The legacy Ethernet payload counter includes minimum-frame padding.
         if link == 1 and len(raw) == 60:
             trailing = len(data) - ip.len
     elif family == 0x86DD:
-        ip = dpkt.ip6.IP6(data)
-        if ip.v != 6 or 40 + ip.plen > len(data):
-            raise dpkt.UnpackError("IPv6 length")
-        if ip.nxt in (0, 43, 44, 50, 51, 60, 135) or not ip.plen:
-            raise UnsupportedPacket
-        protocol = ip.nxt
-        payload = data[40:40 + ip.plen]
+        src, dst, protocol, payload = _ipv6_transport(data)
     else:
-        raise UnsupportedPacket
+        raise UnsupportedPacket("Non-IP traffic")
 
     if protocol == 6:
         transport = dpkt.tcp.TCP(payload)
@@ -249,8 +270,8 @@ def _transport(raw, link):
             raise dpkt.UnpackError("UDP length")
         header, length, flags = 8, transport.ulen - 8, 0
     else:
-        raise UnsupportedPacket
-    return (ip.src, transport.sport), (ip.dst, transport.dport), protocol, length + trailing, length, header, flags
+        raise UnsupportedPacket(f"IP protocol {protocol}")
+    return (src, transport.sport), (dst, transport.dport), protocol, length + trailing, length, header, flags
 
 
 class _HashedReader:
@@ -276,6 +297,7 @@ class PcapExtractor:
     def extract(
         self, source: BinaryIO, limits: Limits = Limits(),
         progress: Callable[[int, int], None] | None = None,
+        *, stage=None,
     ) -> Extraction:
         if dpkt is None:
             raise CaptureError("The dpkt extractor dependency is missing. Install the project with pip install -r requirements.txt.")
@@ -286,10 +308,18 @@ class PcapExtractor:
             raise CaptureError(f"Capture exceeds the {limits.max_bytes:,}-byte limit. Use a smaller capture.")
         source.seek(0)
         reader = _HashedReader(source)
+        if stage:
+            stage("Reading capture", f"{size:,} bytes")
         format_name, packets = records(reader)
+        if stage:
+            stage("Reconstructing flows", format_name)
         stats = CaptureStats(format_name, size)
         active, timed_out, expiry, rows = {}, {}, [], []
         first = latest = None
+
+        def unsupported(reason):
+            stats.unsupported_packets += 1
+            stats.unsupported_reasons[reason] = stats.unsupported_reasons.get(reason, 0) + 1
 
         def close(flow, reason):
             if len(rows) >= limits.max_flows:
@@ -302,6 +332,9 @@ class PcapExtractor:
             if index > limits.max_packets:
                 raise CaptureError(f"Capture exceeds {limits.max_packets:,} packets. Use a smaller capture.")
             stats.packets = index
+            if link >= 0:
+                name = str(link)
+                stats.link_types[name] = stats.link_types.get(name, 0) + 1
             if progress and index % 4096 == 0:
                 progress(source.tell(), size)
             if timestamp is not None:
@@ -313,17 +346,19 @@ class PcapExtractor:
                 stats.truncated_packets += 1
                 continue
             if timestamp is None:
-                stats.unsupported_packets += 1
+                unsupported("Record has no timestamp")
                 continue
             try:
                 origin, peer, protocol, payload, wire_payload, header, flags = _transport(raw, link)
-            except UnsupportedPacket:
-                stats.unsupported_packets += 1
+            except UnsupportedPacket as error:
+                unsupported(str(error))
                 continue
             except (dpkt.UnpackError, struct.error, ValueError, IndexError):
                 stats.malformed_packets += 1
                 continue
             stats.supported_packets += 1
+            name = "TCP" if protocol == 6 else "UDP"
+            stats.packet_protocols[name] = stats.packet_protocols.get(name, 0) + 1
             key = (protocol, *sorted((origin, peer)))
             while expiry and expiry[0][0] < timestamp:
                 _, flow_index, expired_key = heappop(expiry)
@@ -347,10 +382,12 @@ class PcapExtractor:
             close(flow, "capture_end")
         if first is not None:
             stats.capture_start, stats.capture_end = _timestamp(first), _timestamp(latest)
+        if progress:
+            progress(size, size)
+        if stage:
+            stage("Extracting features", f"{len(rows):,} flow records")
         frame = pd.DataFrame.from_records(rows, columns=(*METADATA, *FEATURES))
         if not frame.empty:
             frame.sort_values("first_packet", inplace=True, ignore_index=True)
         stats.extraction_seconds = perf_counter() - started
-        if progress:
-            progress(size, size)
         return Extraction(frame, stats, reader.digest.hexdigest())

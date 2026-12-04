@@ -1,0 +1,670 @@
+{
+  "captures": [
+    {
+      "filename": "wireshark-http.pcap",
+      "format": "PCAP",
+      "capture_sha256": "0a9df2fa7fc8bcda8d336b3ebbf1f6b215a55734721ffbe3ff67a4fa7a4dd703",
+      "size_bytes": 29517,
+      "packets": 28,
+      "flows": 2,
+      "unsupported_packets": 0,
+      "malformed_packets": 0,
+      "truncated_packets": 0,
+      "packet_protocols": {
+        "TCP": 28
+      },
+      "unsupported_reasons": {},
+      "link_types": {
+        "1": 28
+      },
+      "capture_start": "2016-01-06T20:42:09.222333+00:00",
+      "capture_end": "2016-01-06T20:42:10.292924+00:00",
+      "source_url": "https://wiki.wireshark.org/uploads/__moin_import__/attachments/SampleCaptures/http-chunked-gzip.pcap",
+      "flags": {
+        "grouped/hist_gradient_boosting": 0,
+        "grouped/logistic_regression": 0,
+        "grouped/random_forest": 1
+      },
+      "disagreement": 1
+    },
+    {
+      "filename": "wireshark-redirects.pcapng",
+      "format": "PCAPNG",
+      "capture_sha256": "ff432a6b71d06cd20720f7763e584014edd0a43c3b55981c682d1b7640207abc",
+      "size_bytes": 47804,
+      "packets": 271,
+      "flows": 48,
+      "unsupported_packets": 0,
+      "malformed_packets": 0,
+      "truncated_packets": 0,
+      "packet_protocols": {
+        "TCP": 271
+      },
+      "unsupported_reasons": {},
+      "link_types": {
+        "1": 271
+      },
+      "capture_start": "2018-03-28T02:37:41.967378+00:00",
+      "capture_end": "2018-03-28T17:21:20.497028+00:00",
+      "source_url": "https://wiki.wireshark.org/uploads/__moin_import__/attachments/SampleCaptures/http_redirects.pcapng",
+      "flags": {
+        "grouped/hist_gradient_boosting": 0,
+        "grouped/logistic_regression": 0,
+        "grouped/random_forest": 0
+      },
+      "disagreement": 0
+    },
+    {
+      "filename": "Monday-bounded.pcapng",
+      "format": "PCAPNG",
+      "capture_sha256": "3c9593ed5c99230e2a74645fc380f498953214c99bc6fa1cd42a2373f88b0e9d",
+      "size_bytes": 67108800,
+      "packets": 109931,
+      "flows": 7914,
+      "unsupported_packets": 2740,
+      "malformed_packets": 0,
+      "truncated_packets": 0,
+      "packet_protocols": {
+        "TCP": 78027,
+        "UDP": 29164
+      },
+      "unsupported_reasons": {
+        "Non-IP traffic": 1847,
+        "IP protocol 2": 26,
+        "IP protocol 1": 41,
+        "IP protocol 58": 754,
+        "IPv4 fragment": 72
+      },
+      "link_types": {
+        "1": 109931
+      },
+      "capture_start": "2017-07-03T11:55:58.598308+00:00",
+      "capture_end": "2017-07-03T12:11:14.616043+00:00",
+      "source_url": null,
+      "flags": {
+        "grouped/hist_gradient_boosting": 71,
+        "grouped/logistic_regression": 254,
+        "grouped/random_forest": 70
+      },
+      "disagreement": 273
+    },
+    {
+      "filename": "Tuesday-bounded.pcapng",
+      "format": "PCAPNG",
+      "capture_sha256": "78b37f6c29880a260c9423399865cf43bc8b65c341567f42cace3a62fc064db2",
+      "size_bytes": 125826044,
+      "packets": 93971,
+      "flows": 454,
+      "unsupported_packets": 42,
+      "malformed_packets": 0,
+      "truncated_packets": 0,
+      "packet_protocols": {
+        "TCP": 93515,
+        "UDP": 414
+      },
+      "unsupported_reasons": {
+        "Non-IP traffic": 42
+      },
+      "link_types": {
+        "1": 93971
+      },
+      "capture_start": "2017-07-04T12:23:27.887522+00:00",
+      "capture_end": "2017-07-04T12:23:40.379972+00:00",
+      "source_url": null,
+      "flags": {
+        "grouped/hist_gradient_boosting": 27,
+        "grouped/logistic_regression": 23,
+        "grouped/random_forest": 28
+      },
+      "disagreement": 51
+    },
+    {
+      "filename": "Tuesday-late-bounded.pcapng",
+      "format": "PCAPNG",
+      "capture_sha256": "79651b6235c124f0ad47ca484d96dcaf871eb41ca58a891b4b280594011c6fa4",
+      "size_bytes": 125827768,
+      "packets": 94756,
+      "flows": 547,
+      "unsupported_packets": 13,
+      "malformed_packets": 0,
+      "truncated_packets": 0,
+      "packet_protocols": {
+        "TCP": 94305,
+        "UDP": 438
+      },
+      "unsupported_reasons": {
+        "Non-IP traffic": 9,
+        "IPv4 fragment": 4
+      },
+      "link_types": {
+        "1": 94756
+      },
+      "capture_start": "2017-07-04T12:27:00.616588+00:00",
+      "capture_end": "2017-07-04T12:27:13.596379+00:00",
+      "source_url": null,
+      "flags": {
+        "grouped/hist_gradient_boosting": 8,
+        "grouped/logistic_regression": 35,
+        "grouped/random_forest": 8
+      },
+      "disagreement": 39
+    }
+  ],
+  "paired_followup": {
+    "comparison": {
+      "capture": "Tuesday-late-bounded.pcapng",
+      "capture_sha256": "79651b6235c124f0ad47ca484d96dcaf871eb41ca58a891b4b280594011c6fa4",
+      "reference_sha256": "7bdbef286f8893f31c6db12105fa097fa5c2dcc6733179037a08129d150ea27a",
+      "reference_files": [
+        "Tuesday-WorkingHours.pcap_ISCX.csv"
+      ],
+      "timezone": "America/Halifax",
+      "timestamp_resolution": "minute",
+      "clock_shift_hours": 0,
+      "schema_hash": "ea855a20318a44f7f8e15f7841c2d0e6c501be0fd247777c347ba295893f6691",
+      "extractor": "cic2017-biflow",
+      "extractor_version": "1.0",
+      "extraction": {
+        "format": "PCAPNG",
+        "size_bytes": 125827768,
+        "packets": 94756,
+        "supported_packets": 94743,
+        "unsupported_packets": 13,
+        "malformed_packets": 0,
+        "truncated_packets": 0,
+        "out_of_order_packets": 26,
+        "singleton_flows": 45,
+        "zero_duration_flows": 46,
+        "capture_start": "2017-07-04T12:27:00.616588+00:00",
+        "capture_end": "2017-07-04T12:27:13.596379+00:00",
+        "extraction_seconds": 0.6923886251170188,
+        "packet_protocols": {
+          "TCP": 94305,
+          "UDP": 438
+        },
+        "unsupported_reasons": {
+          "Non-IP traffic": 9,
+          "IPv4 fragment": 4
+        },
+        "link_types": {
+          "1": 94756
+        }
+      },
+      "extracted_flows": 547,
+      "reference_rows_in_window": 1003,
+      "unambiguous_identity_pairs": 258,
+      "structurally_matched_pairs": 155,
+      "pairs_by_protocol": {
+        "17": 103,
+        "6": 52
+      },
+      "structural_match_fraction": 0.7325581395348837,
+      "paired_label_counts": {
+        "BENIGN": 139,
+        "FTP-Patator": 16
+      },
+      "feature_agreement": {
+        "flow_duration": {
+          "agreement": 1.0,
+          "pairs": 155,
+          "mismatches": 0,
+          "rtol": 1e-07,
+          "identity_anchor": true
+        },
+        "total_fwd_packets": {
+          "agreement": 1.0,
+          "pairs": 155,
+          "mismatches": 0,
+          "rtol": 1e-07,
+          "identity_anchor": true
+        },
+        "total_backward_packets": {
+          "agreement": 1.0,
+          "pairs": 155,
+          "mismatches": 0,
+          "rtol": 1e-07,
+          "identity_anchor": true
+        },
+        "total_length_of_fwd_packets": {
+          "agreement": 1.0,
+          "pairs": 155,
+          "mismatches": 0,
+          "rtol": 1e-07,
+          "identity_anchor": true
+        },
+        "total_length_of_bwd_packets": {
+          "agreement": 1.0,
+          "pairs": 155,
+          "mismatches": 0,
+          "rtol": 1e-07,
+          "identity_anchor": true
+        },
+        "fwd_packet_length_max": {
+          "agreement": 1.0,
+          "pairs": 155,
+          "mismatches": 0,
+          "rtol": 1e-07,
+          "identity_anchor": false
+        },
+        "fwd_packet_length_min": {
+          "agreement": 1.0,
+          "pairs": 155,
+          "mismatches": 0,
+          "rtol": 1e-07,
+          "identity_anchor": false
+        },
+        "fwd_packet_length_mean": {
+          "agreement": 1.0,
+          "pairs": 155,
+          "mismatches": 0,
+          "rtol": 1e-07,
+          "identity_anchor": false
+        },
+        "fwd_packet_length_std": {
+          "agreement": 1.0,
+          "pairs": 155,
+          "mismatches": 0,
+          "rtol": 1e-07,
+          "identity_anchor": false
+        },
+        "bwd_packet_length_max": {
+          "agreement": 1.0,
+          "pairs": 155,
+          "mismatches": 0,
+          "rtol": 1e-07,
+          "identity_anchor": false
+        },
+        "bwd_packet_length_min": {
+          "agreement": 1.0,
+          "pairs": 155,
+          "mismatches": 0,
+          "rtol": 1e-07,
+          "identity_anchor": false
+        },
+        "bwd_packet_length_mean": {
+          "agreement": 1.0,
+          "pairs": 155,
+          "mismatches": 0,
+          "rtol": 1e-07,
+          "identity_anchor": false
+        },
+        "bwd_packet_length_std": {
+          "agreement": 1.0,
+          "pairs": 155,
+          "mismatches": 0,
+          "rtol": 1e-07,
+          "identity_anchor": false
+        },
+        "flow_bytes_per_second": {
+          "agreement": 0.9935483870967742,
+          "pairs": 155,
+          "mismatches": 1,
+          "rtol": 1e-07,
+          "identity_anchor": false
+        },
+        "flow_packets_per_second": {
+          "agreement": 1.0,
+          "pairs": 155,
+          "mismatches": 0,
+          "rtol": 1e-07,
+          "identity_anchor": false
+        },
+        "flow_iat_mean": {
+          "agreement": 1.0,
+          "pairs": 155,
+          "mismatches": 0,
+          "rtol": 1e-07,
+          "identity_anchor": false
+        },
+        "flow_iat_std": {
+          "agreement": 1.0,
+          "pairs": 155,
+          "mismatches": 0,
+          "rtol": 1e-07,
+          "identity_anchor": false
+        },
+        "flow_iat_max": {
+          "agreement": 1.0,
+          "pairs": 155,
+          "mismatches": 0,
+          "rtol": 0.005,
+          "identity_anchor": false
+        },
+        "flow_iat_min": {
+          "agreement": 1.0,
+          "pairs": 155,
+          "mismatches": 0,
+          "rtol": 0.005,
+          "identity_anchor": false
+        },
+        "fwd_iat_total": {
+          "agreement": 1.0,
+          "pairs": 155,
+          "mismatches": 0,
+          "rtol": 0.005,
+          "identity_anchor": false
+        },
+        "bwd_iat_total": {
+          "agreement": 1.0,
+          "pairs": 155,
+          "mismatches": 0,
+          "rtol": 0.005,
+          "identity_anchor": false
+        }
+      },
+      "verified": true
+    },
+    "models": {
+      "grouped/hist_gradient_boosting": {
+        "Validated default": {
+          "threshold": 0.7541940762601671,
+          "n": 155,
+          "tn": 137,
+          "fp": 2,
+          "fn": 16,
+          "tp": 0,
+          "accuracy": 0.8838709677419355,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "f2": 0.0,
+          "fpr": 0.014388489208633094,
+          "fnr": 1.0,
+          "average_precision": 0.29412146940000206,
+          "roc_auc": 0.8549910071942446
+        },
+        "Default 0.5": {
+          "threshold": 0.5,
+          "n": 155,
+          "tn": 136,
+          "fp": 3,
+          "fn": 16,
+          "tp": 0,
+          "accuracy": 0.8774193548387097,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "f2": 0.0,
+          "fpr": 0.02158273381294964,
+          "fnr": 1.0,
+          "average_precision": 0.29412146940000206,
+          "roc_auc": 0.8549910071942446
+        },
+        "Maximize F1": {
+          "threshold": 0.7541940762601671,
+          "n": 155,
+          "tn": 137,
+          "fp": 2,
+          "fn": 16,
+          "tp": 0,
+          "accuracy": 0.8838709677419355,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "f2": 0.0,
+          "fpr": 0.014388489208633094,
+          "fnr": 1.0,
+          "average_precision": 0.29412146940000206,
+          "roc_auc": 0.8549910071942446
+        },
+        "Lower false positives": {
+          "threshold": 0.9087619259141005,
+          "n": 155,
+          "tn": 138,
+          "fp": 1,
+          "fn": 16,
+          "tp": 0,
+          "accuracy": 0.8903225806451613,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "f2": 0.0,
+          "fpr": 0.007194244604316547,
+          "fnr": 1.0,
+          "average_precision": 0.29412146940000206,
+          "roc_auc": 0.8549910071942446
+        },
+        "Higher recall": {
+          "threshold": 0.21499098528138702,
+          "n": 155,
+          "tn": 134,
+          "fp": 5,
+          "fn": 16,
+          "tp": 0,
+          "accuracy": 0.864516129032258,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "f2": 0.0,
+          "fpr": 0.03597122302158273,
+          "fnr": 1.0,
+          "average_precision": 0.29412146940000206,
+          "roc_auc": 0.8549910071942446
+        }
+      },
+      "grouped/logistic_regression": {
+        "Validated default": {
+          "threshold": 0.6260131272801858,
+          "n": 155,
+          "tn": 126,
+          "fp": 13,
+          "fn": 16,
+          "tp": 0,
+          "accuracy": 0.8129032258064516,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "f2": 0.0,
+          "fpr": 0.09352517985611511,
+          "fnr": 1.0,
+          "average_precision": 0.20534534573251073,
+          "roc_auc": 0.6348920863309352
+        },
+        "Default 0.5": {
+          "threshold": 0.5,
+          "n": 155,
+          "tn": 126,
+          "fp": 13,
+          "fn": 16,
+          "tp": 0,
+          "accuracy": 0.8129032258064516,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "f2": 0.0,
+          "fpr": 0.09352517985611511,
+          "fnr": 1.0,
+          "average_precision": 0.20534534573251073,
+          "roc_auc": 0.6348920863309352
+        },
+        "Maximize F1": {
+          "threshold": 0.6260131272801858,
+          "n": 155,
+          "tn": 126,
+          "fp": 13,
+          "fn": 16,
+          "tp": 0,
+          "accuracy": 0.8129032258064516,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "f2": 0.0,
+          "fpr": 0.09352517985611511,
+          "fnr": 1.0,
+          "average_precision": 0.20534534573251073,
+          "roc_auc": 0.6348920863309352
+        },
+        "Lower false positives": {
+          "threshold": 0.9583277599528552,
+          "n": 155,
+          "tn": 137,
+          "fp": 2,
+          "fn": 16,
+          "tp": 0,
+          "accuracy": 0.8838709677419355,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "f2": 0.0,
+          "fpr": 0.014388489208633094,
+          "fnr": 1.0,
+          "average_precision": 0.20534534573251073,
+          "roc_auc": 0.6348920863309352
+        },
+        "Higher recall": {
+          "threshold": 0.006016311884424942,
+          "n": 155,
+          "tn": 33,
+          "fp": 106,
+          "fn": 4,
+          "tp": 12,
+          "accuracy": 0.2903225806451613,
+          "precision": 0.1016949152542373,
+          "recall": 0.75,
+          "f1": 0.1791044776119403,
+          "f2": 0.32967032967032966,
+          "fpr": 0.762589928057554,
+          "fnr": 0.25,
+          "average_precision": 0.20534534573251073,
+          "roc_auc": 0.6348920863309352
+        }
+      },
+      "grouped/random_forest": {
+        "Validated default": {
+          "threshold": 0.5683957087113722,
+          "n": 155,
+          "tn": 137,
+          "fp": 2,
+          "fn": 16,
+          "tp": 0,
+          "accuracy": 0.8838709677419355,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "f2": 0.0,
+          "fpr": 0.014388489208633094,
+          "fnr": 1.0,
+          "average_precision": 0.1300509337860781,
+          "roc_auc": 0.5278776978417267
+        },
+        "Default 0.5": {
+          "threshold": 0.5,
+          "n": 155,
+          "tn": 137,
+          "fp": 2,
+          "fn": 16,
+          "tp": 0,
+          "accuracy": 0.8838709677419355,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "f2": 0.0,
+          "fpr": 0.014388489208633094,
+          "fnr": 1.0,
+          "average_precision": 0.1300509337860781,
+          "roc_auc": 0.5278776978417267
+        },
+        "Maximize F1": {
+          "threshold": 0.5683957087113722,
+          "n": 155,
+          "tn": 137,
+          "fp": 2,
+          "fn": 16,
+          "tp": 0,
+          "accuracy": 0.8838709677419355,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "f2": 0.0,
+          "fpr": 0.014388489208633094,
+          "fnr": 1.0,
+          "average_precision": 0.1300509337860781,
+          "roc_auc": 0.5278776978417267
+        },
+        "Lower false positives": {
+          "threshold": 0.8400555555555554,
+          "n": 155,
+          "tn": 138,
+          "fp": 1,
+          "fn": 16,
+          "tp": 0,
+          "accuracy": 0.8903225806451613,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "f2": 0.0,
+          "fpr": 0.007194244604316547,
+          "fnr": 1.0,
+          "average_precision": 0.1300509337860781,
+          "roc_auc": 0.5278776978417267
+        },
+        "Higher recall": {
+          "threshold": 0.05648349567099568,
+          "n": 155,
+          "tn": 133,
+          "fp": 6,
+          "fn": 16,
+          "tp": 0,
+          "accuracy": 0.8580645161290322,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "f2": 0.0,
+          "fpr": 0.04316546762589928,
+          "fnr": 1.0,
+          "average_precision": 0.1300509337860781,
+          "roc_auc": 0.5278776978417267
+        }
+      }
+    },
+    "score_ranges_by_label": {
+      "grouped/hist_gradient_boosting": {
+        "BENIGN": {
+          "min": 1.3467111129709207e-06,
+          "median": 6.58579236969009e-06,
+          "max": 0.9424238217016364
+        },
+        "FTP-Patator": {
+          "min": 6.266089226344835e-05,
+          "median": 0.0024204831003752357,
+          "max": 0.017307691720942008
+        }
+      },
+      "grouped/logistic_regression": {
+        "BENIGN": {
+          "min": 1.1269682235220424e-07,
+          "median": 0.01248424695784162,
+          "max": 0.9900294415694532
+        },
+        "FTP-Patator": {
+          "min": 2.38095239038585e-06,
+          "median": 0.12940914734462713,
+          "max": 0.20353805967292907
+        }
+      },
+      "grouped/random_forest": {
+        "BENIGN": {
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.9790794463731856
+        },
+        "FTP-Patator": {
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.006678360074332609
+        }
+      }
+    }
+  },
+  "later_slice_provenance": {
+    "source_url": "https://huggingface.co/datasets/bencorn/CICIDS2017/resolve/811c007f08d693a8a8b4226c197c138391806ce6/pcaps/Tuesday-WorkingHours.pcap",
+    "source_range_inclusive": [
+      4000001608,
+      4125830727
+    ],
+    "header_bytes_from_start": 92,
+    "raw_range_sha256": "fdd9c1ab91404291f9b821b92538f7f0311c8d8cf5641920cf00f199c35f597a",
+    "capture_sha256": "79651b6235c124f0ad47ca484d96dcaf871eb41ca58a891b4b280594011c6fa4",
+    "packets_retained": 94756
+  }
+}

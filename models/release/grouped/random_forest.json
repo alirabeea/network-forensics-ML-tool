@@ -1,0 +1,181 @@
+{
+  "artifact_version": 1,
+  "model": "random_forest",
+  "protocol": "grouped",
+  "trained_utc": "2026-11-23T22:18:02.008956+00:00",
+  "threshold": 0.5683957087113722,
+  "seed": 565,
+  "extractor": "cic2017-biflow",
+  "extractor_version": "1.0",
+  "features": [
+    "flow_duration",
+    "total_fwd_packets",
+    "total_backward_packets",
+    "total_length_of_fwd_packets",
+    "total_length_of_bwd_packets",
+    "fwd_packet_length_max",
+    "fwd_packet_length_min",
+    "fwd_packet_length_mean",
+    "fwd_packet_length_std",
+    "bwd_packet_length_max",
+    "bwd_packet_length_min",
+    "bwd_packet_length_mean",
+    "bwd_packet_length_std",
+    "flow_bytes_per_second",
+    "flow_packets_per_second",
+    "flow_iat_mean",
+    "flow_iat_std",
+    "flow_iat_max",
+    "flow_iat_min",
+    "fwd_iat_total",
+    "bwd_iat_total"
+  ],
+  "schema_hash": "ea855a20318a44f7f8e15f7841c2d0e6c501be0fd247777c347ba295893f6691",
+  "preprocessing_version": "1.0",
+  "capture_compatible": true,
+  "dataset": {
+    "publisher": "Canadian Institute for Cybersecurity, University of New Brunswick",
+    "dataset": "CIC-IDS2017",
+    "official_source": "https://www.unb.ca/cic/datasets/ids-2017.html",
+    "acquisition_url": "https://huggingface.co/datasets/bencorn/CICIDS2017/resolve/811c007f08d693a8a8b4226c197c138391806ce6/csvs/GeneratedLabelledFlows.zip",
+    "sha256": {
+      "GeneratedLabelledFlows.zip": "7bdbef286f8893f31c6db12105fa097fa5c2dcc6733179037a08129d150ea27a"
+    },
+    "schema_hash": "ea855a20318a44f7f8e15f7841c2d0e6c501be0fd247777c347ba295893f6691",
+    "sample_limit": 100000,
+    "seed": 565,
+    "excluded_capture_prefixes": [
+      "Monday",
+      "Tuesday"
+    ],
+    "excluded_files": [
+      "Monday-WorkingHours.pcap_ISCX.csv",
+      "Tuesday-WorkingHours.pcap_ISCX.csv"
+    ],
+    "input_class_counts_by_file": {
+      "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv": {
+        "BENIGN": 97718,
+        "DDoS": 128027
+      },
+      "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv": {
+        "BENIGN": 127537,
+        "PortScan": 158930
+      },
+      "Friday-WorkingHours-Morning.pcap_ISCX.csv": {
+        "BENIGN": 189067,
+        "Bot": 1966
+      },
+      "Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv": {
+        "BENIGN": 288566,
+        "Infiltration": 36
+      },
+      "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv": {
+        "BENIGN": 168186,
+        "Web Attack - Brute Force": 1507,
+        "Web Attack - XSS": 652,
+        "Web Attack - SQL Injection": 21
+      },
+      "Wednesday-workingHours.pcap_ISCX.csv": {
+        "BENIGN": 440031,
+        "DoS slowloris": 5796,
+        "DoS Slowhttptest": 5499,
+        "DoS Hulk": 231073,
+        "DoS GoldenEye": 10293,
+        "Heartbleed": 11
+      }
+    },
+    "quality": {
+      "input_rows": 2143518,
+      "missing_label_rows": 288602,
+      "excluded_non_tcp_udp": 1063,
+      "missing_or_nonnumeric_cells": 1093,
+      "infinite_cells": 3239,
+      "negative_finite_cells": 2282,
+      "excluded_invalid_packet_count_rows": 0
+    },
+    "eligible_classes": {
+      "BENIGN": 1310048,
+      "DDoS": 128027,
+      "PortScan": 158924,
+      "Bot": 1966,
+      "Infiltration": 36,
+      "Web Attack - Brute Force": 1507,
+      "Web Attack - XSS": 652,
+      "Web Attack - SQL Injection": 21,
+      "DoS slowloris": 5796,
+      "DoS Slowhttptest": 5499,
+      "DoS Hulk": 231073,
+      "DoS GoldenEye": 10293,
+      "Heartbleed": 11
+    },
+    "prepared_rows": 100000,
+    "prepared_classes": {
+      "BENIGN": 70616,
+      "DoS Hulk": 12526,
+      "PortScan": 8587,
+      "DDoS": 6892,
+      "DoS GoldenEye": 558,
+      "DoS slowloris": 299,
+      "DoS Slowhttptest": 293,
+      "Bot": 104,
+      "Web Attack - Brute Force": 84,
+      "Web Attack - XSS": 33,
+      "Infiltration": 6,
+      "Heartbleed": 1,
+      "Web Attack - SQL Injection": 1
+    },
+    "prepared_sha256": "7ebd2632acd1bd433de6e4d2ecc75933724653b35b53a19e1df61ef2debb457f",
+    "compatibility": {
+      "capture": "Monday-bounded.pcapng",
+      "capture_sha256": "3c9593ed5c99230e2a74645fc380f498953214c99bc6fa1cd42a2373f88b0e9d",
+      "reference_sha256": "7bdbef286f8893f31c6db12105fa097fa5c2dcc6733179037a08129d150ea27a",
+      "structurally_matched_pairs": 6680
+    }
+  },
+  "validation": {
+    "threshold": 0.5683957087113722,
+    "n": 79999,
+    "tn": 55664,
+    "fp": 828,
+    "fn": 375,
+    "tp": 23132,
+    "accuracy": 0.9849623120289004,
+    "precision": 0.9654424040066778,
+    "recall": 0.9840473050580678,
+    "f1": 0.9746560768533928,
+    "f2": 0.9802691799166017,
+    "fpr": 0.014656942575939956,
+    "fnr": 0.015952694941932192,
+    "average_precision": 0.9934372350493023,
+    "roc_auc": 0.9973547872216302
+  },
+  "hyperparameters": {
+    "bootstrap": true,
+    "ccp_alpha": 0.0,
+    "class_weight": null,
+    "criterion": "gini",
+    "max_depth": 20,
+    "max_features": 0.65,
+    "max_leaf_nodes": null,
+    "max_samples": null,
+    "min_impurity_decrease": 0.0,
+    "min_samples_leaf": 2,
+    "min_samples_split": 5,
+    "min_weight_fraction_leaf": 0.0,
+    "monotonic_cst": null,
+    "n_estimators": 100,
+    "n_jobs": 1,
+    "oob_score": false,
+    "random_state": 565,
+    "verbose": 0,
+    "warm_start": false
+  },
+  "software": {
+    "python": "3.11.17",
+    "scikit_learn": "1.9.1",
+    "numpy": "2.4.6",
+    "pandas": "2.3.3",
+    "joblib": "1.6.0"
+  },
+  "sha256": "7a8e0aa18757634d6c0dd42553425af5b5b12238479a321d5468e3dce90b0588"
+}

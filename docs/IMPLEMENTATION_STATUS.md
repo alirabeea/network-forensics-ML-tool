@@ -1,6 +1,6 @@
 # Implementation and verification
 
-## Reproduced workflows
+## November baseline
 
 - Installed the package and dependencies on Python 3.11.17. The training sidecars record versions and the trusted model SHA-256.
 - Downloaded the original 283,876,488-byte CIC-IDS2017 labeled archive and bounded packet ranges. Dataset and capture checksums are in `DATASET.md` and local acquisition manifests.
@@ -31,3 +31,14 @@ Large local inputs and generated runs are ignored by Git. Aggregate metrics and 
 Tuesday paired coverage was 26.21% and its paired attack count was 14. The source data and evidence support the specific slice outcome, with limited evidence on unseen attacks. Assessing generalization across modern environments would require independent, labeled captures from those environments. Avoid tuning to the two published holdout slices while treating them as independent tests.
 
 A human-presented team video remains outstanding. The slide-by-slide narration and genuine demonstration capture are ready for team recording. Follow the recording procedure in `presentation/NARRATION.md` and submit according to the course instructions.
+
+## December verification
+
+The full suite passed 35 tests, including five genuine capture integrations. Chromium verified the recommended model and compared all three pipelines across two independent uploads, retained the correct result model in exports, copied the Wireshark filter, downloaded the HTML/JSON/CSV outputs, and exercised invalid-header and unsupported-link errors. The dashboard was checked at desktop and 430-pixel viewport widths.
+
+- The updated decoder preserves all 21 model feature definitions and the published feature-contract hash. Tests cover common IPv6 option headers, fragments, malformed packet lengths, limits, and unsupported traffic.
+- The three tracked grouped pipelines verified their fitted schema and SHA-256 and completed the capture-matrix replay. The interface allows the analyst to review any model individually, inspect agreement across models, and export the model outputs with shared capture provenance.
+- The follow-up replay confirmed 2 flows from the independent Wireshark classic PCAP and 48 from its independent redirects PCAPNG. It also replayed original Monday, Tuesday, and the later disjoint Tuesday excerpt. The exact source URLs and file fingerprints are in `reports/paper/CAPTURE_FOLLOWUP.json`.
+- All three classifiers missed the 16 paired FTP-Patator flows in the later slice at their deployed thresholds. Boosting's lower-FPR profile reduced the paired false positives from two to one while still missing all 16 attacks.
+- `reports/paper/OPERATING_POINTS.json` and `tables/operating_points.csv` publish the frozen profiles, both historical protocols, class support, calibration, group-bootstrap intervals, and held-out confusion counts. The earlier evidence file remains available in its original form.
+- The revised dashboard and screenshots use actual browser interaction with genuine captures. The updated silent recording is a demonstration asset. The human team narration and course submission still remain outstanding.

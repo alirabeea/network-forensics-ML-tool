@@ -46,6 +46,8 @@ Thumbs.db
 /models/**/*.h5
 /models/**/*.keras
 !/models/release/grouped/hist_gradient_boosting.joblib
+!/models/release/grouped/logistic_regression.joblib
+!/models/release/grouped/random_forest.joblib
 
 # Generated experiments and temporary reports
 /results/metrics/*

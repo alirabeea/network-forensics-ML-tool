@@ -35,3 +35,5 @@ Negative values, infinities, and nonnumeric values become missing. Rows without 
 | Web Attack - SQL Injection | 1 |
 
 The raw counts, exclusions, invalid cells, sample, and hashes are machine-readable in `results/experiments/course/dataset.json`. Synthetic captures are used for deterministic engineering tests only.
+
+For the December follow-up, `Tuesday-late-bounded.pcapng` uses bytes 4,000,001,608–4,125,830,727 from the same pinned original file, with its first 92 bytes supplying the section/interface blocks. The excerpt is disjoint from the earlier Tuesday sample. Its SHA-256 is `79651b6235c124f0ad47ca484d96dcaf871eb41ca58a891b4b280594011c6fa4`. It was held out of all training and threshold selection. The compatibility matrix additionally uses two Wireshark sample captures for unlabeled parser and inference verification. Their URLs, hashes, and results are in `reports/paper/CAPTURE_FOLLOWUP.json`.

@@ -66,6 +66,10 @@ def render(source, destination):
             cells = [[item.strip() for item in row.strip().strip("|").split("|")] for row in [rows[0], *rows[2:]]]
             body = [[Paragraph(inline(cell), styles["CellHead" if idx == 0 else "Cell"]) for cell in row] for idx, row in enumerate(cells)]
             weights = {4: [2.2, 0.8, 2.1, 0.8], 5: [1.0, .72, 1.25, 1.51, 2.1], 8: [1.0, 1.65, 1.03, 1, 1, 1, 1, 1]}[len(cells[0])]
+            if cells[0][0] == "Grouped model, validated default":
+                weights = [2.05, 1, 1, 1]
+            elif cells[0][0] == "Grouped boosting policy":
+                weights = [1.8, 1.0, 1.45, 1.45, 1.2]
             table = Table(body, colWidths=[490 * w / sum(weights) for w in weights], repeatRows=1, hAlign="LEFT")
             table.setStyle(TableStyle([
                 ("BACKGROUND", (0, 0), (-1, 0), INK),

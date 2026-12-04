@@ -17,6 +17,20 @@ cs565-forensics --help
 python -m pytest -q
 ```
 
+## Run the investigation workspace
+
+```bash
+python -m streamlit run app/main.py
+```
+
+Open the loopback URL shown by Streamlit. Upload a PCAP or PCAPNG file, choose a primary model and optional comparison models, then select **Analyze Capture**. Capture Analysis shows packet coverage, protocol counts, activity, prediction scores, and flagged endpoints. Flow Explorer provides search, sorting, pagination, and prediction and endpoint filters. Flow Investigation keeps observed fields, predictions, and the copyable Wireshark filter visible in one place. Export and Reports provides per-model CSV, JSON, HTML, and comparison files. The two most recent analyses are stored only in the current browser session.
+
+The release includes genuine grouped Logistic Regression, Random Forest, and Histogram Gradient Boosting models. Boosting is recommended based on grouped validation F1. All three have published validation-based operating points. Inference runs offline with the pinned dependencies and requires no retraining. Set `CS565_MODELS=models/course` explicitly to use a local training run.
+
+![Capture analysis of the original CIC-IDS2017 Monday excerpt](presentation/assets/dashboard.png)
+
+[Flow explorer](presentation/assets/flow-explorer.png) · [Flow investigation](presentation/assets/demo-inspection.png) · [Model performance](presentation/assets/performance.png) · [Mobile overview](presentation/assets/mobile.png)
+
 ## Acquire and prepare CIC-IDS2017
 
 The pinned public mirror contains the original UNB labeled flow archive and captures. Acquisition downloads the archive and two bounded capture excerpts. For an existing official archive, supply its local path to the prepare and reference commands. [UNB dataset and access form](https://www.unb.ca/cic/datasets/ids-2017.html)
@@ -61,14 +75,6 @@ CS565_REAL_TESTS=1 python -m pytest -q
 
 ## Analyze a capture
 
-The repository includes the validation-selected Histogram Gradient Boosting pipeline in `models/release/`. The app uses this bundle on a fresh clone. After a local training run it loads the models in `models/course/`.
-
-```bash
-python -m streamlit run app/main.py
-```
-
-Open the local URL printed by Streamlit. Select a saved model, upload a capture, and click **Analyze capture**. Use the flow table to filter by prediction, protocol, or endpoint and sort by score. **Inspect a flow** shows the endpoints, capture record span, timestamp range, and a copyable Wireshark display filter. **Export** provides both flow CSVs, a JSON summary, and a portable HTML report.
-
 The same pipeline is available without the browser. These commands use the published model and the excerpts acquired above.
 
 ```bash
@@ -93,15 +99,26 @@ Override default artifact folders with `CS565_MODELS` or `CS565_RESULTS`. Joblib
 | `app/main.py` | Local Streamlit investigation interface |
 | `tests/` | Unit, end-to-end, and opt-in genuine-capture tests |
 | `data/raw/`, `data/processed/` | Local source and prepared data |
-| `models/release/` | Published model, provenance, and validation feature importance |
+| `models/release/` | Three grouped pipelines, provenance, and validation feature importance |
 | `models/course/`, `results/` | Local training runs and regenerated results |
 | `reports/`, `presentation/` | Paper, forensic exports, slides, and recording materials |
 
 - Missing models require the `verify-schema` and `train` commands. A checksum or version mismatch requires restoring the matching bundle or retraining.
 - Empty, malformed, and packet-record-truncated captures produce explicit errors. Unsupported traffic and snaplen-truncated packets are counted and skipped. Export a complete TCP or UDP capture if no supported flows remain.
 - Analysis accepts up to 128 MiB, 1.5 million packet records, and 150,000 flows. Use size-bounded excerpts for larger captures. Cutting through a session can change the reconstructed features.
-- Inference runs locally and uses the versioned extractor. IPv4 fragments, IPv6 extension chains, and protocols outside TCP/UDP are outside the supported contract.
+- Inference runs locally and uses the versioned extractor. The reader supports TCP/UDP over IPv4 and IPv6, including ordinary IPv6 hop-by-hop, routing, and destination options. IPv4/IPv6 fragments, IPsec, jumbograms, and non-TCP/UDP traffic are skipped and counted.
 - The training traffic comes from a 2017 research environment. New networks, encrypted traffic, incomplete captures, and unseen attack families can change score distributions. An unlabeled upload has no measured detection accuracy.
+
+The lower false-positive profile reduced the grouped boosting holdout from 33 to 23 false alerts, with recall changing from 97.91% to 97.04%. The original Tuesday cohort had 14 paired FTP-Patator misses. Boosting also missed all 16 paired FTP-Patator flows in a later, disjoint Tuesday slice. These are explicit research limitations. Model Performance shows both protocols, validation calibration, class support, confusion matrices, PR/ROC curves, and the raw-capture evidence.
+
+Reproduce the follow-up from the published-protocol score files generated by `train`.
+
+```bash
+cs565-forensics acquire --output data/raw --capture Tuesday-late
+python scripts/analyze_operating_points.py
+python scripts/audit_capture_compatibility.py --fetch-wireshark
+CS565_REAL_TESTS=1 CS565_EXTRA_CAPTURES=1 python -m pytest -q
+```
 
 Published figures and aggregate tables are in `reports/paper/`. Rebuild the paper PDF with `python -m pip install '.[paper]'` and then `python scripts/render_paper.py`. The final presentation and team recording instructions are in `presentation/`.
 

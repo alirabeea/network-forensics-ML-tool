@@ -11,9 +11,9 @@ Aim for a 5–6 minute recording. Use `CS565-Final-Presentation.pptx` and the ge
 | 0:44–1:13 | 3. Original data | “The Canadian Institute for Cybersecurity published CIC-IDS2017 in 2017. We sampled 100,000 original labeled TCP and UDP flows from Wednesday through Friday. Monday and Tuesday were held out as full capture days. This makes Tuesday FTP-Patator a previously unseen attack family in our evaluation.” |
 | 1:13–1:50 | 4. Pipeline | “The same extractor runs in the app and CLI. It groups packets by endpoint pair and protocol, calculates time and length statistics, and uses the saved training pipeline. We checked the modeled fields against 6,680 original Monday reference flows and excluded features with known legacy mismatches.” |
 | 1:50–2:27 | 5. Model comparison | “We tuned Logistic Regression, Random Forest, and Histogram Gradient Boosting using five candidates and five folds. The grouped holdout had no exact or rounded feature overlap. Grouped validation selected boosting, whose holdout had 98.66% malicious-class F1 and a 0.234% false-positive rate.” |
-| 2:27–3:00 | 6. Threshold | “At the selected 0.7542 threshold, false positives on the grouped holdout fell from 79 to 33. Missed attacks rose from 59 to 123. We chose the threshold using training-fold predictions. No grouped validation threshold satisfied both the 95% recall and 1% false-positive targets.” |
-| 3:00–3:42 | 7. Real PCAP results | “Monday was a benign reference slice. Twenty-one of 6,680 matched flows were flagged incorrectly. Tuesday had 105 benign and 14 FTP-Patator reference flows. The model flagged none of those 119 flows at either threshold, so it missed all fourteen attacks. The entire Tuesday upload produced 27 flags on unmatched flows. We cannot determine their true labels.” |
-| 3:42–4:40 | 8. Live demo | “I select the saved grouped boosting model, upload the original Tuesday packet excerpt, and run analysis. It reads 93,971 records and reconstructs 454 flows. I open a highly ranked flow and copy the exact endpoint-and-time filter for Wireshark. Then I export the HTML report and JSON summary.” |
+| 2:27–3:00 | 6. Threshold | “At the selected 0.7542 threshold, false positives on the grouped holdout fell from 79 to 33. Missed attacks rose from 59 to 123. We chose the threshold using training-fold predictions. A lower-FPR profile selected on validation reduced held-out false positives further to 23 and raised missed attacks to 174. The original joint validation target remained infeasible.” |
+| 3:00–3:42 | 7. Real PCAP results | “Monday was a benign reference slice. Twenty-one of 6,680 matched flows were flagged incorrectly. Tuesday had 105 benign and 14 FTP-Patator reference flows. The model flagged none of those 119 flows at either threshold, so it missed all fourteen attacks. A later disjoint Tuesday slice reproduced the failure. Boosting missed all 16 paired FTP-Patator attacks in that slice.” |
+| 3:42–4:40 | 8. Live demo | “I select the saved grouped boosting model, upload the original Monday packet excerpt, and run analysis. It reads 109,931 records and reconstructs 7,914 flows. I open a highly ranked flow and copy the exact endpoint-and-time filter for Wireshark. Then I export the HTML report and JSON summary.” |
 | 4:40–5:15 | 9. Forensic errors | “The highest-scoring benign tabular case had strong directional byte asymmetry. A missed Bot-labeled flow was only two packets long. These patterns help us decide what context to look for. They cannot tell us why the model scored any individual flow.” |
 | 5:15–5:45 | 10. Conclusion and presenters | “The tabular results demonstrate strong fit to the benchmark. Raw-capture evaluation revealed why we still need independent evidence and why unseen traffic matters. We recommend using the output to prioritize a manual review. Both team members should now describe the parts they personally contributed.” |
 
@@ -23,9 +23,9 @@ Suggested presentation split. Ali covers slides 1–6, then Mitchell covers slid
 
 1. Run the acquisition, preparation, training, and evaluation commands in the repository README when the saved run is unavailable.
 2. Launch `python -m streamlit run app/main.py`. Open `http://127.0.0.1:8501` and choose **Histogram Gradient Boosting · grouped**.
-3. Upload `data/raw/Tuesday-bounded.pcapng` at its recommended threshold. Click **Analyze capture**. Scroll to the flow table and its filters.
-4. Open **Inspect a flow**. Show both endpoints, ports, UTC timing, packet counters, and the Wireshark expression. Keep flagged predictions distinct from the 119 paired reference outcomes.
-5. Open **Export** and download `report.html` and `summary.json`. The live demo clip shows the actual browser workflow and can be played if the live recording needs a fallback.
+3. Upload `data/raw/Monday-bounded.pcapng` at its recommended threshold. Click **Analyze Capture**. Open **Flow explorer** and apply the suspicious-flow filter.
+4. Open **Flow investigation**. Show both endpoints, ports, UTC timing, packet counters, and the Wireshark expression. Keep flagged predictions distinct from the 6,680 paired Monday reference outcomes.
+5. Open **Export and reports** and download `report.html` and `summary.json`. The live demo clip shows the actual browser workflow and can be played if the live recording needs a fallback.
 6. Return to the presentation for errors, limitations, and team contributions. Confirm audio playback and readability before submitting.
 
 To regenerate the browser capture, install the optional recorder and Chromium, then run it while Streamlit is running.
@@ -33,8 +33,8 @@ To regenerate the browser capture, install the optional recorder and Chromium, t
 ```bash
 python -m pip install playwright
 python -m playwright install --only-shell chromium
-python scripts/record_demo.py --capture data/raw/Tuesday-bounded.pcapng \
-    --output reports/forensic/runs/browser-tuesday --record
+python scripts/record_demo.py --capture data/raw/Monday-bounded.pcapng \
+    --output reports/forensic/runs/final-browser --record
 ```
 
 The screen recording was made with the actual working app and original capture bytes. The team recording and course submission remain to be done.

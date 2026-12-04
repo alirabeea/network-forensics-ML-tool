@@ -129,7 +129,7 @@ Tuesday paired 119 flows (26.21% of the extracted flows), including 105 original
 
 ## 13. Investigative use
 
-The dashboard shows capture metadata, extraction coverage, and the selected model. A reviewer sorts by model score, filters by protocol and endpoints, and examines the relevant size and timing fields. Each row includes UTC capture bounds, endpoint ports, and first and last observed record ordinals. The application creates a Wireshark display filter with both endpoint directions and inclusive timestamp bounds [6]. Other records may fall inside the ordinal range. A filter narrows the evidence review and does not establish that every matching packet belongs to an attack.
+The dashboard shows capture metadata, extraction coverage, and the selected model. A reviewer sorts by model score, filters by protocol and endpoints, and examines the relevant size and timing fields. Each row includes UTC capture bounds, endpoint ports, and first and last observed record ordinals. The application creates a Wireshark display filter with both endpoint directions and capture-time bounds at microsecond precision [6]. Other records may fall inside the ordinal range. A filter narrows the evidence review and does not establish that every matching packet belongs to an attack.
 
 The file hashes, model identifier, settings, and time range can accompany the exported CSV/JSON and HTML findings. The investigator can verify the original capture and compare it with endpoint logs, host context, and surrounding flows. Scores are uncalibrated rankings. Global permutation importance describes associations on validation data and offers no individual causal explanation. This use follows established forensic practice of preserving and examining original evidence [7].
 
@@ -151,6 +151,41 @@ The file hashes, model identifier, settings, and time range can accompany the ex
 **RQ3.** Byte-level parsing and paired feature comparisons supported the deployed 21-feature schema in the bounded original captures. Monday demonstrated low false-positive behavior on paired benign flows. Tuesday tests a previously unseen attack family, where the held-out tabular score is a poor substitute for raw-capture evaluation.
 
 **RQ4.** The app shortens the path from a packet capture to a reviewable list of flows. Stronger evidence requires correlation with the original packet stream and independent logs. Future tests should evaluate multiple environments, use capture-group and family holdouts, and assess calibration and threshold stability before operational deployment.
+
+<!-- pagebreak -->
+## 16. Follow-up on operating points and uncertainty
+
+The earlier study and its held-out results remain unchanged. This follow-up uses its archived out-of-fold predictions to derive three policies. The first maximizes malicious-class F1. The second maximizes recall with false-positive rate capped at 1%. The third minimizes false positives subject to 99.5% recall. No holdout scores enter threshold selection. The lower-FPR rule confirms that the cross-validated 1% FPR and 95% recall targets were jointly infeasible for the chosen grouped boosting model.
+
+| Grouped boosting policy | Threshold | Validation recall / FPR | Holdout recall / FPR | Holdout FP / FN |
+|---|---:|---|---|---|
+| Fixed 0.5 | 0.500000 | 99.06% / 1.800% | 99.00% / 0.559% | 79 / 59 |
+| Validated default / max F1 | 0.754194 | 98.33% / 1.377% | 97.91% / 0.234% | 33 / 123 |
+| Lower false positives | 0.908762 | 93.27% / 0.690% | 97.04% / 0.163% | 23 / 174 |
+| Higher recall | 0.214991 | 99.50% / 2.423% | 99.73% / 1.253% | 177 / 16 |
+
+At the grouped validation-selected threshold, 400 bootstrap draws over rounded feature groups gave a descriptive 95% interval of 98.10% to 99.10% for boosting F1 and 0.140% to 0.349% for FPR. The process captures uncertainty within the sampled holdout. Dependence among different feature vectors or across capture days remains outside that interval. Despite zero rounded feature overlap in the grouped split, 4,672 grouped test rows shared a bidirectional connection key with training. The standard split had 4,793 such rows.
+
+The grouped validation Brier scores for Logistic Regression, Random Forest, and boosting were 0.06644, 0.01249, and 0.01256. Reliability diagrams are available in Model Performance. Those scores describe calibration on the labeled benchmark cohort. Deployment scores remain uncalibrated for a new capture.
+
+Production inference remains binary. The training sample has one independent rounded group each for Heartbleed and web SQL injection and six for Infiltration. An attack-category model covering those classes would need more independently labeled support. FTP-Patator was excluded entirely when Tuesday was reserved for raw evaluation.
+
+<!-- pagebreak -->
+## 17. Additional capture verification
+
+We selected a later disjoint byte range of the original Tuesday capture and froze the validation-only thresholds before replaying it. The later excerpt contained 94,756 packet records and 547 supported flows. It paired 155 flows (139 benign and 16 FTP-Patator) with the original reference CSV. The paired feature comparison passed the existing parity gate. The range comes from the same held-out day and attack family as the prior Tuesday excerpt.
+
+| Grouped model, validated default | True negatives | False positives | False negatives |
+|---|---:|---:|---:|
+| Logistic Regression | 126 | 13 | 16 |
+| Random Forest | 137 | 2 | 16 |
+| Histogram Gradient Boosting | 137 | 2 | 16 |
+
+All three models at their deployed thresholds detected zero paired attacks. Boosting assigned the paired FTP-Patator flows a maximum score of 0.0173, below even its 0.215 higher-recall cutoff. The paired feature comparison passed and the training cohort excluded FTP-Patator. The observed scores support a transfer limitation for this family despite feature alignment. Boosting's stricter lower-FPR profile produced one false positive and still missed all 16. Logistic Regression's higher-recall profile detected 12 paired attacks and flagged 106 of 139 benign flows. Capture boundaries and the 28.34% match rate limit inference beyond the matched cohort. The original 14 FTP-Patator misses remain a separate historical result.
+
+Two independent Wireshark sample captures exercised real inference on different traffic and container formats. A classic PCAP with an HTTP request and response produced two flows from 28 packets. A separate PCAPNG with HTTP redirects produced 48 flows from 271 packets. These compatibility tests have no independent per-flow attack labels. We report flow counts and model agreement without an accuracy estimate. [Wireshark SampleCaptures](https://wiki.wireshark.org/SampleCaptures#hypertext-transport-protocol-http)
+
+The redesigned local application can score the same flow table with all three released models. The analyst can filter by a specific model's flag, any flag, unanimous flags, or disagreement. Each export preserves the actual model decisions and capture provenance. The UI keeps benchmark accuracy, model predictions on uploaded captures, and the analyst's interpretation separate.
 
 <!-- pagebreak -->
 ## References

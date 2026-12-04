@@ -27,3 +27,12 @@ The README gives exact commands with data and artifact paths. Both captures are 
 | Evaluate performance and generalization | `evaluation/reporting.py`, `evaluation/pcap.py` | `cs565-forensics evaluate`; both `evaluate-pcap` runs | Standard/grouped comparisons, confusion counts, PR/ROC, timing, and validation importance generated. Tuesday missed all 14 paired unseen FTP-Patator flows. |
 | Produce the research paper | `reports/paper/PAPER.md`, `reports/paper/CS565-Research-Paper.pdf` | `python scripts/render_paper.py` | Nine pages, with genuine experiments, error cases, and measured limitations. |
 | Prepare and record the final video report | `presentation/CS565-Final-Presentation.pptx`, `presentation/NARRATION.md`, `presentation/CS565-Live-Demo.webm` | Replay the actual browser recording and follow the narration guide | Recorded demonstration and presentation package available. The team still needs to record narration, confirm individual contributions, and submit the final video. |
+
+## December follow-up acceptance
+
+| Goal | Change and evidence | Status and boundary |
+|---|---|---|
+| Other PCAP files | Both formats passed on two independently sourced Wireshark files and three CIC-IDS2017 excerpts. IPv6 options, malformed records, and protocol rejection have automated coverage. See `reports/paper/CAPTURE_FOLLOWUP.json`. | Complete for documented formats and tested encapsulations. Unlabeled external traces verify parsing and inference. |
+| UI | Redesigned workspace with real progress, model selection and comparison, recent analysis isolation, interactive charting, filter and inspection workflows, and exports. See `presentation/assets/` and `scripts/record_demo.py`. | Complete for the tested local workflows. |
+| Minimize false positives | Validation-only policies, grouped holdout tradeoff, calibration diagnostics, and independent raw-slice check. Boosting had 23 FP and 174 FN at the lower-FPR policy, compared with 33 FP and 123 FN at its deployed default. | Evaluation complete. The joint validation target remains infeasible for the deployed grouped boosting model on this cohort. |
+| Evaluate model accuracy | Standard and grouped studies reproduced from archived scores, with class support, confusion counts, uncertainty, and an additional labeled paired capture slice. | Complete as a measured study. Broader generalization remains limited. Boosting missed all 14 original and 16 later paired FTP-Patator flows. |

@@ -57,11 +57,11 @@ def test_missing_empty_incompatible_and_corrupt(capture_file, trusted_model, tmp
 @pytest.mark.parametrize("day,resolution", [("Monday", "second"), ("Tuesday", "minute")])
 def test_genuine_cicids2017_capture(day, resolution):
     if not os.environ.get("CS565_REAL_TESTS"):
-        pytest.skip("Enable with CS565_REAL_TESTS=1 after running acquire and train.")
+        pytest.skip("Enable with CS565_REAL_TESTS=1 after running acquire.")
     root = Path(__file__).resolve().parents[2]
     archive = root / "data/raw/GeneratedLabelledFlows.zip"
     path = root / f"data/raw/{day}-bounded.pcapng"
-    model_root = root / "models/course"
+    model_root = root / "models/release"
     chosen = json.loads((model_root / "recommended.json").read_text())
     model = model_root / chosen["protocol"] / f"{chosen['model']}.joblib"
     report, flows, pairs = compare_reference(path, archive, day, resolution=resolution)

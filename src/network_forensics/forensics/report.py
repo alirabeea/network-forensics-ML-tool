@@ -27,7 +27,7 @@ def wireshark_filter(row):
 
     return (
         f"({direction(a, b, a_port, b_port)} || {direction(b, a, b_port, a_port)}) && "
-        f"frame.time_epoch >= {epoch(row['start_us'])} && frame.time_epoch <= {epoch(row['end_us'])}"
+        f"frame.time_epoch >= {epoch(row['start_us'])} && frame.time_epoch < {epoch(row['end_us'] + 1)}"
     )
 
 
@@ -43,6 +43,7 @@ def report_html(analysis):
         ("Flagged", f"{summary['flagged_fraction']:.2%}"),
         ("Model", f"{summary['protocol']} / {summary['model']}"),
         ("Model SHA-256", summary["model_sha256"]), ("Threshold", f"{summary['threshold']:.6g}"),
+        ("Operating point", summary.get("threshold_profile", "Validated default")),
         ("Extractor", f"{summary['extractor']} {summary['extractor_version']}"),
         ("Processing time", f"{summary['analysis_seconds']:.3f} s"),
     )
@@ -99,3 +100,28 @@ def restore_analysis(folder):
     summary = json.loads((folder / "summary.json").read_text(encoding="utf-8"))
     frame = pd.read_csv(folder / "classified_flows.csv", keep_default_na=True)
     return Analysis(frame, summary)
+
+
+def comparison_payloads(batch):
+    """Preserve each model's exact decisions on a common flow index."""
+    agreement = batch.agreement()
+    columns = {}
+    for key, model in batch.models.items():
+        columns[f"{key} score"] = model.scores
+        columns[f"{key} prediction"] = model.flags
+        columns[f"{key} classification"] = pd.Series(model.flags, index=batch.flows.index).map(
+            {0: "Benign", 1: "Suspicious"}
+        )
+    table = batch.flows.join(pd.DataFrame(columns, index=batch.flows.index)).join(agreement)
+    summary = {
+        "models": {key: model.summary for key, model in batch.models.items()},
+        "elapsed_seconds": batch.elapsed_seconds,
+        "flagged_by_any": int(agreement["flagged_by_any"].sum()),
+        "flagged_by_all": int(agreement["flagged_by_all"].sum()),
+        "model_disagreement": int(agreement["model_disagreement"].sum()),
+        "scope": "Unlabeled capture. Agreement describes predictions, not measured accuracy.",
+    }
+    return {
+        "model_comparison.csv": table.to_csv(index=False).encode(),
+        "comparison_summary.json": (json.dumps(summary, indent=2, allow_nan=False) + "\n").encode(),
+    }

@@ -6,4 +6,13 @@ address = "127.0.0.1"
 gatherUsageStats = false
 
 [theme]
-primaryColor = "#226f81"
+base = "dark"
+primaryColor = "#6CDEC8"
+backgroundColor = "#0B111B"
+secondaryBackgroundColor = "#141E2C"
+textColor = "#E7EEF8"
+font = "sans-serif"
+
+[theme.sidebar]
+backgroundColor = "#0D1521"
+secondaryBackgroundColor = "#172334"

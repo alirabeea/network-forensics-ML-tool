@@ -1,9 +1,10 @@
-"""Run validated local models on extracted, unlabeled network flows."""
+"""Run trusted, schema-checked models on shared, unlabeled capture features."""
 
 from dataclasses import dataclass
 from pathlib import Path
 from time import perf_counter
 
+import numpy as np
 import pandas as pd
 
 from network_forensics.extraction.capture import CaptureError
@@ -18,48 +19,118 @@ class Analysis:
     summary: dict
 
 
-def classify(flows, pipeline, threshold):
-    if not 0 <= threshold <= 1:
-        raise ValueError("Decision threshold must be between 0 and 1.")
+@dataclass(frozen=True)
+class ModelRequest:
+    key: str
+    path: Path
+    threshold: float | None = None
+    profile: str = "Validated default"
+
+
+@dataclass
+class ModelResult:
+    scores: np.ndarray
+    flags: np.ndarray
+    summary: dict
+
+
+@dataclass
+class CaptureAnalysis:
+    flows: pd.DataFrame
+    models: dict[str, ModelResult]
+    elapsed_seconds: float
+
+    def for_model(self, key):
+        result = self.models[key]
+        return Analysis(_classified_frame(self.flows, result.scores, result.flags), result.summary)
+
+    def agreement(self):
+        votes = np.count_nonzero(np.stack([result.flags for result in self.models.values()]), axis=0)
+        total = len(self.models)
+        return pd.DataFrame({
+            "flag_count": votes, "flagged_by_any": votes > 0, "flagged_by_all": votes == total,
+            "model_disagreement": (votes > 0) & (votes < total),
+        }, index=self.flows.index)
+
+
+def _classified_frame(flows, scores, flags):
+    return flows.assign(
+        model_score=scores, prediction=flags,
+        classification=np.where(flags, "Suspicious", "Benign"),
+    )
+
+
+def _features(flows):
     features = project_features(flows)
     if features.isna().all(axis=1).any():
         raise ValueError("At least one flow lacks every predictive feature. Review the source schema.")
-    scores = predict_scores(pipeline, features)
-    findings = flows.copy()
-    findings["model_score"] = scores
-    findings["prediction"] = (scores >= threshold).astype("int8")
-    findings["classification"] = findings["prediction"].map({0: "Benign", 1: "Suspicious"})
-    return findings
+    return features
 
 
-def analyze(source, filename, model, *, threshold=None, limits=Limits(), progress=None, loaded=None):
-    pipeline, meta = loaded if loaded is not None else load_model(model)
-    threshold = meta["threshold"] if threshold is None else threshold
+def _validate_threshold(threshold):
     if not 0 <= threshold <= 1:
         raise ValueError("Decision threshold must be between 0 and 1.")
-    extracted = PcapExtractor().extract(source, limits, progress)
+
+
+def classify(flows, pipeline, threshold):
+    _validate_threshold(threshold)
+    scores = predict_scores(pipeline, _features(flows))
+    return _classified_frame(flows, scores, (scores >= threshold).astype("int8"))
+
+
+def analyze_models(source, filename, requests, *, limits=Limits(), progress=None, stage=None, loader=load_model):
+    requests = tuple(requests)
+    if not 1 <= len(requests) <= 6 or len({request.key for request in requests}) != len(requests):
+        raise ValueError("Choose between one and six distinct models.")
+    begin = perf_counter()
+    extracted = PcapExtractor().extract(source, limits, progress, stage=stage)
     stats = extracted.stats
     if extracted.flows.empty:
         if stats.packets == 0:
             raise CaptureError("The capture contains no packet records. Select a capture with TCP or UDP traffic.")
+        reasons = ", ".join(f"{kind}: {count:,}" for kind, count in stats.unsupported_reasons.items())
         raise CaptureError(
             f"No supported TCP/UDP flows. Read {stats.packets:,} packets: "
             f"{stats.unsupported_packets:,} unsupported, {stats.malformed_packets:,} malformed, "
-            f"{stats.truncated_packets:,} truncated. Check the link type or export a complete capture."
+            f"{stats.truncated_packets:,} truncated. {reasons or 'Check the capture or export a complete copy.'}"
         )
-    start = perf_counter()
-    findings = classify(extracted.flows, pipeline, threshold)
-    elapsed = perf_counter() - start
-    suspicious = int(findings["prediction"].sum())
-    summary = {
-        "filename": Path(filename).name, "capture_sha256": extracted.capture_sha256,
-        "extractor": meta["extractor"], "extractor_version": meta["extractor_version"],
-        "model": meta["model"], "protocol": meta["protocol"], "model_sha256": meta["sha256"],
-        "threshold": threshold, "flows": len(findings), "suspicious": suspicious,
-        "benign": len(findings) - suspicious, "flagged_fraction": suspicious / len(findings),
-        **stats.as_dict(), "inference_seconds": elapsed, "analysis_seconds": stats.extraction_seconds + elapsed,
-        "extraction_flows_per_second": len(findings) / max(stats.extraction_seconds, 1e-9),
-        "inference_flows_per_second": len(findings) / max(elapsed, 1e-9),
-        "scope": "Unlabeled capture. Classifications are model predictions for investigator review.",
-    }
-    return Analysis(findings, summary)
+    features = _features(extracted.flows)
+    models = {}
+    for request in requests:
+        if stage:
+            stage("Loading model", request.key)
+        load_start = perf_counter()
+        pipeline, meta = loader(request.path)
+        load_elapsed = perf_counter() - load_start
+        threshold = meta["threshold"] if request.threshold is None else request.threshold
+        _validate_threshold(threshold)
+        if stage:
+            stage("Running inference", request.key)
+        start = perf_counter()
+        scores = predict_scores(pipeline, features)
+        elapsed = perf_counter() - start
+        flags = (scores >= threshold).astype("int8")
+        suspicious = int(flags.sum())
+        models[request.key] = ModelResult(scores, flags, {
+            "filename": Path(filename).name, "capture_sha256": extracted.capture_sha256,
+            "extractor": meta["extractor"], "extractor_version": meta["extractor_version"],
+            "model": meta["model"], "protocol": meta["protocol"], "model_sha256": meta["sha256"],
+            "threshold": threshold, "threshold_profile": request.profile,
+            "flows": len(flags), "suspicious": suspicious, "benign": len(flags) - suspicious,
+            "flagged_fraction": suspicious / len(flags), **stats.as_dict(),
+            "model_load_seconds": load_elapsed, "inference_seconds": elapsed,
+            "analysis_seconds": stats.extraction_seconds + load_elapsed + elapsed,
+            "extraction_flows_per_second": len(flags) / max(stats.extraction_seconds, 1e-9),
+            "inference_flows_per_second": len(flags) / max(elapsed, 1e-9),
+            "scope": "Unlabeled capture. Classifications are model predictions for investigator review.",
+        })
+    if stage:
+        stage("Preparing results", f"{len(extracted.flows):,} flows · {len(models)} model(s)")
+    return CaptureAnalysis(extracted.flows, models, perf_counter() - begin)
+
+
+def analyze(source, filename, model, *, threshold=None, limits=Limits(), progress=None, loaded=None):
+    request = ModelRequest("selected", Path(model), threshold, "Validated default" if threshold is None else "Custom")
+    loader = load_model if loaded is None else lambda _: loaded
+    batch = analyze_models(source, filename, [request], limits=limits, progress=progress, loader=loader)
+    return batch.for_model("selected")
