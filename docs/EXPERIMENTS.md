@@ -37,3 +37,7 @@ The later byte range of the original Tuesday PCAPNG was disjoint from the earlie
 Two independent Wireshark sample captures exercised real inference without reference labels. Their totals document compatibility and prediction behavior. Benchmark accuracy is computed only for known labeled cohorts. [Wireshark SampleCaptures](https://wiki.wireshark.org/SampleCaptures#hypertext-transport-protocol-http)
 
 The result tables are `reports/paper/tables/operating_points.csv`, `reports/paper/OPERATING_POINTS.json`, and `reports/paper/CAPTURE_FOLLOWUP.json`.
+
+## Capture-day follow-up
+
+The follow-up evaluated explicit recording-day splits and frozen models on expert-labeled IoT-23 flows. The candidate results, matching coverage and threshold tradeoffs are documented in [Capture-day generalization and external replay](GENERALIZATION.md).

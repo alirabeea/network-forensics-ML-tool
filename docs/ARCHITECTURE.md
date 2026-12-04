@@ -30,3 +30,7 @@ The supplied operating-point thresholds are available in the app only when the e
 ## Trust boundary
 
 Model files come from a configured local directory. The loader checks artifact, preprocessing, and extractor versions, feature order, scikit-learn release, fitted class orientation, and SHA-256. A checksum detects changes to the model file relative to its sidecar. The source of each Joblib bundle must be trusted independently. The application binds to loopback by default.
+
+## Capture-day follow-up
+
+The offline signature engine consumes the same capture in a private temporary directory. It validates trusted local Suricata configuration and a snapshot of the rule file. The application correlates EVE alerts with a unique bidirectional endpoint tuple, timestamp and packet span when present. Exports preserve the signature evidence separately from ML predictions. Combined counts use the union of flagged and correlated flows with separate unmatched packet findings.

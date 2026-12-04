@@ -42,3 +42,7 @@ The full suite passed 35 tests, including five genuine capture integrations. Chr
 - All three classifiers missed the 16 paired FTP-Patator flows in the later slice at their deployed thresholds. Boosting's lower-FPR profile reduced the paired false positives from two to one while still missing all 16 attacks.
 - `reports/paper/OPERATING_POINTS.json` and `tables/operating_points.csv` publish the frozen profiles, both historical protocols, class support, calibration, group-bootstrap intervals, and held-out confusion counts. The earlier evidence file remains available in its original form.
 - The revised dashboard and screenshots use actual browser interaction with genuine captures. The updated silent recording is a demonstration asset. The human team narration and course submission still remain outstanding.
+
+## Capture-day follow-up
+
+The recording-day training experiment and external replay are implemented. No candidate met the capture-day validation release gate. Offline Suricata, signature evidence exports and combined forensic panels are available with operator-supplied rules. See the [verification and limitations](GENERALIZATION.md).

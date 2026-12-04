@@ -31,6 +31,22 @@ The release includes genuine grouped Logistic Regression, Random Forest, and His
 
 [Flow explorer](presentation/assets/flow-explorer.png) · [Flow investigation](presentation/assets/demo-inspection.png) · [Model performance](presentation/assets/performance.png) · [Mobile overview](presentation/assets/mobile.png)
 
+## Optional offline signature analysis
+
+Install Suricata and `suricata-update` through your platform's package manager. On Ubuntu ARM64 use `sudo apt install suricata suricata-update`. On macOS use `brew install suricata`. If Homebrew does not supply `suricata-update`, install the upstream updater into the project virtual environment. Run `suricata-update` with permission to write its data directory and archive the resulting ET Open rules file alongside its upstream version and SHA-256. Point the app at a trusted local YAML config and the resulting merged rules file. [Suricata rule management](https://docs.suricata.io/en/latest/rule-management/suricata-update.html)
+
+```bash
+export CS565_SURICATA_CONFIG=/etc/suricata/suricata.yaml
+export CS565_SURICATA_RULES=/var/lib/suricata/rules/suricata.rules
+python -m streamlit run app/main.py
+```
+
+On macOS, use the config location under `$(brew --prefix)/etc/suricata` and the actual updater output path. The YAML needs a regular `eve.json` output with alert events enabled and no log prefix or EVE threading. Set `HOME_NET` and `EXTERNAL_NET` to the monitored network and direction appropriate to the capture. Alerts that depend on network scope can change when these variables change. Use an alerts-only EVE configuration for large files. [Suricata EVE configuration](https://docs.suricata.io/en/latest/output/eve/eve-json-output.html)
+
+The app checks configuration and loaded rules before running Suricata offline and reports the engine version, loaded rule count and exact rules file digest. The dashboard displays ML flags, signature alerts, and combined findings in separate panels. Signature matches stay independent of ML scores and metrics. Use `cs565-forensics analyze --signatures` to include signature evidence and combined counts in the CLI JSON sidecar.
+
+See the [capture-day and independent IoT-23 evaluation](docs/GENERALIZATION.md) for the candidate ML results and the verified Slammer and set6 replays.
+
 ## Acquire and prepare CIC-IDS2017
 
 The pinned public mirror contains the original UNB labeled flow archive and captures. Acquisition downloads the archive and two bounded capture excerpts. For an existing official archive, supply its local path to the prepare and reference commands. [UNB dataset and access form](https://www.unb.ca/cic/datasets/ids-2017.html)

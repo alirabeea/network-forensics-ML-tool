@@ -31,6 +31,7 @@ def _analysis_options(command):
     command.add_argument("--model", type=Path, required=True)
     command.add_argument("--output", type=Path, required=True)
     command.add_argument("--threshold", type=float)
+    command.add_argument("--signatures", action="store_true", help="Also run the configured offline Suricata engine")
     defaults = Limits()
     for name in ("max_bytes", "max_packets", "max_flows"):
         command.add_argument(f"--{name.replace('_', '-')}", type=int, default=getattr(defaults, name))
@@ -68,6 +69,10 @@ def parser():
     trainer.add_argument("--max-fpr", type=float, default=0.01)
     trainer.add_argument("--min-recall", type=float, default=0.95)
     trainer.add_argument("--model", action="append", choices=["logistic_regression", "random_forest", "hist_gradient_boosting"])
+
+    capture_trainer = commands.add_parser("train-by-capture", help="Train experimental models on separate CIC recording days")
+    for name in ("prepared", "manifest", "compatibility", "output"):
+        capture_trainer.add_argument(f"--{name}", type=Path, required=True)
 
     evaluator = commands.add_parser("evaluate", help="Recompute evaluation metrics and generate figures")
     evaluator.add_argument("--run", type=Path, required=True)
@@ -115,6 +120,10 @@ def _run(args):
             seed=args.seed, budget=args.budget, jobs=args.jobs, max_fpr=args.max_fpr,
             min_recall=args.min_recall, model_names=args.model or MODEL_NAMES,
         )
+    elif command == "train-by-capture":
+        from network_forensics.models.capture_training import train_by_capture
+        result = train_by_capture(args.prepared, args.manifest, args.compatibility, args.output)
+        print(json.dumps({"selected_model": result["selected_model"]}))
     elif command == "evaluate":
         from network_forensics.evaluation.reporting import build_evaluation
         metrics = build_evaluation(args.run, args.output)
@@ -130,7 +139,7 @@ def _run(args):
             print(f"Analyzing {args.capture.name} with {args.model.stem}", flush=True)
         with args.capture.open("rb") as source:
             result = analyze(
-                source, args.capture.name, args.model, threshold=args.threshold,
+                source, args.capture.name, args.model, threshold=args.threshold, signatures=args.signatures,
                 limits=Limits(args.max_bytes, args.max_packets, args.max_flows),
             )
         export(result, args.output)

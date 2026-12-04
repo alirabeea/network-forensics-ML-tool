@@ -9,6 +9,7 @@ import streamlit as st
 
 from app import charts
 from network_forensics.extraction.schema import FEATURES
+from network_forensics.forensics.signatures import combined_counts
 from network_forensics.forensics.report import comparison_payloads, export_payloads, wireshark_filter
 
 
@@ -18,7 +19,7 @@ LABELS = {
     "hist_gradient_boosting": "Histogram Gradient Boosting",
 }
 PREDICTION_FILTERS = (
-    "All flows", "Suspicious in selected model", "Benign in selected model",
+    "All flows", "ML flagged in selected model", "Not ML flagged in selected model",
     "Flagged by any model", "Flagged by all models", "Model disagreement",
 )
 TABLE = {
@@ -67,7 +68,7 @@ def _metrics(summary, total):
     skip = sum(summary[k] for k in ("unsupported_packets", "malformed_packets", "truncated_packets"))
     values = [
         ("Packets read", f"{summary['packets']:,}"), ("Flows analyzed", f"{summary['flows']:,}"),
-        ("Benign", f"{summary['benign']:,}"), ("Suspicious", f"{summary['suspicious']:,}"),
+        ("Not ML flagged", f"{summary['benign']:,}"), ("ML flagged", f"{summary['suspicious']:,}"),
         ("Flagged", pct(summary["flagged_fraction"])), ("Skipped packets", f"{skip:,}"),
         ("Processing time", f"{total:.2f} s"),
     ]
@@ -104,7 +105,7 @@ def comparison(batch):
         m = result.summary
         rows.append({
             "Model": model_label(key), "Operating point": m["threshold_profile"], "Threshold": m["threshold"],
-            "Benign": m["benign"], "Suspicious": m["suspicious"],
+            "Not ML flagged": m["benign"], "ML flagged": m["suspicious"],
             "Load (ms)": round(1000 * m["model_load_seconds"], 2), "Inference (ms)": round(1000 * m["inference_seconds"], 2),
         })
     st.dataframe(rows, hide_index=True, width="stretch")
@@ -133,10 +134,17 @@ def capture_page(batch, run_id):
                     [{"Reason": reason, "Packets": number} for reason, number in summary["unsupported_reasons"].items()],
                     hide_index=True, width="stretch",
                 )
-    st.caption("Suspicious means flagged by a model for investigator review. Scores are uncalibrated.")
+    st.caption("ML scores are uncalibrated. Review flags and unflagged traffic in capture context.")
+    short = (flows["total_fwd_packets"] + flows["total_backward_packets"]).eq(1)
+    if short.any():
+        st.info(f"{short.sum():,} single-packet flows have insufficient evidence for timing analysis.")
+    detection_panels(result, key)
+    if flows.empty:
+        st.info("No supported TCP or UDP flows were available for ML analysis.")
+        return
     timeline, donut = st.columns([2.15, 1])
     _chart_panel(timeline, "Network activity and flagged flows", charts.activity(flows), "activity", "No displayable UTC flow timestamps.")
-    _chart_panel(donut, "Prediction distribution", charts.donut(["Benign", "Suspicious"], [summary["benign"], summary["suspicious"]]), "prediction_distribution")
+    _chart_panel(donut, "Prediction distribution", charts.donut(["Not ML flagged", "ML flagged"], [summary["benign"], summary["suspicious"]]), "prediction_distribution")
     left, right = st.columns(2)
     protocols = flows["protocol"].value_counts()
     _chart_panel(left, "Flow protocols", charts.donut(protocols.index.tolist(), protocols.tolist(), ["#9AAEFF", "#6CDEC8"]), "protocols")
@@ -149,6 +157,55 @@ def capture_page(batch, run_id):
     comparison(batch)
     with st.expander("Capture and model provenance"):
         st.json(summary, expanded=False)
+
+
+def detection_panels(result, key):
+    signatures = result.signatures
+    ml_tab, signature_tab, combined_tab = st.tabs(["ML detections", "Signature detections", "Combined findings"])
+    with ml_tab:
+        flags = result.flows.loc[result.flows["prediction"].eq(1)]
+        st.caption(f"{len(flags):,} flows flagged by {model_label(key)}")
+        if not flags.empty:
+            display = flags[list(TABLE)].rename(columns=TABLE).drop(columns="Prediction")
+            display["Wireshark filter"] = flags.apply(wireshark_filter, axis=1)
+            st.dataframe(display, hide_index=True)
+    if signatures is None or signatures["status"] != "complete":
+        signature_tab.info(signatures["detail"] if signatures else "Signature analysis was skipped.")
+        combined_tab.caption("Combined findings require a completed signature scan.")
+        return
+    alerts = signatures["alerts"]
+    with signature_tab:
+        st.caption(f"{len(alerts):,} alerts · {signatures['engine']} · {signatures['rules_loaded']:,} rules")
+        if alerts:
+            st.dataframe(alerts, hide_index=True)
+        with st.expander("Signature provenance"):
+            st.json({name: value for name, value in signatures.items() if name != "alerts"})
+    with combined_tab:
+        counts = combined_counts(result.flows, alerts)
+        for column, label, field in zip(
+            st.columns(4), ("Findings", "Flagged by both", "Unmatched packet findings", "Unflagged flows"),
+            ("combined", "both", "unmatched_findings", "unflagged_flows"),
+        ):
+            column.metric(label, counts[field])
+        linked = {}
+        for alert in alerts:
+            flow_id = alert["extracted_flow_id"]
+            if flow_id is not None:
+                linked.setdefault(flow_id, []).append(f"{alert['signature_id']} · {alert['signature']}")
+        matched = result.flows.loc[result.flows["prediction"].eq(1) | result.flows["flow_id"].isin(linked)]
+        if not matched.empty:
+            display = matched[list(TABLE)].rename(columns=TABLE).drop(columns="Prediction")
+            display["Detection source"] = [
+                "Both" if flagged and flow_id in linked else "ML" if flagged else "Signature"
+                for flagged, flow_id in zip(matched["prediction"], matched["flow_id"])
+            ]
+            display["Signature evidence"] = ["; ".join(sorted(set(linked.get(flow_id, ())))) for flow_id in matched["flow_id"]]
+            display["Wireshark filter"] = matched.apply(wireshark_filter, axis=1)
+            st.dataframe(display, hide_index=True)
+        unmatched = [alert for alert in alerts if alert["extracted_flow_id"] is None]
+        if unmatched:
+            st.caption("Signature evidence without a unique extracted flow")
+            st.dataframe(unmatched, hide_index=True)
 
 
 def filter_flows(flows, agreement, decision, protocols, source, destination, search, scores):
@@ -202,13 +259,13 @@ def explorer(batch, run_id, open_flow):
         endpoint = ip.where(~ip.str.contains(":", regex=False), "[" + ip + "]")
         table[f"{prefix}_ip"] = endpoint + ":" + visible[f"{prefix}_port"].astype(str)
     table["start_time"] = visible["start_time"].str.replace("T", " ", regex=False).str.removesuffix("+00:00")
-    table["classification"] = visible["classification"].replace({"Suspicious": "⚑ Suspicious"})
+    table["classification"] = visible["classification"].replace({"Suspicious": "⚑ ML flagged", "Benign": "Not ML flagged"})
     if len(batch.models) > 1:
         table["Models flagged"] = agreement.loc[visible.index, "flag_count"]
         for candidate, model in batch.models.items():
             table[f"{model_label(candidate)} score"] = model.scores[visible.index]
             table[f"{model_label(candidate)} prediction"] = pd.Series(model.flags[visible.index], index=visible.index).map(
-                {0: "Benign", 1: "Suspicious"}
+                {0: "Not ML flagged", 1: "ML flagged"}
             )
     st.dataframe(
         table.rename(columns={**TABLE, "source_ip": "Source endpoint", "destination_ip": "Destination endpoint"}),
@@ -222,6 +279,9 @@ def explorer(batch, run_id, open_flow):
 
 def investigate(batch, run_id, flow_id, model_dir, results_dir):
     heading("Flow investigation", "Inspect observed traffic and compare the model assessments.", next(iter(batch.models.values())).summary["filename"])
+    if batch.flows.empty:
+        st.info("No supported flows to investigate.")
+        return
     key = selected_model(batch, run_id)
     ranked = batch.for_model(key).flows.nlargest(min(100, len(batch.flows)), "model_score")
     ids = ranked["flow_id"].tolist()
@@ -249,7 +309,7 @@ def investigate(batch, run_id, flow_id, model_dir, results_dir):
     with st.container(border=True):
         st.subheader("Model predictions")
         st.dataframe([
-            {"Model": model_label(candidate), "Prediction": "Suspicious" if model.flags[row.name] else "Benign",
+            {"Model": model_label(candidate), "Prediction": "ML flagged" if model.flags[row.name] else "Not ML flagged",
              "Score": model.scores[row.name], "Threshold": model.summary["threshold"]}
             for candidate, model in batch.models.items()
         ], hide_index=True, width="stretch", column_config={"Score": st.column_config.NumberColumn(format="%.5f")})
@@ -281,7 +341,11 @@ def reports(batch, run_id):
         "report.html": "Forensic report",
     }
     payloads = export_payloads(result)
-    for column, (name, label) in zip(st.columns(2) * 2, names.items()):
+    if "signature_evidence.json" in payloads:
+        names["signature_evidence.json"] = "Signature and combined evidence"
+    columns = st.columns(2)
+    for index, (name, label) in enumerate(names.items()):
+        column = columns[index % len(columns)]
         mime = {"csv": "text/csv", "json": "application/json", "html": "text/html"}[Path(name).suffix[1:]]
         with column.container(border=True):
             st.markdown(f"**{label}**")

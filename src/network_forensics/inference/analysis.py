@@ -17,6 +17,7 @@ from network_forensics.preprocessing.schema import project_features
 class Analysis:
     flows: pd.DataFrame
     summary: dict
+    signatures: dict | None = None
 
 
 @dataclass(frozen=True)
@@ -39,10 +40,11 @@ class CaptureAnalysis:
     flows: pd.DataFrame
     models: dict[str, ModelResult]
     elapsed_seconds: float
+    signatures: dict | None = None
 
     def for_model(self, key):
         result = self.models[key]
-        return Analysis(_classified_frame(self.flows, result.scores, result.flags), result.summary)
+        return Analysis(_classified_frame(self.flows, result.scores, result.flags), result.summary, self.signatures)
 
     def agreement(self):
         votes = np.count_nonzero(np.stack([result.flags for result in self.models.values()]), axis=0)
@@ -78,16 +80,16 @@ def classify(flows, pipeline, threshold):
     return _classified_frame(flows, scores, (scores >= threshold).astype("int8"))
 
 
-def analyze_models(source, filename, requests, *, limits=Limits(), progress=None, stage=None, loader=load_model):
+def analyze_models(source, filename, requests, *, limits=Limits(), progress=None, stage=None, loader=load_model, signatures=False):
     requests = tuple(requests)
     if not 1 <= len(requests) <= 6 or len({request.key for request in requests}) != len(requests):
         raise ValueError("Choose between one and six distinct models.")
     begin = perf_counter()
     extracted = PcapExtractor().extract(source, limits, progress, stage=stage)
     stats = extracted.stats
-    if extracted.flows.empty:
-        if stats.packets == 0:
-            raise CaptureError("The capture contains no packet records. Select a capture with TCP or UDP traffic.")
+    if stats.packets == 0:
+        raise CaptureError("The capture contains no packet records. Select a capture with TCP or UDP traffic.")
+    if extracted.flows.empty and not signatures:
         reasons = ", ".join(f"{kind}: {count:,}" for kind, count in stats.unsupported_reasons.items())
         raise CaptureError(
             f"No supported TCP/UDP flows. Read {stats.packets:,} packets: "
@@ -107,7 +109,7 @@ def analyze_models(source, filename, requests, *, limits=Limits(), progress=None
         if stage:
             stage("Running inference", request.key)
         start = perf_counter()
-        scores = predict_scores(pipeline, features)
+        scores = predict_scores(pipeline, features) if len(features) else np.array([], dtype=float)
         elapsed = perf_counter() - start
         flags = (scores >= threshold).astype("int8")
         suspicious = int(flags.sum())
@@ -117,20 +119,27 @@ def analyze_models(source, filename, requests, *, limits=Limits(), progress=None
             "model": meta["model"], "protocol": meta["protocol"], "model_sha256": meta["sha256"],
             "threshold": threshold, "threshold_profile": request.profile,
             "flows": len(flags), "suspicious": suspicious, "benign": len(flags) - suspicious,
-            "flagged_fraction": suspicious / len(flags), **stats.as_dict(),
+            "flagged_fraction": suspicious / len(flags) if len(flags) else 0.0, **stats.as_dict(),
             "model_load_seconds": load_elapsed, "inference_seconds": elapsed,
             "analysis_seconds": stats.extraction_seconds + load_elapsed + elapsed,
             "extraction_flows_per_second": len(flags) / max(stats.extraction_seconds, 1e-9),
             "inference_flows_per_second": len(flags) / max(elapsed, 1e-9),
             "scope": "Unlabeled capture. Classifications are model predictions for investigator review.",
         })
+    signature_result = None
+    if signatures:
+        from network_forensics.forensics.signatures import run_signatures
+
+        if stage:
+            stage("Signature analysis", "Suricata")
+        signature_result = run_signatures(source, extracted.flows, capture_sha256=extracted.capture_sha256)
     if stage:
         stage("Preparing results", f"{len(extracted.flows):,} flows · {len(models)} model(s)")
-    return CaptureAnalysis(extracted.flows, models, perf_counter() - begin)
+    return CaptureAnalysis(extracted.flows, models, perf_counter() - begin, signature_result)
 
 
-def analyze(source, filename, model, *, threshold=None, limits=Limits(), progress=None, loaded=None):
+def analyze(source, filename, model, *, threshold=None, limits=Limits(), progress=None, loaded=None, signatures=False):
     request = ModelRequest("selected", Path(model), threshold, "Validated default" if threshold is None else "Custom")
     loader = load_model if loaded is None else lambda _: loaded
-    batch = analyze_models(source, filename, [request], limits=limits, progress=progress, loader=loader)
+    batch = analyze_models(source, filename, [request], limits=limits, progress=progress, loader=loader, signatures=signatures)
     return batch.for_model("selected")

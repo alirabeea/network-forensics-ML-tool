@@ -211,3 +211,7 @@ The redesigned local application can score the same flow table with all three re
 The repository README supplies the commands for acquisition, preparation, reference comparison, experiments, and inference. The study uses random seed 565. Original acquisition hashes and study selection are recorded in the output JSON. Model sidecars record the software environment and feature checksum. Rebuilding the figures from the saved scores checks the numerical agreement with the exported metrics. The artifact directory contains separate raw evaluation results, including the full counts, comparison coverage, exclusion rules, and timings.
 
 Engineering tests use small synthetic packet fixtures for deterministic framing, timing, export, and error-handling checks. Separate integration tests replay the genuine bytes above with the real fitted model. Synthetic outputs do not contribute to any result presented in this paper.
+
+## Capture-day follow-up
+
+The subsequent recording-day and external IoT-23 experiments found a large validation gap, low raw-flow label coverage and a recall versus false-positive tradeoff. The original benchmark remains the historical result. See the [follow-up methodology and measurements](../../docs/GENERALIZATION.md).

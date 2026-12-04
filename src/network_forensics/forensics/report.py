@@ -39,7 +39,7 @@ def report_html(analysis):
         ("Format", summary["format"]), ("First packet (UTC)", summary["capture_start"]),
         ("Last packet (UTC)", summary["capture_end"]), ("Packets read", summary["packets"]),
         ("Unsupported / malformed / truncated", f"{summary['unsupported_packets']} / {summary['malformed_packets']} / {summary['truncated_packets']}"),
-        ("Flows / benign / suspicious", f"{summary['flows']} / {summary['benign']} / {summary['suspicious']}"),
+        ("Flows / not ML flagged / ML flagged", f"{summary['flows']} / {summary['benign']} / {summary['suspicious']}"),
         ("Flagged", f"{summary['flagged_fraction']:.2%}"),
         ("Model", f"{summary['protocol']} / {summary['model']}"),
         ("Model SHA-256", summary["model_sha256"]), ("Threshold", f"{summary['threshold']:.6g}"),
@@ -78,18 +78,29 @@ code{{font-size:.8em;overflow-wrap:anywhere}}
 
 def export_payloads(analysis):
     suspicious = analysis.flows.loc[analysis.flows["prediction"] == 1]
-    return {
+    payloads = {
         "classified_flows.csv": analysis.flows.to_csv(index=False).encode(),
         "suspicious_flows.csv": suspicious.to_csv(index=False).encode(),
         "summary.json": (json.dumps(analysis.summary, indent=2, allow_nan=False) + "\n").encode(),
         "report.html": report_html(analysis).encode(),
     }
+    if analysis.signatures is not None:
+        from network_forensics.forensics.signatures import combined_counts
+
+        evidence = dict(analysis.signatures)
+        if evidence["status"] == "complete":
+            evidence["combined_counts"] = combined_counts(analysis.flows, evidence["alerts"])
+        payloads["signature_evidence.json"] = (json.dumps(evidence, indent=2, allow_nan=False) + "\n").encode()
+    return payloads
 
 
 def export(analysis, output):
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
-    for name, payload in export_payloads(analysis).items():
+    payloads = export_payloads(analysis)
+    if "signature_evidence.json" not in payloads:
+        (output / "signature_evidence.json").unlink(missing_ok=True)
+    for name, payload in payloads.items():
         (output / name).write_bytes(payload)
 
 
@@ -99,7 +110,9 @@ def restore_analysis(folder):
     folder = Path(folder)
     summary = json.loads((folder / "summary.json").read_text(encoding="utf-8"))
     frame = pd.read_csv(folder / "classified_flows.csv", keep_default_na=True)
-    return Analysis(frame, summary)
+    evidence = folder / "signature_evidence.json"
+    signatures = json.loads(evidence.read_text(encoding="utf-8")) if evidence.is_file() else None
+    return Analysis(frame, summary, signatures)
 
 
 def comparison_payloads(batch):

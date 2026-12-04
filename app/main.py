@@ -196,7 +196,7 @@ def _run_capture(capture, requests):
         progress_bar.progress(min(done / total, 1.0), text=f"Read {done:,} of {total:,} capture bytes")
 
     try:
-        batch = analyze_models(capture, capture.name, requests, progress=on_bytes, stage=on_stage, loader=_load)
+        batch = analyze_models(capture, capture.name, requests, progress=on_bytes, stage=on_stage, loader=_load, signatures=True)
     except (ValueError, OSError) as error:
         LOGGER.warning("Capture analysis failed: %s", error)
         progress_status.update(label="Capture analysis failed", state="error", expanded=False)

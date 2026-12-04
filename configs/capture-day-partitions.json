@@ -1,0 +1,5 @@
+{
+  "Wednesday": "train",
+  "Thursday": "validation",
+  "Friday": "train"
+}
