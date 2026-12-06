@@ -31,6 +31,41 @@ def wireshark_filter(row):
     )
 
 
+def _signature_html(analysis):
+    from network_forensics.forensics.signatures import checksum_diagnostic, combined_counts
+
+    heading = "<h2>Offline signature evidence</h2>"
+    evidence = analysis.signatures
+    if evidence is None:
+        return heading + "<p>Signature detection was skipped.</p>"
+    if evidence["status"] != "complete":
+        return heading + "<p>Signature detection was not performed. " + html.escape(evidence["detail"]) + "</p>"
+    alerts = evidence["alerts"]
+    diagnostic_count = sum(checksum_diagnostic(alert) for alert in alerts)
+    counts = combined_counts(analysis.flows, alerts)
+    header = (
+        f"<p>{len(alerts):,} EVE alerts, including {diagnostic_count:,} capture checksum diagnostics. "
+        f"Combined findings: {counts['combined']:,}. Checksum diagnostics are retained for review and excluded "
+        "from combined counts.</p>"
+        f"<p>{html.escape(evidence['engine'])} · {evidence['rules_loaded']:,} loaded rules. "
+        f"Showing {min(len(alerts), 100):,} of {len(alerts):,} alerts. "
+        "Full rule, endpoint, packet and timestamp details are available in signature_evidence.json.</p>"
+    )
+    rows = []
+    for alert in alerts[:100]:
+        rule = f"{alert['gid']}:{alert['signature_id']}:{alert['rev']} {alert['signature']}"
+        disposition = "Capture checksum diagnostic" if checksum_diagnostic(alert) else "Signature match"
+        values = (rule, alert["timestamp"], alert["extracted_flow_id"] or "Unmatched",
+                  alert["wireshark_filter"] or "", disposition)
+        rows.append("<tr>" + "".join(f"<td>{html.escape(str(value))}</td>" for value in values) + "</tr>")
+    table = (
+        "<table><thead><tr><th>Rule and message</th><th>Timestamp</th><th>Flow</th>"
+        "<th>Wireshark filter</th><th>Evidence type</th></tr></thead>"
+        f"<tbody>{''.join(rows)}</tbody></table>" if rows else ""
+    )
+    return heading + header + table
+
+
 def report_html(analysis):
     summary = analysis.summary
     flagged = analysis.flows.loc[analysis.flows["prediction"] == 1].nlargest(100, "model_score")
@@ -73,7 +108,7 @@ code{{font-size:.8em;overflow-wrap:anywhere}}
 <p>Model flags are hypotheses for investigator review. Scores rank flows and do not establish ground truth.</p>
 <dl>{meta}</dl><h2>Highest-scoring flagged flows ({len(flagged)} of {summary['suspicious']})</h2>
 <p>Inspect the original capture with the endpoint and time filter. Full results are available as CSV.</p>
-{evidence}</html>"""
+{evidence}{_signature_html(analysis)}</html>"""
 
 
 def export_payloads(analysis):

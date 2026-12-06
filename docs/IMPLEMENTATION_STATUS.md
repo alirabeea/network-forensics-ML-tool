@@ -45,4 +45,4 @@ The full suite passed 35 tests, including five genuine capture integrations. Chr
 
 ## Capture-day follow-up
 
-The recording-day training experiment and external replay are implemented. No candidate met the capture-day validation release gate. Offline Suricata, signature evidence exports and combined forensic panels are available with operator-supplied rules. See the [verification and limitations](GENERALIZATION.md).
+The recording-day training experiment and external replay are implemented. No candidate met the capture-day validation release gate. Setup now provisions and validates ET Open automatically on macOS. The dashboard and exports record signature evidence and combined findings with checksum diagnostics retained separately. See the [automated setup replay](SURICATA_VERIFICATION.md) and [earlier evaluation and limitations](GENERALIZATION.md).

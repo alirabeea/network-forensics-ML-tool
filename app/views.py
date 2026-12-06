@@ -9,7 +9,7 @@ import streamlit as st
 
 from app import charts
 from network_forensics.extraction.schema import FEATURES
-from network_forensics.forensics.signatures import combined_counts
+from network_forensics.forensics.signatures import checksum_diagnostic, combined_counts
 from network_forensics.forensics.report import comparison_payloads, export_payloads, wireshark_filter
 
 
@@ -170,25 +170,45 @@ def detection_panels(result, key):
             display["Wireshark filter"] = flags.apply(wireshark_filter, axis=1)
             st.dataframe(display, hide_index=True)
     if signatures is None or signatures["status"] != "complete":
-        signature_tab.info(signatures["detail"] if signatures else "Signature analysis was skipped.")
+        message = signatures["detail"] if signatures else "Signature detection was turned off for this analysis."
+        st.warning(f"Signature detection was not performed. {message}")
+        signature_tab.warning(message)
         combined_tab.caption("Combined findings require a completed signature scan.")
         return
     alerts = signatures["alerts"]
+    detections = [alert for alert in alerts if not checksum_diagnostic(alert)]
+    diagnostic_count = len(alerts) - len(detections)
     with signature_tab:
         st.caption(f"{len(alerts):,} alerts · {signatures['engine']} · {signatures['rules_loaded']:,} rules")
+        if diagnostic_count:
+            st.caption(f"{diagnostic_count:,} capture checksum diagnostics. Review capture integrity and possible NIC offloading.")
         if alerts:
             st.dataframe(alerts, hide_index=True)
+            index = st.selectbox(
+                "Inspect signature alert", range(len(alerts)), index=None,
+                key=f"signature_alert_{result.summary['capture_sha256']}",
+                format_func=lambda item: f"{item + 1}. {alerts[item]['signature_id']} · {alerts[item]['signature']}",
+            )
+            if index is not None:
+                evidence = alerts[index]
+                st.json({name: value for name, value in evidence.items() if name != "wireshark_filter"})
+                if evidence["wireshark_filter"]:
+                    st.code(evidence["wireshark_filter"], language="text")
+        else:
+            st.info("Suricata completed the scan and returned no signature alerts.")
         with st.expander("Signature provenance"):
             st.json({name: value for name, value in signatures.items() if name != "alerts"})
     with combined_tab:
         counts = combined_counts(result.flows, alerts)
+        if diagnostic_count:
+            st.caption("Checksum diagnostics remain in signature evidence and do not contribute to combined findings.")
         for column, label, field in zip(
             st.columns(4), ("Findings", "Flagged by both", "Unmatched packet findings", "Unflagged flows"),
             ("combined", "both", "unmatched_findings", "unflagged_flows"),
         ):
             column.metric(label, counts[field])
         linked = {}
-        for alert in alerts:
+        for alert in detections:
             flow_id = alert["extracted_flow_id"]
             if flow_id is not None:
                 linked.setdefault(flow_id, []).append(f"{alert['signature_id']} · {alert['signature']}")
@@ -202,7 +222,7 @@ def detection_panels(result, key):
             display["Signature evidence"] = ["; ".join(sorted(set(linked.get(flow_id, ())))) for flow_id in matched["flow_id"]]
             display["Wireshark filter"] = matched.apply(wireshark_filter, axis=1)
             st.dataframe(display, hide_index=True)
-        unmatched = [alert for alert in alerts if alert["extracted_flow_id"] is None]
+        unmatched = [alert for alert in detections if alert["extracted_flow_id"] is None]
         if unmatched:
             st.caption("Signature evidence without a unique extracted flow")
             st.dataframe(unmatched, hide_index=True)

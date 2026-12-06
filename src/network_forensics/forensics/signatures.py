@@ -4,9 +4,7 @@ from collections import defaultdict
 from datetime import UTC, datetime
 from ipaddress import ip_address
 import json
-import os
 from pathlib import Path
-import re
 import shutil
 import subprocess
 from tempfile import TemporaryDirectory
@@ -14,18 +12,28 @@ from time import perf_counter
 
 from network_forensics.data.cicids import file_sha256
 from network_forensics.forensics.report import wireshark_filter
+from network_forensics.forensics import suricata_config
 
 MAX_EVE_BYTES = 64 * 1024 * 1024
 EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
+# Suricata's decoder-events.rules assigns these IDs to invalid IP/transport checksums.
+CHECKSUM_RULES = frozenset(range(2200073, 2200080))
 
 
 def read_alerts(source):
     alerts = []
-    for line in source:
-        event = json.loads(line)
-        if event["event_type"] != "alert":
+    for number, line in enumerate(source, 1):
+        if not line.strip():
             continue
-        rule = event["alert"]
+        try:
+            event = json.loads(line)
+            if event["event_type"] != "alert":
+                continue
+            rule = event["alert"]
+            if type(rule["signature_id"]) is not int or not isinstance(rule["signature"], str):
+                raise ValueError("Missing rule identity")
+        except (AttributeError, KeyError, TypeError, ValueError) as error:
+            raise ValueError(f"Invalid Suricata EVE record on line {number}.") from error
         alerts.append({
             **{key: event.get(key) for key in (
                 "timestamp", "pcap_cnt", "src_ip", "dest_ip", "src_port", "dest_port", "proto", "flow_id",
@@ -47,6 +55,10 @@ def _packet_number(value):
     return value if type(value) is int and value > 0 else None
 
 
+def checksum_diagnostic(alert):
+    return alert.get("gid") == 1 and alert.get("signature_id") in CHECKSUM_RULES
+
+
 def correlate(alerts, flows):
     by_key = defaultdict(list)
     for row in flows.itertuples(index=False):
@@ -54,7 +66,8 @@ def correlate(alerts, flows):
     findings = []
     for alert in alerts:
         packet = _packet_number(alert["pcap_cnt"])
-        finding = {**alert, "extracted_flow_id": None,
+        finding = {**alert, "evidence_type": "Capture checksum diagnostic" if checksum_diagnostic(alert) else "Signature match",
+                   "extracted_flow_id": None,
                    "wireshark_filter": f"frame.number == {packet}" if packet else None}
         try:
             timestamp = datetime.fromisoformat(alert["timestamp"])
@@ -79,9 +92,10 @@ def correlate(alerts, flows):
 
 def combined_counts(flows, alerts):
     ml = set(flows.loc[flows["prediction"].eq(1), "flow_id"])
-    signature = {alert["extracted_flow_id"] for alert in alerts if alert["extracted_flow_id"] is not None}
+    detections = [alert for alert in alerts if not checksum_diagnostic(alert)]
+    signature = {alert["extracted_flow_id"] for alert in detections if alert["extracted_flow_id"] is not None}
     unmatched = set()
-    for index, alert in enumerate(alerts):
+    for index, alert in enumerate(detections):
         if alert["extracted_flow_id"] is None:
             packet = _packet_number(alert["pcap_cnt"])
             unmatched.add(("packet", packet) if packet else ("alert", index))
@@ -94,55 +108,44 @@ def combined_counts(flows, alerts):
 
 
 def run_signatures(source, flows, *, capture_sha256=None):
-    """Consume a seekable capture; executable and config come from the operator."""
-    config = os.environ.get("CS565_SURICATA_CONFIG")
-    rules = os.environ.get("CS565_SURICATA_RULES")
-    engine = shutil.which("suricata")
-    if not (engine and config and rules and Path(config).is_file() and Path(rules).is_file()):
-        return {"status": "unavailable", "detail": "Install Suricata and configure the YAML and rules paths.", "alerts": []}
+    """Scan a seekable capture with the validated local Suricata engine."""
+    settings = suricata_config.resolve()
+    if not settings.ready:
+        return {"status": "unavailable", "detail": settings.detail, "alerts": []}
+    paths, validated = settings.paths, settings.validation
     start = perf_counter()
     try:
         with TemporaryDirectory(prefix="cs565-suricata-") as scratch:
             directory = Path(scratch)
             capture = directory / "capture"
-            # Snapshot the exact input and rules used by both the config test and scan.
+            # Keep the uploaded capture and loaded rules fixed for this scan.
             with capture.open("wb") as dest:
                 source.seek(0)
                 shutil.copyfileobj(source, dest)
             if capture_sha256 is not None and file_sha256(capture) != capture_sha256:
                 raise ValueError("The capture changed between extraction and the signature scan.")
             pinned_rules = directory / "snapshot.rules"
-            shutil.copyfile(rules, pinned_rules)
-            config = str(Path(config).resolve())
-            config_hash = file_sha256(config)
-            base = [engine, "-c", config, "-S", str(pinned_rules), "-l", scratch, "-v",
-                    "--init-errors-fatal", "--set", "default-log-dir=" + scratch,
-                    "--set", "unix-command.enabled=no"]
-
-            def run(args, timeout):
-                return subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                      text=True, errors="replace", timeout=timeout, check=True).stdout
-
-            version = run([engine, "-V"], 10).strip()
-            validation = run([*base, "-T"], 45)
-            match = re.search(r"(\d+) rules successfully loaded", validation)
-            if not match or not int(match[1]):
-                raise ValueError("Suricata did not report a positive loaded rule count.")
+            shutil.copyfile(paths.rules, pinned_rules)
+            if (file_sha256(pinned_rules) != validated.rules_sha256
+                    or file_sha256(paths.config) != validated.config_sha256):
+                raise ValueError("Suricata rules or YAML changed after validation. Retry the scan.")
             eve = directory / "eve.json"
-            eve.unlink(missing_ok=True)
-            run([*base, "-r", str(capture), "--runmode", "single"], 180)
-            if file_sha256(config) != config_hash:
+            base = suricata_config.command(paths, directory, rules=pinned_rules)
+            output = suricata_config.run([*base, "-r", str(capture), "--runmode", "single"], 180)
+            if suricata_config.loaded_count(output) != validated.rules_loaded:
+                raise ValueError("The offline scan loaded a different number of rules than configuration validation.")
+            if file_sha256(paths.config) != validated.config_sha256:
                 raise ValueError("Suricata configuration changed during the scan.")
+            if not eve.is_file():
+                raise ValueError("Suricata did not produce eve.json. Check the EVE alert output configuration.")
             if eve.stat().st_size > MAX_EVE_BYTES:
                 raise ValueError("EVE output exceeds the review limit.")
             with eve.open(encoding="utf-8") as log:
                 alerts = correlate(read_alerts(log), flows)
-            return {"status": "complete", "engine": version, "rules_loaded": int(match[1]),
-                    "rules_sha256": file_sha256(pinned_rules), "config_sha256": config_hash,
+            return {"status": "complete", "engine": validated.version, "rules_loaded": validated.rules_loaded,
+                    "rules_sha256": validated.rules_sha256, "config_sha256": validated.config_sha256,
+                    "ruleset": settings.provenance,
                     "seconds": perf_counter() - start, "alerts": alerts}
-    except subprocess.CalledProcessError as exc:
-        tail = " ".join((exc.stdout or "").splitlines()[-3:])
-        return {"status": "failed", "detail": f"Suricata exited with status {exc.returncode}. {tail}",
+    except (subprocess.SubprocessError, OSError, ValueError) as exc:
+        return {"status": "failed", "detail": suricata_config.command_error(exc),
                 "alerts": [], "seconds": perf_counter() - start}
-    except (subprocess.SubprocessError, OSError, ValueError, KeyError, TypeError) as exc:
-        return {"status": "failed", "detail": str(exc), "alerts": [], "seconds": perf_counter() - start}

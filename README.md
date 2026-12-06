@@ -4,23 +4,23 @@ Ali Rabeea and Mitchell Calapai · UMass Amherst CS 565 Computer Security
 
 This offline research tool reconstructs TCP and UDP flows from raw PCAP or PCAPNG files and ranks them for forensic investigation. Investigators can review endpoints, timing, packet counts, and model scores, then export findings and take an endpoint-and-time filter into Wireshark. Model flags are hypotheses that require independent review.
 
-## Install
-
-Run from the repository root with Python 3.11 or later. The evaluated environment used Python 3.11.17 and scikit-learn 1.9.1. The constraints install the direct dependency versions used for the reported experiments. Serialized models require the exact scikit-learn release recorded in their JSON sidecars.
+## First-time setup
 
 ```bash
-python3.11 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt -c configs/experiment-constraints.txt
-python -m pip check
-cs565-forensics --help
-python -m pytest -q
+git clone https://github.com/alirabeea/network-forensics-ML-tool.git
+cd network-forensics-ML-tool
+git switch fix/ml-generalization
+./scripts/setup.sh
 ```
 
-## Run the investigation workspace
+The branch switch selects the pre-merge release for review.
+
+Setup requires Python 3.11 or newer and internet access for initial dependencies and rules. The tested platform is Apple Silicon macOS with Homebrew and Python 3.11.17. On macOS, install [Homebrew](https://brew.sh/) and put `brew` on your PATH. Setup finds the prefix with `brew --prefix` and installs Suricata when needed. On Debian or Ubuntu, install system packages before setup using `sudo apt update && sudo apt install suricata suricata-update`. Platform package installation may require administrative permission. Subsequent setup runs reuse the virtual environment and validated rules. The pinned scikit-learn release matches the shipped model sidecars.
+
+## Start application
 
 ```bash
-python -m streamlit run app/main.py
+./scripts/start.sh
 ```
 
 Open the loopback URL shown by Streamlit. Upload a PCAP or PCAPNG file, choose a primary model and optional comparison models, then select **Analyze Capture**. Capture Analysis shows packet coverage, protocol counts, activity, prediction scores, and flagged endpoints. Flow Explorer provides search, sorting, pagination, and prediction and endpoint filters. Flow Investigation keeps observed fields, predictions, and the copyable Wireshark filter visible in one place. Export and Reports provides per-model CSV, JSON, HTML, and comparison files. The two most recent analyses are stored only in the current browser session.
@@ -31,21 +31,29 @@ The release includes genuine grouped Logistic Regression, Random Forest, and His
 
 [Flow explorer](presentation/assets/flow-explorer.png) · [Flow investigation](presentation/assets/demo-inspection.png) · [Model performance](presentation/assets/performance.png) · [Mobile overview](presentation/assets/mobile.png)
 
-## Optional offline signature analysis
+## Offline signature analysis
 
-Install Suricata and `suricata-update` through your platform's package manager. On Ubuntu ARM64 use `sudo apt install suricata suricata-update`. On macOS use `brew install suricata`. If Homebrew does not supply `suricata-update`, install the upstream updater into the project virtual environment. Run `suricata-update` with permission to write its data directory and archive the resulting ET Open rules file alongside its upstream version and SHA-256. Point the app at a trusted local YAML config and the resulting merged rules file. [Suricata rule management](https://docs.suricata.io/en/latest/rule-management/suricata-update.html)
+Setup uses the official updater to download Emerging Threats Open and merge Suricata's bundled event rules. It validates the YAML, required metadata, EVE alert output and loaded rule count before saving the active paths in the ignored `.runtime/suricata/config.json`. It keeps a validated bundle during a rule refresh and replaces the active configuration only after the new bundle passes validation. The managed policy covers public and private unicast traffic, with `HOME_NET` excluding multicast and `EXTERNAL_NET=any`. [Suricata rule management](https://docs.suricata.io/en/latest/rule-management/suricata-update.html)
+
+Start checks the saved configuration without downloading rules. When ready, signature detection is enabled by default. The advanced panel shows the selected paths, version, rule count and recorded provenance. Turn off **Run offline signature detection** for ML-only analysis. Missing or invalid Suricata configuration also allows ML-only analysis and produces an explicit warning.
 
 ```bash
-export CS565_SURICATA_CONFIG=/etc/suricata/suricata.yaml
-export CS565_SURICATA_RULES=/var/lib/suricata/rules/suricata.rules
-python -m streamlit run app/main.py
+# Refresh the managed rules on demand
+./scripts/setup.sh --update-rules
+
+# Show the actual paths and revalidate the active local configuration
+.venv/bin/python -m network_forensics.forensics.local_setup check
+
+# Advanced override for a trusted installation, before starting
+export CS565_SURICATA_EXECUTABLE=/path/to/suricata
+export CS565_SURICATA_CONFIG=/path/to/suricata.yaml
+export CS565_SURICATA_RULES=/path/to/suricata.rules
+./scripts/start.sh
 ```
 
-On macOS, use the config location under `$(brew --prefix)/etc/suricata` and the actual updater output path. The YAML needs a regular `eve.json` output with alert events enabled and no log prefix or EVE threading. Set `HOME_NET` and `EXTERNAL_NET` to the monitored network and direction appropriate to the capture. Alerts that depend on network scope can change when these variables change. Use an alerts-only EVE configuration for large files. [Suricata EVE configuration](https://docs.suricata.io/en/latest/output/eve/eve-json-output.html)
+Explicit overrides take precedence, then validated saved settings, then platform discovery and documented system locations. A single rules file declared by an explicitly selected YAML is used when no rules override is supplied. The YAML must provide one regular, unthreaded `eve.json` output with alerts enabled. Unset the overrides and rerun setup to recover the managed configuration. Completed scans, skipped scans and failed scans display separate statuses. [Suricata EVE output](https://docs.suricata.io/en/latest/output/eve/eve-json-output.html)
 
-The app checks configuration and loaded rules before running Suricata offline and reports the engine version, loaded rule count and exact rules file digest. The dashboard displays ML flags, signature alerts, and combined findings in separate panels. Signature matches stay independent of ML scores and metrics. Use `cs565-forensics analyze --signatures` to include signature evidence and combined counts in the CLI JSON sidecar.
-
-See the [capture-day and independent IoT-23 evaluation](docs/GENERALIZATION.md) for the candidate ML results and the verified Slammer and set6 replays.
+Signature alerts include rule IDs, messages, timestamps and packet links when available. Combined findings deduplicate correlated flows and keep unassociated evidence separate. Capture checksum diagnostics remain visible in the alert table and exports and are excluded from the combined count. Signature matches can include informational policy hits and require investigation. The shipped ML models and their benchmark metrics are unchanged. See the [sample results and replay commands](docs/SURICATA_VERIFICATION.md).
 
 ## Acquire and prepare CIC-IDS2017
 

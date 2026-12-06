@@ -10,6 +10,7 @@ import streamlit as st
 
 from app import views
 from network_forensics.extraction.flows import MAX_BYTES, MAX_FLOWS, MAX_PACKETS
+from network_forensics.forensics.suricata_config import resolve as suricata_readiness
 from network_forensics.inference.analysis import CaptureAnalysis, ModelRequest, analyze_models
 from network_forensics.models.artifacts import load_model, read_metadata
 
@@ -111,6 +112,37 @@ def _sidebar(active):
             st.caption("Upload a capture to start an investigation.")
 
 
+def detection_engines(ml_ready):
+    signature = suricata_readiness()
+    with st.container(border=True, key="detection_status"):
+        st.subheader("Detection engines")
+        metrics = (
+            ("Machine learning", "Ready" if ml_ready else "Unavailable"),
+            ("Suricata", "Ready" if signature.ready else "Unavailable"),
+            ("Signature rules", "Loaded" if signature.ready else "Present" if signature.rules_present else "Missing"),
+            ("Configuration", "Valid" if signature.ready else "Invalid"),
+        )
+        for column, (label, value) in zip(st.columns(len(metrics)), metrics, strict=True):
+            column.metric(label, value)
+        if signature.ready:
+            enabled = st.toggle("Run offline signature detection", value=True)
+        else:
+            st.warning("Signature detection is unavailable. This capture will be analyzed with machine learning only.")
+            enabled = True  # Preserve the unavailable engine status in the analysis and export.
+        with st.expander("Advanced signature configuration"):
+            st.caption(f"{signature.source} · {signature.detail}")
+            st.json({
+                "Executable": str(signature.paths.executable or "Missing"),
+                "YAML": str(signature.paths.config or "Missing"),
+                "Rules": str(signature.paths.rules or "Missing"),
+                "Suricata version": signature.version or "Unavailable",
+                "Loaded rule count": signature.validation.rules_loaded if signature.ready else None,
+                "Ruleset provenance": signature.provenance or "No recorded provenance for these rules.",
+            })
+            st.caption("Restart with CS565_SURICATA_EXECUTABLE, CS565_SURICATA_CONFIG, or CS565_SURICATA_RULES to override discovery.")
+    return enabled
+
+
 def overview(evidence):
     st.html(
         '<section class="hero"><div class="eyebrow">Offline packet capture analysis</div>'
@@ -164,9 +196,11 @@ def overview(evidence):
             with st.expander("Unavailable model bundles"):
                 for key, problem in unavailable.items():
                     st.error(f"{key} · {problem}")
-    if st.button("Analyze Capture", type="primary", width="stretch", icon=":material/play_arrow:",
-                 disabled=capture is None or not requested):
-        _run_capture(capture, requested)
+    analyze_clicked = st.button("Analyze Capture", type="primary", width="stretch", icon=":material/play_arrow:",
+                                disabled=capture is None or not requested)
+    enabled = detection_engines(bool(available))
+    if analyze_clicked:
+        _run_capture(capture, requested, enabled)
     if st.session_state["runs"]:
         st.subheader("Recent analyses")
         for run in st.session_state["runs"]:
@@ -184,7 +218,7 @@ def overview(evidence):
         )
 
 
-def _run_capture(capture, requests):
+def _run_capture(capture, requests, signatures):
     progress_status = st.status("Analyzing capture", expanded=True)
     progress_bar = progress_status.progress(0.0, text="Waiting for capture reader")
     names = {request.key: views.model_label(request.key) for request in requests}
@@ -196,7 +230,8 @@ def _run_capture(capture, requests):
         progress_bar.progress(min(done / total, 1.0), text=f"Read {done:,} of {total:,} capture bytes")
 
     try:
-        batch = analyze_models(capture, capture.name, requests, progress=on_bytes, stage=on_stage, loader=_load, signatures=True)
+        batch = analyze_models(capture, capture.name, requests, progress=on_bytes, stage=on_stage, loader=_load,
+                               signatures=signatures)
     except (ValueError, OSError) as error:
         LOGGER.warning("Capture analysis failed: %s", error)
         progress_status.update(label="Capture analysis failed", state="error", expanded=False)

@@ -31,6 +31,8 @@ The supplied operating-point thresholds are available in the app only when the e
 
 Model files come from a configured local directory. The loader checks artifact, preprocessing, and extractor versions, feature order, scikit-learn release, fitted class orientation, and SHA-256. A checksum detects changes to the model file relative to its sidecar. The source of each Joblib bundle must be trusted independently. The application binds to loopback by default.
 
-## Capture-day follow-up
+## Offline signature engine
 
-The offline signature engine consumes the same capture in a private temporary directory. It validates trusted local Suricata configuration and a snapshot of the rule file. The application correlates EVE alerts with a unique bidirectional endpoint tuple, timestamp and packet span when present. Exports preserve the signature evidence separately from ML predictions. Combined counts use the union of flagged and correlated flows with separate unmatched packet findings.
+Setup derives an alert-only YAML from the packaged Suricata template and provisions a local ET Open rules bundle with Suricata's official updater. It atomically selects the new bundle after validation. At startup, explicit settings take precedence over the saved valid bundle and platform discovery. The startup checks take place offline.
+
+The signature engine consumes the same capture in a private temporary directory and loads a verified rules snapshot. The application correlates EVE alerts with a unique bidirectional endpoint tuple, timestamp and packet span when present. Exports preserve EVE evidence and distinguish unavailable or failed scans from complete scans. Combined counts use the union of ML flags and uniquely correlated signature findings, with separate unmatched evidence. Suricata checksum diagnostics remain reviewable in the alert evidence and do not increase combined findings.

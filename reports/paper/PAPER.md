@@ -214,4 +214,20 @@ Engineering tests use small synthetic packet fixtures for deterministic framing,
 
 ## Capture-day follow-up
 
-The subsequent recording-day and external IoT-23 experiments found a large validation gap, low raw-flow label coverage and a recall versus false-positive tradeoff. The original benchmark remains the historical result. See the [follow-up methodology and measurements](../../docs/GENERALIZATION.md).
+The subsequent recording-day and external IoT-23 experiments found a large validation gap, low raw-flow label coverage and a recall versus false-positive tradeoff. The original benchmark remains the historical result. See the [follow-up methodology and measurements](https://github.com/alirabeea/network-forensics-ML-tool/blob/fix/ml-generalization/docs/GENERALIZATION.md).
+
+<!-- pagebreak -->
+## Offline signature replay
+
+On December 6, 2026, the automated setup validated 53,670 Emerging Threats Open and Suricata event rules on Suricata 8.0.8. The standalone engine and application agreed on packet references, endpoints, timestamps and rule identity. Two SQL Slammer rules matched the same packet and produced one combined flow finding. In the Bootcamp set6 sample, 42 alerts matched 17 of 38 flows, including LokiBot and HTTP anomaly evidence. The three released ML classifiers flagged zero flows in both captures.
+
+| Capture | Extracted flows | Total Suricata alerts | Combined findings (boosting) |
+|---|---:|---:|---:|
+| Slammer | 1 | 2 | 1 |
+| Bootcamp set6 | 38 | 42 | 17 |
+| Wireshark HTTP | 2 | 28 | 0 |
+| Wireshark HTTP redirects | 48 | 270 | 0 |
+| tcpdump DNS | 1 | 0 | 0 |
+| Synthetic UDP control | 1 | 0 | 0 |
+
+Every alert in the two HTTP controls was a TCP checksum diagnostic. The application retains these records for capture-quality review and excludes them from combined findings. Random Forest separately flagged one of the two flows in the first HTTP control. The DNS capture and a synthetic harmless UDP control on port 1434 produced zero signature alerts. These replays demonstrate evidence handling across captures. They provide no independent per-flow ground truth for set6 and do not estimate a false-positive rate. [Rules provenance and replay commands](https://github.com/alirabeea/network-forensics-ML-tool/blob/fix/ml-generalization/docs/SURICATA_VERIFICATION.md)
