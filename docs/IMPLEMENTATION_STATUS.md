@@ -50,3 +50,13 @@ The recording-day training experiment and external replay are implemented. No ca
 ## Final optimization review
 
 Model Performance and the search dashboard report labeled results, real trials, score curves, matrix orientation and abstentions. The research candidate loads from five additional pinned bundles and can be replayed offline. Fresh capture results exposed severe false-alert behavior for both ensembles in Kenjiro, while Monday favored the deployed policy. The candidate is available for study. A generalizable ML improvement remains open. [Final verification and diagnostics](FINAL_OPTIMIZATION.md)
+
+## Workspace redesign
+
+The application shares a responsive dark workspace across Scan, Results, Investigate, Model Performance and Reports. Scan setup is separate from the active result. The console records the selected mode, actual engine outcome, thresholds, coverage, and finding counts with each export.
+
+The browser replay used real Slammer and set6 captures and a locally validated Suricata 7.0.3 ruleset. Slammer produced two signature alerts for one flow in Hybrid and no ML flags in either mode. The instrumented Suricata executable recorded zero invocations from switching off signatures through downloading the ML-only report. Re-enabling signatures restored the genuine alerts. Set6 produced 34 raw signature alerts across its 38 reconstructed flows. The application keeps raw alerts and unique flagged-flow totals distinct.
+
+The expanded pytest run passed 79 tests across application, extraction, inference, evaluation, and native EVE parity. The optional tcpdump DNS control was deselected because its capture was unavailable. Both Wireshark signature controls and the original CIC capture tests passed. Chromium checked scan selection and replacement, missing and failed signature engines, report downloads, navigation state, investigation clipboard, all performance sections, interactive trial views, and viewport widths of 1920, 1440, 1280, 1024, 768 and 390 px. A separate Chromium check downloaded a valid Plotly PNG.
+
+Setup and startup were exercised on ARM64 Ubuntu with Python 3.12. The project validated a local Suricata 7.0.3 configuration and reported an occupied port before launching. Setup also completed without Suricata by leaving the ML-only mode available. See the [browser screenshot gallery](screenshots/README.md) and [user guide](USER_GUIDE.md).

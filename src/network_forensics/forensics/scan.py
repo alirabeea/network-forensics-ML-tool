@@ -32,7 +32,8 @@ class Scan:
     alerts: list
 
 
-def scan_capture(source, filename, requests, *, policy=None, mode="recommended", stage=None, **kwargs):
+def scan_capture(source, filename, requests, *, policy=None, mode="recommended", stage=None,
+                 signatures=False, signature_settings=None, **kwargs):
     started = perf_counter()
     loader = kwargs.pop("loader", load_model)
     components = policy_components(policy)
@@ -47,7 +48,14 @@ def scan_capture(source, filename, requests, *, policy=None, mode="recommended",
                 raise ValueError("Bundle does not match the validated policy digest.")
         return model, metadata
 
-    batch = analyze_models(source, filename, requests, loader=checked_loader, stage=stage, allow_partial=True, **kwargs)
+    if signatures and signature_settings is None:
+        from network_forensics.forensics.suricata_config import resolve
+        signature_settings = resolve()
+    run_signatures = signatures and signature_settings.ready
+    batch = analyze_models(source, filename, requests, loader=checked_loader, stage=stage, allow_partial=True,
+                           signatures=run_signatures, signature_settings=signature_settings, **kwargs)
+    if signatures and not run_signatures:
+        batch.signatures = {"status": "unavailable", "detail": signature_settings.detail, "alerts": []}
     if stage:
         stage("Combining findings", "")
     scores = {}
@@ -94,7 +102,7 @@ def consolidate(batch, scores, threshold, policy, mode):
             key = f"frame-{packet}" if type(packet) is int and packet > 0 else f"alert-{index + 1}"
             unmatched[key].append(alert)
     signature = flows["flow_id"].isin(by_flow).to_numpy()
-    source = np.select([ml & signature, ml, signature, assessed & signature_complete],
+    source = np.select([ml & signature, ml, signature, assessed & (signature_complete or signature_state["status"] == "disabled")],
                        [BOTH, ML_ONLY, SIGNATURE_ONLY, UNFLAGGED], default=LIMITED)
     flows["ensemble_score"] = scores
     flows["ml_flagged"] = pd.Series(ml, index=flows.index, dtype="boolean").where(assessed)
@@ -127,11 +135,12 @@ def consolidate(batch, scores, threshold, policy, mode):
         "insufficient": int((source == LIMITED).sum()), "unmatched": len(unmatched),
         "flagged_fraction": float(flagged.sum() / covered) if covered else None,
     }
-    coverage_limited = (not signature_complete or not len(flows) or not assessed.all()
+    coverage_limited = (signature_state["status"] in {"unavailable", "failed"} or not len(flows) or not assessed.all()
                         or bool(batch.issues) or batch.capture["supported_packets"] < batch.capture["packets"])
     status = ("Suspicious activity detected" if findings else
-              "Analysis incomplete or limited" if coverage_limited else "No suspicious activity flagged")
-    summary = {**batch.capture, **counts, "status": status, "limited": coverage_limited, "mode": mode,
+              "Analysis completed with limited coverage" if coverage_limited else "No suspicious activity flagged")
+    scan_mode = "Hybrid" if signature_state["status"] in {"complete", "failed"} else "ML-only"
+    summary = {**batch.capture, "scan_mode": scan_mode, **counts, "status": status, "limited": coverage_limited, "mode": mode,
                "ensemble": policy, "threshold": threshold, "models": {k: v.summary for k, v in batch.models.items()},
                "issues": batch.issues, "signatures": {k: v for k, v in signature_state.items() if k != "alerts"},
                "signature_alerts": len(alerts),
@@ -157,29 +166,45 @@ def export_scan(scan):
         if column in scan.flows:
             appendix[column] = scan.flows[column]
     summary = scan.summary
+    signature_status = summary["signatures"]["status"]
+    signature_note = {
+        "complete": "Completed",
+        "disabled": "Disabled by user. Signature detection was not performed.",
+        "unavailable": "Unavailable. Signature detection was not performed.",
+        "failed": "Failed during execution. No signature findings were included.",
+    }[signature_status]
     report_rows = (
         ("Capture", summary["filename"]), ("SHA-256", summary["capture_sha256"]),
+        ("Scan mode", summary["scan_mode"]), ("Signature detection", signature_note),
         ("Analysis outcome", summary["status"]), ("Coverage limited", summary["limited"]),
         ("Records read", summary["packets"]), ("Records used for flow extraction", summary["supported_packets"]),
         ("Assessed flows", summary["assessed_flows"]), ("Flows assessed by ML", summary["ml_assessed_flows"]),
         ("Unique flagged flows", summary["flagged_flows"]), ("ML findings", summary["ml_flagged_flows"]),
-        ("Signature-only findings", summary["signature_only"]), ("Flagged by both", summary["both"]),
         ("Unflagged flows", summary["unflagged"]), ("Insufficiently analyzed", summary["insufficient"]),
-        ("Unmatched packet findings", summary["unmatched"]), ("Elapsed time", f"{summary['analysis_seconds']:.2f} seconds"),
+        ("Elapsed time", f"{summary['analysis_seconds']:.2f} seconds"),
     )
+    if signature_status == "complete":
+        report_rows += (("Signature-only findings", summary["signature_only"]), ("Flagged by both", summary["both"]),
+                        ("Unmatched packet findings", summary["unmatched"]))
     props = "".join(f"<dt>{label}</dt><dd>{escape(str(value))}</dd>" for label, value in report_rows)
     table = scan.findings.head(250).to_html(index=False, escape=True, float_format=lambda value: f"{value:.5f}")
     provenance = escape(json_bytes(summary).decode())
     report = (
         '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
         '<title>Network Forensics scan report</title><style>'
-        'body{font:16px system-ui;margin:2rem auto;max-width:84rem;padding:0 1rem;color:#192638}'
-        'dt{font-weight:700} dd{margin:0 0 .5rem;overflow-wrap:anywhere}'
-        'table{border-collapse:collapse} td,th{border-bottom:1px solid #cbd5e1;padding:.45rem;text-align:left}'
-        'pre{white-space:pre-wrap;overflow-wrap:anywhere}</style>'
+        'body{font:16px/1.55 system-ui;margin:2.5rem auto;max-width:78rem;padding:0 1rem;color:#192638;background:#f7f9fc}'
+        'h1,h2{letter-spacing:-.03em} h1{line-height:1.15}'
+        'dl{display:grid;grid-template-columns:minmax(8rem,1fr) 3fr;background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:1rem;gap:.5rem}'
+        'dt{font-weight:700} dd{margin:0;overflow-wrap:anywhere}'
+        '.table{overflow:auto;border:1px solid #cbd5e1;border-radius:10px;background:#fff}'
+        'table{border:0;border-collapse:collapse;width:100%} thead{background:#e9eff6}'
+        'td,th{border:0;border-bottom:1px solid #cbd5e1;padding:.55rem;text-align:left}'
+        'pre{white-space:pre-wrap;overflow-wrap:anywhere} details{margin:1.25rem 0}'
+        '@media(max-width:480px){dl{grid-template-columns:auto}dd{margin-bottom:.4rem}}</style>'
         '<h1>Network Forensics scan report</h1>'
-        f'<p>{escape(summary["limitations"])}</p><dl>{props}</dl><h2>Combined findings</h2>'
-        f'<p>Showing {min(len(scan.findings), 250):,} of {len(scan.findings):,} findings.</p>{table}'
+        f'<p>{escape(summary["limitations"])}</p><dl>{props}</dl><h2>Findings</h2>'
+        f'<p>Showing {min(len(scan.findings), 250):,} of {len(scan.findings):,} findings.</p>'
+        f'<div class="table" tabindex="0" role="region" aria-label="Findings">{table}</div>'
         f'<details><summary>Technical appendix and provenance</summary><pre>{provenance}</pre></details></html>'
     )
     return {

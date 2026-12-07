@@ -7,12 +7,12 @@ gatherUsageStats = false
 
 [theme]
 base = "dark"
-primaryColor = "#6CDEC8"
-backgroundColor = "#0B111B"
-secondaryBackgroundColor = "#141E2C"
-textColor = "#E7EEF8"
+primaryColor = "#71DBC4"
+backgroundColor = "#0D131C"
+secondaryBackgroundColor = "#192432"
+textColor = "#EAF0F7"
 font = "sans-serif"
 
 [theme.sidebar]
-backgroundColor = "#0D1521"
-secondaryBackgroundColor = "#172334"
+backgroundColor = "#101822"
+secondaryBackgroundColor = "#1C2A39"

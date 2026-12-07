@@ -23,7 +23,7 @@ The 21 fields are duration, forward/backward packet counts, directional lengths 
 
 ## Analyst workspace
 
-Streamlit keeps the active scan in the browser session. A scan attempt clears the previous result, and a successful attempt supplies the same capture to Results, Investigate and Reports. A scan revision isolates page selection and finding widgets between uploads. The inference service keeps no raw packet payload after extraction.
+Streamlit keeps the active scan in the browser session. A successful attempt atomically replaces the previous result for Results, Investigate and Reports. Selection, draft settings, and the active result have separate session state. A failed attempt leaves the previous completed result accessible and displays an error on Scan. A scan revision isolates page selection and finding widgets between uploads. The inference service keeps no raw packet payload after extraction.
 
 The supplied operating-point thresholds are available in the app only when the evaluated artifact hash matches the loaded model. Benchmark plots use precomputed aggregate evidence and stay separate from unlabeled capture predictions.
 
@@ -45,10 +45,16 @@ The optional singleton classifier emits a packet score only when a flow consists
 
 ## Unified scan
 
-Scan navigation consists of **Scan**, **Results**, **Investigate** and **Reports**. Recommended mode loads the checksum-pinned JSON ensemble policy and uses the same packet pass for all applicable ML features. A separate Suricata scan supplies signature evidence. The forensic layer correlates and deduplicates both streams and exposes component abstentions, per-flow source, separate unmatched-packet findings, and denominator coverage consistently across UI and exports. Manual combinations and benchmarking are secondary views. [Policy and validation](ENSEMBLE.md)
+Scan navigation consists of **Scan**, **Results**, **Investigate**, **Model Performance** and **Reports**, with global access to Settings. Recommended mode loads the checksum-pinned JSON ensemble policy and uses the same packet pass for all applicable ML features. A separate Suricata scan supplies signature evidence only for a requested and validated hybrid scan. The ML-only branch skips engine execution. Engine outcome is frozen with the completed result and drives report sections and combined counts. A low-cost comparison snapshot is retained for consecutive opposite-mode scans of the same capture with equivalent ML settings. The forensic layer correlates and deduplicates both streams and exposes component abstentions, per-flow source, separate unmatched-packet findings, and denominator coverage consistently across UI and exports. Manual combinations and benchmarking are secondary views. [Policy and validation](ENSEMBLE.md)
 
 ## Model Performance
 
-The dashboard reads versioned `FINAL_EVALUATION.json` and `FINAL_TRIALS.json` through the evaluation loader. It checks cohort orientation and counts, coverage, trial identities, selected ranks and policy provenance. A mismatched local model directory retains historical results with a visible warning. Streamlit caches by file revision. Saved precision–recall and ROC coordinates derive from labeled predictions. The trial views render measured scatter points and leave unobserved heatmap cells blank.
+The dashboard reads versioned `FINAL_EVALUATION.json` and `FINAL_TRIALS.json` through the evaluation loader. It checks cohort orientation and counts, coverage, trial identities, selected ranks and policy provenance. A mismatched local model directory retains historical results with a visible warning. Streamlit caches by file revision and renders only the selected dashboard section. Saved precision–recall and ROC coordinates derive from labeled predictions. The trial views render measured scatter points and leave unobserved heatmap cells blank.
 
 The optimized policy specifies digest-pinned aliases, component voting thresholds and validation profiles. Scan can explicitly load that research policy without replacing the release policy. The singleton and anomaly models provide supporting scores and abstain outside their scope. Signature output remains independent. [Optimization methods and outcomes](FINAL_OPTIMIZATION.md)
+
+## Frontend decision
+
+Streamlit remains the local frontend. Native widgets provide file upload, focus and keyboard behavior, sidebar collapse, charts, and downloads. The application shell and page modules use shared layout and CSS tokens. Keeping UI and inference in one process preserves the existing service entry points, cached model bundles, and per-session analysis state, and avoids another server or JavaScript build. Browser checks target the pinned Streamlit release because selector names and responsive widget behavior can change across versions.
+
+The progress panel is driven by extractor and scanner stage callbacks. Its percentage is the fraction of input bytes read. The remaining stages use indeterminate status. Reports are generated from the scan snapshot, and labeled performance and optimization views read persisted artifacts independently of the active capture.

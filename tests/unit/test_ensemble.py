@@ -74,9 +74,9 @@ def test_ui_restore_defaults(monkeypatch):
     assert app.radio(key="setting_mode").value == "Recommended automatic ensemble"
     app.radio(key="setting_mode").set_value("Manual model comparison").run()
     app.checkbox(key="setting_packet").uncheck().run()
-    app.checkbox(key="setting_signatures").uncheck().run()
+    app.session_state["scan_mode_preference"] = False
     app.button(key="reset_settings").click().run()
     assert not app.exception
     assert app.radio(key="setting_mode").value == "Recommended automatic ensemble"
     assert app.checkbox(key="setting_packet").value
-    assert app.checkbox(key="setting_signatures").value
+    assert app.toggle(key="signature_toggle").value

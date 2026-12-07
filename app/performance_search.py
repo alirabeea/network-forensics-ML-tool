@@ -39,13 +39,14 @@ def filters(rows, parameters):
                                             and category(row["parameters"][param]) == choice]
 
 
-def render(artifact, ui):
+def render(artifact, ui, deployed):
     available = artifact["trials"]
     protocols = sorted({row["protocol"] for row in available}, key=lambda name: (name != "grouped", name))
     if not protocols:
         st.info("No trial history was published for this evaluation.")
         return
-    left, right = st.columns(2)
+    with st.container(border=True, key="trial_toolbar"):
+        left, right = st.columns(2)
     protocol = left.selectbox("Search protocol", protocols, format_func=lambda entry: entry.title())
     class_names = {row["model"]: row["estimator"] for row in available if row["protocol"] == protocol}
     models = sorted(class_names, key=lambda entry: (entry != "ensemble", class_names[entry]))
@@ -53,7 +54,14 @@ def render(artifact, ui):
     original = [row for row in available if row["model"] == model and row["protocol"] == protocol]
     winner = next((row for row in original if row.get("selected")), None)
     complete = sum(row["status"] == "complete" for row in original)
-    st.caption(artifact["method"])
+    with st.expander("Selection objective and deployed policy"):
+        st.caption(artifact["method"])
+        if deployed:
+            st.caption(f"Deployed ensemble · {deployed['name'].replace('_', ' ')}")
+            profiles = deployed.get("profiles") or {"Balanced": {"threshold": deployed["threshold"]}}
+            ui.table([{"Configuration": name, "Threshold": point["threshold"]} for name, point in profiles.items()])
+        else:
+            st.caption("The deployed ensemble configuration is unavailable.")
     if protocol == "generalization":
         st.caption("Selection first requires 80% recall and at most 1% FPR where feasible, then ranks by "
                    "pooled balanced accuracy, Matthews correlation, and FPR. These are development measurements.")
@@ -63,7 +71,7 @@ def render(artifact, ui):
     if winner:
         val = winner.get("validation", {})
         columns = st.columns(4)
-        columns[0].metric("Selected trial", f"#{winner['order']:02d}", help=winner["id"])
+        columns[0].metric("Best tested trial", f"#{winner['order']:02d}", help=winner["id"])
         columns[1].metric("Validation F1", ui.percent(val.get("f1")))
         columns[2].metric("Completed trials", f"{complete} / {len(original)}")
         columns[3].metric("Incomplete or failed", len(original)-complete)
@@ -83,7 +91,7 @@ def render(artifact, ui):
     entries = trial_rows(original, metric_options)
     rows = filters(original, parameters)
     view = st.radio("Optimization view", ["Hyperparameter X–Y", "Two-parameter heatmap", "Validation tradeoffs",
-                                          "Training vs validation", "Search history", "Parallel coordinates", "Trial table"],
+                                          "Training vs validation", "Controlled sweep", "Search history", "Parallel coordinates", "Trial table"],
                     horizontal=True, key="search_visual")
     if not rows or not metric_options:
         st.info("No measured trials match these settings.")
@@ -95,6 +103,8 @@ def render(artifact, ui):
         tradeoff(rows, metric_options, ui)
     elif view == "Training vs validation":
         training_gap(rows, parameters, ui)
+    elif view == "Controlled sweep":
+        controlled_sweep(rows, parameters, metric_options, ui)
     elif view == "Search history":
         history(rows, ui)
     elif view == "Parallel coordinates":
@@ -131,7 +141,7 @@ def scatter(rows, parameters, metrics, ui, key):
                      symbol_map={"Evaluated": "circle", "Selected": "diamond"})
     fig.update_traces(marker_size=11)
     fig.update_layout(xaxis_title=x, yaxis_title=ui.LABEL[y])
-    if y not in {"training_seconds", "inference_seconds"}:
+    if y not in {"training_seconds", "inference_seconds", "mcc"}:
         fig.update_yaxes(tickformat=".0%", range=[0, 1.04])
     ui.plot(fig, "hyperparameter-xy")
     st.caption("Each mark is one tested configuration. Other settings may vary between marks.")
@@ -139,6 +149,35 @@ def scatter(rows, parameters, metrics, ui, key):
     with st.expander("Observed values aggregated by parameter"):
         ui.table(stats)
     ui.download("Download X–Y graph data", points, "hyperparameter-xy")
+
+
+def controlled_sweep(rows, parameters, metrics, ui):
+    left, right = st.columns(2)
+    parameter = left.selectbox("Swept hyperparameter", parameters)
+    metric = right.selectbox("Sweep metric", metrics, format_func=ui.LABEL.get)
+    groups = {}
+    for row in rows:
+        value = row["parameters"].get(parameter)
+        score = trial_metric(row, metric)
+        if type(value) not in {int, float} or score is None:
+            continue
+        fixed = {key: val for key, val in row["parameters"].items() if key != parameter}
+        identity = json.dumps(fixed, sort_keys=True)
+        groups.setdefault(identity, []).append((value, score, row["id"]))
+    eligible = [key for key, points in groups.items() if len({point[0] for point in points}) > 1]
+    if not eligible:
+        st.info("No trials varied this numeric parameter while holding every other recorded parameter fixed.")
+        return
+    key = st.selectbox("Fixed parameter configuration", eligible)
+    points = sorted(groups[key])
+    x, y, ids = zip(*points)
+    figure = go.Figure(go.Scatter(x=x, y=y, text=ids, mode="lines+markers", line_color=ui.COLORS[0],
+                                  hovertemplate="%{text}<br>%{x}<br>%{y:.5g}<extra></extra>"))
+    figure.update_layout(xaxis_title=parameter, yaxis_title=ui.LABEL[metric], showlegend=False)
+    ui.plot(figure, "controlled-parameter-sweep")
+    st.caption("Points are measured trials. The line connects adjacent tested settings.")
+    ui.download("Download controlled sweep data", [{"Trial": trial, parameter: value, metric: score}
+                                                   for value, score, trial in points], "controlled-sweep", csv=True)
 
 
 def heatmap(rows, parameters, metrics, ui, key):

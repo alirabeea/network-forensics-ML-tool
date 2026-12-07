@@ -52,33 +52,44 @@ if [[ ! -f "$stamp" || "$(cat "$stamp")" != "$dependency_key" ]] ||
 fi
 python -m network_forensics.forensics.local_setup models
 
+signature_unavailable() {
+  if [[ "$action" == update ]]; then
+    exit 1
+  fi
+  printf 'ML-only mode is ready. Start with ./scripts/start.sh.\n' >&2
+  exit 0
+}
+
 if [[ -z "${CS565_SURICATA_EXECUTABLE:-}" ]] &&
    ! python -c 'from network_forensics.forensics.suricata_config import discover_paths; raise SystemExit(not discover_paths().executable)'; then
   case "$(uname -s)" in
     Darwin)
       if ! command -v brew >/dev/null; then
-        printf 'Install Homebrew from https://brew.sh and add brew to PATH, then rerun setup.\n' >&2
-        exit 1
+        printf 'Suricata unavailable. Install Homebrew and rerun setup for hybrid scans.\n' >&2
+        signature_unavailable
       fi
-      brew install suricata
+      brew install suricata || signature_unavailable
       export PATH="$(brew --prefix)/bin:$PATH"
       ;;
     Linux)
       printf 'Install Suricata with your package manager. On Debian/Ubuntu run:\n' >&2
       printf '  sudo apt update && sudo apt install suricata suricata-update\n' >&2
-      exit 1
+      signature_unavailable
       ;;
     *)
       printf 'Install Suricata for your platform and make it available on PATH.\n' >&2
-      exit 1
+      signature_unavailable
       ;;
   esac
 fi
 if [[ -z "${CS565_SURICATA_EXECUTABLE:-}${CS565_SURICATA_CONFIG:-}${CS565_SURICATA_RULES:-}" ]] &&
    ! command -v suricata-update >/dev/null; then
   if [[ "$action" == update ]] || ! python -m network_forensics.forensics.local_setup check >/dev/null; then
-    python -m pip install 'suricata-update==1.3.8'
+    python -m pip install 'suricata-update==1.3.3' || signature_unavailable
   fi
 fi
-python -m network_forensics.forensics.local_setup "$action"
+if ! python -m network_forensics.forensics.local_setup "$action"; then
+  printf 'Signature setup did not complete.\n' >&2
+  signature_unavailable
+fi
 printf 'All detection engines are ready. Start with ./scripts/start.sh.\n'

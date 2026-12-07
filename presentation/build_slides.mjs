@@ -145,13 +145,13 @@ text(page, "tuesday-detail", `Boosting missed all ${tue.fn} paired attacks in th
 text(page, "paired-only", "Metrics apply to uniquely paired original reference rows. Unmatched flows remain outside the evaluation.",
      77, 518, 1090, 68, { fontSize: 23, color: muted });
 
-page = slide("Live forensic workflow", "Source authentic browser capture from the running Streamlit app. Open http://127.0.0.1:8501 and upload Monday-bounded.pcapng. The browser QA also uploaded an independent Wireshark PCAP. Show coverage, flow review, the Wireshark filter, and exports.");
-const screenshot = await fs.readFile(path.join(folder, "assets", "dashboard.png"));
+page = slide("Live forensic workflow", "Open the local workspace and upload the genuine Slammer capture. Run with signatures, then turn Suricata off and rescan the same capture. Review coverage, the ML vote, the signature-only finding and the Wireshark filter before exporting.");
+const screenshot = await fs.readFile(path.join(root, "docs", "screenshots", "results.png"));
 page.images.add({
-  blob: screenshot, contentType: "image/png", alt: "Verified dark Streamlit capture dashboard for the original CIC-IDS2017 Monday excerpt",
+  blob: screenshot, contentType: "image/png", alt: "Hybrid results for the genuine one-packet Slammer capture",
   position: { left: 442, top: 145, width: 760, height: 538 },
 });
-text(page, "demo-steps", "Upload the capture\n\nInspect a ranked flow\n\nCopy the Wireshark filter\n\nDownload findings", 77, 185, 365, 350, { fontSize: 29 });
+text(page, "demo-steps", "Run a hybrid scan\n\nInspect a finding\n\nCompare ML-only results\n\nDownload evidence", 77, 185, 365, 350, { fontSize: 29 });
 
 page = slide("Why alerts still need investigation", "Source results/figures/course/grouped_error_examples.csv and original CIC-IDS2017 reference labels. Explain candidate interpretations as hypotheses. Flow features and timing alone do not establish cause.");
 pairs(page, [

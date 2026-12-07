@@ -17,49 +17,96 @@ def metrics(entries, key="capture_metrics"):
             column.metric(label, f"{value:,}" if isinstance(value, int) else value)
 
 
+SIGNATURE_NOTES = {
+    "complete": "Suricata signature check completed.",
+    "disabled": "Suricata was disabled. Signature detection was not performed.",
+    "unavailable": "Suricata was unavailable. Signature detection was not performed.",
+    "failed": "Suricata failed during execution. Results contain the available ML evidence.",
+}
+FINDING_COLUMNS = {
+    "description": "Finding", "source": "Source endpoint", "destination": "Destination endpoint",
+    "protocol": "Protocol", "timestamp": "Timestamp (UTC)", "detection": "Detection",
+    "ensemble_score": st.column_config.NumberColumn("ML score", format="%.3f"),
+    "finding": "Reference",
+}
+
+
+def finding_filters(table, key):
+    with st.container(border=True, key=f"{key}_filters"):
+        search, methods, order = st.columns([1.3, 1, 1])
+        query = search.text_input("Search findings", placeholder="Endpoint, protocol, rule, or reference",
+                                  key=f"{key}_search").strip()
+        detections = methods.multiselect("Detection methods", sorted(table["detection"].unique()),
+                                         key=f"{key}_methods", placeholder="All methods")
+        sort = order.selectbox("Sort findings", ["Capture order", "Highest ML score", "Detection method"],
+                               key=f"{key}_sort")
+    if query:
+        matches = pd.Series(False, index=table.index)
+        for field in ("finding", "description", "source", "destination", "protocol"):
+            matches |= table[field].astype(str).str.contains(query, case=False, regex=False, na=False)
+        table = table.loc[matches]
+    if detections:
+        table = table.loc[table["detection"].isin(detections)]
+    if sort != "Capture order":
+        table = table.sort_values("ensemble_score" if sort == "Highest ML score" else "detection",
+                                  ascending=sort != "Highest ML score", kind="stable")
+    return table
+
+
 def results(scan, open_finding, paper):
     info = scan.summary
-    views.heading(info["filename"], "Scan results")
-    if scan.findings.empty:
-        if info["limited"]:
+    signature_status = info["signatures"]["status"]
+    views.heading(info["filename"], f"{info['scan_mode']} scan · {info['analysis_seconds']:.2f} s",
+                  "Scan results")
+    with st.container(border=True):
+        if signature_status == "failed":
+            st.error("Signature detection failed", icon=":material/error:")
+        if info["limited"] or not scan.findings.empty:
             st.warning(info["status"], icon=":material/warning:")
         else:
-            st.info(info["status"])
-    else:
-        st.warning(info["status"], icon=":material/radar:")
-    if info["limited"]:
-        st.caption("Coverage was limited. Affected traffic may need further review.")
-    metrics([("Packets read", info["packets"]), ("Flows assessed", info["assessed_flows"]),
-             ("Unique flagged flows", info["flagged_flows"]), ("Flagged share", views.pct(info["flagged_fraction"])),
-             ("Scan time", f"{info['analysis_seconds']:.1f} s")])
-    metrics([("ML flagged", info["ml_flagged_flows"]), ("ML only", info["ml_only"]),
-             ("Signature only", info["signature_only"]), ("Both methods", info["both"]),
-             ("Unflagged flows", info["unflagged"]), ("Unmatched findings", info["unmatched"])],
-            key="finding_metrics")
-    st.caption(f"Packets used · {info['supported_packets']:,}/{info['packets']:,}    "
-               f"ML flow coverage · {info['ml_assessed_flows']:,}/{info['flows']:,}    "
-               f"Flows with insufficient analysis · {info['insufficient']:,}")
+            st.info(info["status"], icon=":material/info:")
+        st.caption(SIGNATURE_NOTES[signature_status])
+        st.caption(f"Packet coverage {info['supported_packets']:,} of {info['packets']:,} · "
+                   f"ML flow coverage {info['ml_assessed_flows']:,} of {info['flows']:,} · "
+                   f"{info['insufficient']:,} insufficiently analyzed")
+        if signature_status in {"unavailable", "failed"}:
+            with st.expander("Signature engine details"):
+                st.text(info["signatures"].get("detail", "Check the local Suricata configuration and rescan."))
+    metrics([("Packets analyzed", info["supported_packets"]), ("Flows analyzed", info["assessed_flows"]),
+             ("Unique flagged flows", info["flagged_flows"]), ("Unflagged flows", info["unflagged"]),
+             ("Flagged share", views.pct(info["flagged_fraction"])), ("ML flagged", info["ml_flagged_flows"])])
+    if signature_status == "complete":
+        metrics([("Signature only", info["signature_only"]), ("Both methods", info["both"]),
+                 ("Unmatched findings", info["unmatched"])], key="finding_metrics")
+    comparison = st.session_state.get("scan_comparison")
+    if comparison:
+        with st.expander("Compare with the previous scan of this capture"):
+            current = {"Mode": info["scan_mode"], "ML flags": info["ml_flagged_flows"],
+                       "Unique flagged flows": info["flagged_flows"],
+                       "Unmatched findings": info["unmatched"] if signature_status == "complete" else None}
+            st.dataframe([current, comparison], hide_index=True)
     st.subheader("Findings")
     if scan.findings.empty:
-        st.caption("Review coverage and flow details before drawing conclusions.")
+        st.caption("No supported network flows were reconstructed." if scan.flows.empty else
+                   "No findings to investigate. Review coverage before drawing conclusions.")
     else:
-        table = scan.findings.loc[:, ["detection", "description", "source", "destination", "protocol",
-                                     "timestamp", "ensemble_score", "action", "finding"]]
-        page_size = 100
-        pages = (len(table) + page_size - 1) // page_size
-        if pages > 1:
-            page = st.number_input("Findings page", 1, pages, key=f"results_page_{st.session_state['scan_revision']}")
-            table = table.iloc[(page - 1) * page_size:page * page_size]
-        st.dataframe(table, hide_index=True, width="stretch", height=min(40 + 35 * len(table), 425),
-                     column_config={
-                         "detection": st.column_config.TextColumn("Detection", width=135),
-                         "description": st.column_config.TextColumn("Finding", width=275),
-                         "source": "Source", "destination": "Destination", "protocol": "Protocol",
-                         "timestamp": "Timestamp (UTC)", "action": "Review action", "finding": "Reference",
-                         "ensemble_score": st.column_config.NumberColumn("ML score", format="%.3f"),
-                     })
-        choice = st.selectbox("Finding to investigate", table["finding"].tolist())
-        st.button("Open finding", on_click=open_finding, args=(choice,), icon=":material/search:")
+        key = f"results_{st.session_state['scan_revision']}"
+        with st.expander("Search, filter and sort findings", expanded=len(scan.findings) > 1):
+            table = finding_filters(scan.findings, key)
+        if table.empty:
+            st.info("No matching findings. Clear the search or detection filters.")
+        else:
+            page_size = 100
+            pages = (len(table) + page_size - 1) // page_size
+            st.caption(f"{len(table):,} matching findings")
+            if pages > 1:
+                page = st.number_input("Findings page", 1, pages, key=f"{key}_page")
+                table = table.iloc[(page - 1) * page_size:page * page_size]
+            st.dataframe(table[list(FINDING_COLUMNS)], hide_index=True, width="stretch",
+                         height=min(40 + 35 * len(table), 425), column_config=FINDING_COLUMNS)
+            choice = table.iloc[0]["finding"] if len(table) == 1 else st.selectbox(
+                "Finding to investigate", table["finding"].tolist(), key=f"{key}_finding")
+            st.button("Open finding", on_click=open_finding, args=(choice,), icon=":material/search:")
     if len(scan.flows) > 3:
         a, b = st.columns([1.55, 1])
         with a:
@@ -70,15 +117,16 @@ def results(scan, open_finding, paper):
                 views.plot(figure, "overview_activity")
         with b:
             st.subheader("Detection sources")
-            views.plot(charts.donut([ML_ONLY, SIGNATURE_ONLY, BOTH, UNFLAGGED, LIMITED],
-                                    [info["ml_only"], info["signature_only"], info["both"], info["unflagged"],
-                                     info["insufficient"]], ["#f6b675", "#bb91ee", "#fa8686", "#83a4ba", "#475c76"]),
-                       "overview_source")
+            sources = [(ML_ONLY, info["ml_only"], "#f4bf81"), (UNFLAGGED, info["unflagged"], "#83a4ba"),
+                       (LIMITED, info["insufficient"], "#687c97")]
+            if signature_status == "complete":
+                sources[1:1] = [(SIGNATURE_ONLY, info["signature_only"], "#bb91ee"), (BOTH, info["both"], "#f4959f")]
+            labels, counts, colors = zip(*(item for item in sources if item[1]))
+            views.plot(charts.donut(labels, counts, colors), "overview_source")
         flagged = scan.flows.loc[scan.flows["finding_source"].isin([ML_ONLY, SIGNATURE_ONLY, BOTH])]
         if not flagged.empty:
             st.subheader("Most flagged destinations")
-            short = flagged["destination_ip"].value_counts().head(8)
-            st.bar_chart(short.rename_axis("Destination").rename("Flagged flows"), color="#f6b675")
+            views.plot(charts.ranks(flagged, "destination_ip"), "flagged_destinations")
     technical(scan, paper)
 
 
@@ -147,31 +195,45 @@ def technical(scan, paper):
 
 def investigate(scan, preferred, revision):
     views.heading("Investigate", "Trace a finding to a connection or packet.", scan.summary["filename"])
-    mode = st.radio("Show", ["Findings", "All flows"], horizontal=True,
+    mode = st.radio("Evidence view", ["Findings", "All flows"], horizontal=True,
                     index=0 if not scan.findings.empty else 1, key=f"investigation_mode_{revision}")
-    identifiers = (scan.findings["finding"] if mode == "Findings" else scan.flows["flow_id"]).tolist()
+    if mode == "Findings":
+        with st.expander("Search, filter and sort findings", expanded=len(scan.findings) > 1):
+            filtered = finding_filters(scan.findings, f"investigate_{revision}")
+        identifiers = filtered["finding"].tolist()
+    else:
+        filtered = scan.flows
+        query = st.text_input("Search flows", placeholder="Flow reference, endpoint, or protocol",
+                              key=f"flow_search_{revision}").strip()
+        if query:
+            matches = pd.Series(False, index=filtered.index)
+            for field in ("flow_id", "source_ip", "destination_ip", "protocol"):
+                matches |= filtered[field].astype(str).str.contains(query, case=False, regex=False, na=False)
+            filtered = filtered.loc[matches]
+        identifiers = filtered["flow_id"].tolist()
     if not identifiers:
-        st.info("There are no records in this view.")
-        return
-    search = st.text_input("Filter by flow or frame ID", key=f"find_filter_{revision}").strip().lower()
-    if search:
-        identifiers = [value for value in identifiers if search in value.lower()]
-    if not identifiers:
-        st.info("No matching records.")
+        st.info("No records match this view. Clear the filters, or select All flows to review captured connections.")
         return
     page_size = 250
     current = identifiers.index(preferred) // page_size + 1 if preferred in identifiers else 1
     pages = (len(identifiers) + page_size - 1) // page_size
-    page = st.number_input("Page", 1, pages, current, key=f"finding_page_{revision}_{mode}_{search}") if pages > 1 else 1
+    page = st.number_input("Page", 1, pages, current, key=f"finding_page_{revision}_{mode}_{preferred}") if pages > 1 else 1
     choices = identifiers[(page - 1) * page_size:page * page_size]
-    identity = st.selectbox("Select a finding or flow", choices, index=choices.index(preferred) if preferred in choices else 0,
-                            key=f"finding_id_{revision}_{mode}_{page}_{search}_{preferred}")
+    identity = choices[0] if len(choices) == 1 else st.selectbox(
+        "Select a finding or flow", choices, index=choices.index(preferred) if preferred in choices else 0,
+        key=f"finding_id_{revision}_{mode}_{page}_{preferred}")
+    if mode == "Findings":
+        selected = filtered.loc[filtered["finding"].eq(identity)]
+        st.download_button("Export selected finding", selected.to_csv(index=False), "finding.csv",
+                           "text/csv", on_click="ignore", icon=":material/download:")
     flow = scan.flows.loc[scan.flows["flow_id"].eq(identity)]
     if flow.empty:
         row = scan.findings.loc[scan.findings["finding"].eq(identity)].iloc[0]
         st.subheader(row["description"])
-        st.text(f"{row['source']} → {row['destination']} · {row['protocol']} · {row['timestamp']}")
+        st.caption(f"{row['protocol']} · {row['timestamp']}")
+        st.code(f"{row['source']} → {row['destination']}", language=None, wrap_lines=True)
         if row["wireshark_filter"]:
+            st.caption("Wireshark display filter")
             st.code(row["wireshark_filter"], language=None)
         st.caption("This packet finding could not be linked to a unique flow.")
         if identity.startswith("frame-"):
@@ -189,12 +251,24 @@ def investigate(scan, preferred, revision):
     metrics([("Finding source", row["finding_source"]), ("Protocol", row["protocol"]),
              ("Capture frame range", f"{row['first_packet']}–{row['last_packet']}")])
     st.subheader("Connection")
-    st.text(f"{row['source_ip']}:{row['source_port']} → {row['destination_ip']}:{row['destination_port']}")
-    st.caption(f"{row['start_time']} · {row['transport_payload_bytes']:,} transport bytes")
+    def endpoint(ip, port):
+        return f"[{ip}]:{port}" if ":" in ip else f"{ip}:{port}"
+
+    left, right = st.columns(2)
+    for column, direction in ((left, "source"), (right, "destination")):
+        column.caption(f"{direction.title()} endpoint")
+        column.code(endpoint(row[f"{direction}_ip"], row[f"{direction}_port"]), language=None)
+    st.caption(f"{row['start_time']} · {row['transport_payload_bytes']:,} transport bytes · "
+               f"{row['total_fwd_packets']:,} forward packets · {row['total_backward_packets']:,} reverse packets")
+    st.caption("Wireshark display filter")
     st.code(wireshark_filter(row), language=None, wrap_lines=True)
     if row["signature_evidence"]:
         st.warning(row["signature_evidence"])
-    with st.expander("Supporting evidence"):
+    with st.expander("Model predictions and signature evidence", expanded=True):
+        if pd.notna(row["ml_flagged"]):
+            st.caption("Ensemble decision · Flagged" if row["ml_flagged"] else "Ensemble decision · Unflagged")
+        else:
+            st.caption("Ensemble decision unavailable for this flow.")
         if pd.notna(row["ensemble_score"]):
             st.metric("Ensemble score", f"{row['ensemble_score']:.5f}")
         individual = [{"Model": views.model_label(key), "Score": model.scores[row.name],
@@ -221,16 +295,59 @@ def report_files(scan):
     return export_scan(scan)
 
 
-def reports(scan):
-    views.heading("Reports", "Download a record of this scan.", scan.summary["filename"])
-    types = {".csv": "text/csv", ".html": "text/html", ".json": "application/json"}
-    labels = {"report.html": "Scan report", "summary.json": "Scan summary", "findings.csv": "Consolidated findings",
-              "classified_flows.csv": "All flows"}
-    files = report_files(scan)
-    for name, label in labels.items():
-        st.download_button(label, files[name], name, types[Path(name).suffix], on_click="ignore",
-                           icon=":material/download:", width="stretch")
-    with st.expander("Technical exports"):
-        for name, label in (("signature_evidence.json", "Signature evidence"), ("model_evidence.csv", "Model evidence")):
-            st.download_button(label, files[name], name, types[Path(name).suffix], on_click="ignore",
-                               icon=":material/download:", width="stretch")
+def reports(scan, paper, navigate):
+    views.heading("Reports", "Download forensic evidence and saved research artifacts.")
+    group = st.radio("Report collection", ["Capture reports", "Evaluation reports", "Optimization results", "Research figures"],
+                     horizontal=True, key="report_collection")
+    if group == "Capture reports":
+        if scan is None:
+            st.info("Scan a capture to generate a forensic report.")
+            st.button("Go to Scan", on_click=navigate, args=("Scan",))
+            return
+        info = scan.summary
+        st.subheader(info["filename"])
+        st.caption(f"{info['scan_mode']} scan · {info['status']}")
+        st.caption(SIGNATURE_NOTES[info["signatures"]["status"]])
+        with st.spinner("Preparing forensic exports"):
+            files = report_files(scan)
+        entries = [
+            ("report.html", "Forensic report", "Scan outcome, coverage, findings and provenance."),
+            ("summary.json", "Scan summary", "Counts, engine status and machine-readable provenance."),
+            ("findings.csv", "Consolidated findings", "Flagged flows and any unmatched signature evidence."),
+            ("classified_flows.csv", "All flows", "Extracted flow records with scan decisions."),
+            ("model_evidence.csv", "Model evidence", "Per-model scores and decisions."),
+        ]
+        if info["signatures"]["status"] == "complete":
+            entries.append(("signature_evidence.json", "Signature evidence", "Suricata alerts and rule provenance."))
+    else:
+        entries = {
+            "Evaluation reports": [
+                ("CS565-Research-Paper.pdf", "Research paper", "Evaluation methodology and experimental results."),
+                ("FINAL_EVALUATION.json", "Evaluation results", "Recorded cohort metrics, curves and confusion matrices."),
+                ("GENERALIZATION_CORRECTION.json", "Generalization correction", "Revised diagnostic replay and validation evidence."),
+            ],
+            "Optimization results": [
+                ("FINAL_TRIALS.json", "Optimization trials", "Historical trial configurations, objectives and folds."),
+                ("FINAL_DIAGNOSTICS.json", "Optimization diagnostics", "Recorded evidence for the optimization study."),
+            ],
+            "Research figures": [(str(path.relative_to(paper)), path.stem.replace("_", " ").capitalize(),
+                                  "Published research figure.") for path in sorted((paper / "figures").rglob("*.png"))],
+        }[group]
+        files = {name: paper / name for name, _, _ in entries if (paper / name).is_file()}
+    if not files:
+        st.info("No artifacts are available in this collection. Restore the published research files from the repository.")
+        return
+    types = {".csv": "text/csv", ".html": "text/html", ".json": "application/json",
+             ".pdf": "application/pdf", ".png": "image/png"}
+    for name, label, description in entries:
+        content = files.get(name)
+        with st.container(border=True, key=f"export_row_{name}"):
+            info_col, button_col = st.columns([2.5, 1], vertical_alignment="center")
+            info_col.markdown(f"**{label}**")
+            suffix = Path(name).suffix
+            info_col.caption(f"{description} {suffix.lstrip('.').upper()} · {'Ready' if content else 'Unavailable'}")
+            if content:
+                button_col.download_button(f"Download {label.lower()}",
+                                           content.read_bytes() if isinstance(content, Path) else content,
+                                           Path(name).name, types[suffix], on_click="ignore",
+                                           icon=":material/download:", key=f"report_{name}", width="stretch")

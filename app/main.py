@@ -1,5 +1,6 @@
 """Upload, scan, and investigate local network captures."""
 
+from dataclasses import asdict
 import json
 import logging
 import os
@@ -8,6 +9,7 @@ from pathlib import Path
 import streamlit as st
 
 from app import model_performance, scan_views, views
+from network_forensics.extraction.capture import records
 from network_forensics.evaluation.performance import PROFILE_NAMES
 from network_forensics.extraction.flows import Limits, MAX_BYTES, MAX_FLOWS, MAX_PACKETS
 from network_forensics.forensics.scan import scan_capture
@@ -24,13 +26,14 @@ PAGES = {"Scan": ":material/radar:", "Results": ":material/monitoring:",
          "Investigate": ":material/search:", "Model Performance": ":material/analytics:",
          "Reports": ":material/description:"}
 LABELS = {
+    "Loading model": "Loading model bundles",
     "Reading capture": "Reading capture",
-    "Reconstructing flows": "Extracting network activity",
-    "Extracting features": "Extracting network activity",
+    "Reconstructing flows": "Extracting network flows",
+    "Extracting features": "Preparing traffic features",
     "Running inference": "Running machine-learning detection",
     "Signature analysis": "Checking known threat signatures",
     "Combining findings": "Combining findings",
-    "Preparing the report": "Preparing the report",
+    "Preparing the report": "Preparing results",
 }
 
 
@@ -51,8 +54,17 @@ def local_model(path):
 
 
 def discover(directory):
+    revisions = tuple((path, path.stat().st_mtime_ns)
+                      for path in sorted(directory.glob("*/*")) if path.suffix in {".joblib", ".json"})
+    return model_catalog(revisions)
+
+
+@st.cache_data(show_spinner=False, max_entries=4)
+def model_catalog(revisions):
     options, unavailable = {}, {}
-    for path in sorted(directory.glob("*/*.joblib")):
+    for path, _ in revisions:
+        if path.suffix != ".joblib":
+            continue
         identity = f"{path.parent.name}/{path.stem}"
         try:
             metadata = read_metadata(path)
@@ -65,11 +77,17 @@ def discover(directory):
 
 
 def navigate(page):
+    if st.session_state["page"] == "Scan" and page != "Scan":
+        st.session_state["saved_settings"] = {
+            key: st.session_state[key] for key in st.session_state if key.startswith("setting_")
+        }
     st.session_state["page"] = page
 
 
 def open_finding(identifier):
     st.session_state["finding"] = identifier
+    revision = st.session_state["scan_revision"]
+    st.session_state[f"investigation_mode_{revision}"] = "Findings"
     navigate("Investigate")
 
 
@@ -77,12 +95,14 @@ def reset_settings():
     for key in list(st.session_state):
         if key.startswith("setting_"):
             del st.session_state[key]
+    st.session_state["saved_settings"] = {}
+    st.session_state["scan_mode_preference"] = True
+    st.session_state["signature_toggle"] = True
     # Explicit widget values also reset the current browser form.
     st.session_state.update({
         "setting_mode": "Recommended automatic ensemble",
         "setting_packet": True,
         "setting_anomaly": True,
-        "setting_signatures": True,
         "setting_override": False,
         "setting_limits": False,
         "setting_logs": False,
@@ -91,17 +111,32 @@ def reset_settings():
     })
 
 
+def open_settings():
+    navigate("Scan")
+    st.session_state["open_settings"] = True
+
+
 def sidebar():
     with st.sidebar:
         st.html(
             '<div class="brand"><span class="brand-mark" aria-hidden="true"></span>'
-            '<div><strong>Network Forensics</strong><small>Local capture scanner</small></div></div>'
+            '<div><strong>Network Forensics</strong><small>Capture analysis</small></div></div>'
         )
         for page, icon in PAGES.items():
             st.button(page, key=f"nav_{page}", icon=icon, width="stretch", on_click=navigate, args=(page,),
                       type="primary" if st.session_state["page"] == page else "secondary")
+        st.button("Settings", icon=":material/settings:", on_click=open_settings, width="stretch")
         st.divider()
-        st.caption("Captures are processed on this device.")
+        readiness = st.session_state.get("engine_readiness")
+        st.caption("LOCAL PROCESSING")
+        if readiness:
+            st.caption("Suricata ready" if readiness.ready else "Suricata unavailable")
+        if "ml_ready" in st.session_state:
+            st.caption("ML ready" if st.session_state["ml_ready"] else "ML coverage limited")
+        if scan := st.session_state["scan"]:
+            st.caption("LATEST CAPTURE")
+            st.text(scan.summary["filename"])
+            st.caption(scan.summary["scan_mode"])
 
 
 def recommended_state():
@@ -127,15 +162,19 @@ def validated_points(catalog, keys):
     return valid
 
 
-def options(policy, policy_error, catalog, unavailable, detection):
+def options(policy, policy_error, catalog, unavailable, detection, requested, panel):
     applied_policy = policy
-    with st.expander("Advanced Settings"):
+    with panel:
+        st.caption("Settings apply to your next scan. The validated release uses the Balanced profile.")
+        st.markdown("**Machine learning**")
         st.button("Restore Recommended Defaults", on_click=reset_settings, key="reset_settings")
         mode = st.radio("Detection mode", ["Recommended automatic ensemble", "Manual model comparison"],
                         key="setting_mode", horizontal=True)
-        use_packet = st.checkbox("Single-packet classification", True, key="setting_packet",
+        st.session_state.setdefault("setting_packet", True)
+        st.session_state.setdefault("setting_anomaly", True)
+        use_packet = st.checkbox("Single-packet classification", key="setting_packet",
                                  help="Applies only to a flow containing one supported packet.")
-        use_anomaly = st.checkbox("Anomaly ranking", True, key="setting_anomaly",
+        use_anomaly = st.checkbox("Anomaly ranking", key="setting_anomaly",
                                   help="Rare behavior appears as supporting evidence.")
         if mode == "Recommended automatic ensemble":
             if (MODELS / "ensemble-optimized.json").is_file():
@@ -168,8 +207,9 @@ def options(policy, policy_error, catalog, unavailable, detection):
             components = policy_components(policy)
             supervised = [name for name, meta in catalog.items()
                           if meta.get("feature_schema") != "singleton-packet" and meta.get("score_kind") != "anomaly"]
-            flow_keys = st.multiselect("Flow classifiers", supervised, default=supervised[:1], key="setting_flow",
-                                       format_func=views.model_label)
+            st.session_state.setdefault("setting_flow", supervised[:1])
+            flow_keys = st.multiselect("Flow classifiers", supervised, key="setting_flow",
+                                       format_func=views.model_label, max_selections=8)
             manual_mode = st.selectbox("Manual combination", ["manual_any", "manual_majority"],
                                        format_func=lambda value: {"manual_any": "Any selected classifier flags",
                                                                  "manual_majority": "At least half flag"}[value],
@@ -181,16 +221,16 @@ def options(policy, policy_error, catalog, unavailable, detection):
                                          step=0.01, key="setting_threshold") if preset == "Custom" else
                          0.5 if preset == "Default 0.5" else None)
             st.caption("Manual combinations are exploratory.")
-        run_signatures = st.checkbox("Check known threat signatures", True, key="setting_signatures")
-        if run_signatures and st.checkbox("Override local signature paths", key="setting_override"):
+        st.markdown("**Signature engine**")
+        if st.checkbox("Override local signature paths", key="setting_override"):
             locations = []
             for name in signatures.ENV:
                 current = getattr(detection.paths, name)
-                value = st.text_input(f"Suricata {name}", str(current or ""), key=f"setting_path_{name}")
+                key = f"setting_path_{name}"
+                st.session_state.setdefault(key, str(current or ""))
+                value = st.text_input(f"Suricata {name}", key=key)
                 locations.append(Path(value).expanduser().resolve() if value else None)
-            if all(locations) and signatures.Paths(*locations) != detection.paths:
-                detection = signatures.check(signatures.Paths(*locations), "Scan override")
-            elif not all(locations):
+            if requested and signatures.Paths(*locations) != detection.paths:
                 detection = signatures.check(signatures.Paths(*locations), "Scan override")
         st.caption(f"Signature engine · {'Ready' if detection.ready else 'Unavailable'}")
         st.json({name: str(getattr(detection.paths, name) or "") for name in signatures.ENV}, expanded=False)
@@ -199,6 +239,7 @@ def options(policy, policy_error, catalog, unavailable, detection):
         if unavailable:
             st.markdown("**Unavailable model bundles**")
             st.json(unavailable, expanded=False)
+        st.markdown("**Capture limits and diagnostics**")
         customize = st.checkbox("Customize capture-processing limits", key="setting_limits")
         if customize:
             mb = st.number_input("Size limit (MiB)", 1, MAX_BYTES // 1024**2, MAX_BYTES // 1024**2,
@@ -209,6 +250,12 @@ def options(policy, policy_error, catalog, unavailable, detection):
         else:
             limits = Limits()
         diagnostics = st.checkbox("Expand processing diagnostics during the scan", key="setting_logs")
+        custom = (manual_mode != "recommended" or applied_policy is None or not use_packet or not use_anomaly
+                  or st.session_state.get("setting_policy") == "Optimization research candidate"
+                  or st.session_state.get("setting_profile") not in {None, "Balanced"}
+                  or st.session_state.get("setting_override") or customize or diagnostics)
+        if custom:
+            st.warning("Custom settings differ from the recommended configuration.")
     thresholds = points.get(preset, {}) if manual_mode != "recommended" else {}
     requests = [ModelRequest(key, MODELS / (key + ".joblib"), thresholds.get(key, threshold), preset)
                 for key in flow_keys]
@@ -217,30 +264,66 @@ def options(policy, policy_error, catalog, unavailable, detection):
         for key, enabled in (("packet", use_packet), ("anomaly", use_anomaly))
         if enabled and key in components and (manual_mode == "recommended" or components[key] in catalog)
     ]
-    return requests, auxiliary, detection, run_signatures, limits, manual_mode, diagnostics, applied_policy
+    return requests, auxiliary, detection, limits, manual_mode, diagnostics, applied_policy
+
+
+def update_capture(key):
+    st.session_state["selected_capture"] = st.session_state[key]
+
+
+def remove_capture():
+    st.session_state["selected_capture"] = None
+    st.session_state["upload_revision"] += 1
+
+
+def validate_capture(capture, limits):
+    if capture.size > limits.max_bytes:
+        raise ValueError(f"Choose a capture below {limits.max_bytes / 1024**2:g} MiB or adjust the capture size limit.")
+    capture.seek(0)
+    try:
+        kind, _ = records(capture)
+        return kind
+    finally:
+        capture.seek(0)
+
+
+def remember_mode():
+    st.session_state["scan_mode_preference"] = st.session_state["signature_toggle"]
 
 
 def scan_page():
-    st.html(
-        '<section class="hero"><h1>Scan network traffic</h1>'
-        '<p>Upload a packet capture to find connections and known threats worth investigating.</p></section>'
-    )
+    for key, value in st.session_state.get("saved_settings", {}).items():
+        st.session_state.setdefault(key, value)
+    st.session_state["saved_settings"] = {}
+    views.heading("Scan network traffic", "Analyze a packet capture with the validated ML ensemble and optional threat signatures.")
     available, unavailable = discover(MODELS)
     catalog = {name: metadata for name, (_, metadata) in available.items()}
     policy, policy_error = recommended_state()
-    detection = signatures.resolve()
-    with st.container(border=True, key="upload_panel"):
-        st.subheader("Upload a capture")
-        capture = st.file_uploader("Packet capture", type=["pcap", "pcapng"], label_visibility="collapsed")
-        if capture:
-            st.text(f"{capture.name} · {capture.size / 1024**2:.2f} MiB")
-        else:
-            st.caption(f"PCAP or PCAPNG · Up to {MAX_BYTES // 1024**2} MiB")
-        notice = st.empty()
-        clicked = st.button("Analyze Capture", icon=":material/play_arrow:", type="primary",
-                            disabled=capture is None, width="stretch")
-    requests, auxiliary, detection, signatures_on, limits, mode, diagnostics, policy = options(
-        policy, policy_error, catalog, unavailable, detection)
+    requested = st.session_state.setdefault("scan_mode_preference", True)
+    st.session_state.setdefault("signature_toggle", requested)
+    if requested or "engine_readiness" not in st.session_state:
+        st.session_state["engine_readiness"] = signatures.resolve()
+    detection = st.session_state["engine_readiness"]
+    upload, engines = st.columns([1.45, 1], gap="medium")
+    with upload, st.container(border=True, key="upload_panel"):
+        st.subheader("Packet capture")
+        st.caption("Drop a PCAP or PCAPNG here, or browse for a file.")
+        key = f"capture_upload_{st.session_state['upload_revision']}"
+        st.file_uploader("Upload or replace packet capture", type=["pcap", "pcapng"], key=key,
+                         label_visibility="collapsed", on_change=update_capture, args=(key,))
+        capture = st.session_state.get("selected_capture")
+        file_status = st.empty()
+        if capture is not None:
+            st.button("Remove capture", icon=":material/close:", on_click=remove_capture)
+    with engines, st.container(border=True, key="engine_panel"):
+        st.subheader("Detection engines")
+        st.toggle("Check known threat signatures", key="signature_toggle",
+                  on_change=remember_mode, help="Include local Suricata analysis when the engine is ready.")
+        engine_status = st.empty()
+        action = st.empty()
+    panel = st.expander("Advanced Settings", expanded=st.session_state.pop("open_settings", False))
+    requests, auxiliary, detection, limits, mode, diagnostics, policy = options(
+        policy, policy_error, catalog, unavailable, detection, requested, panel)
     if mode == "recommended":
         configured = {request.key for request in (*requests, *auxiliary)}
         has_ml = bool(policy and all(
@@ -248,23 +331,52 @@ def scan_page():
             for key, identity in policy_components(policy).items() if key in required_components(policy)))
     else:
         has_ml = bool(requests)
-    if has_ml and signatures_on and detection.ready:
-        notice.caption("Scan ready · ML and signature checks")
-    else:
-        notice.warning("Limited coverage · " + ("ML " + ("ready" if has_ml else "unavailable") + " · signatures " +
-                                                 ("off" if not signatures_on else "ready" if detection.ready else "unavailable")))
-    if clicked:
-        run_scan(capture, policy, requests, auxiliary, signatures_on, detection, limits, mode, diagnostics)
+    st.session_state["ml_ready"] = has_ml
+    hybrid = requested and detection.ready
+    ready = False
+    with file_status.container():
+        if capture is None:
+            st.caption(f"PCAP or PCAPNG · Up to {limits.max_bytes / 1024**2:g} MiB")
+        else:
+            st.text(capture.name)
+            try:
+                fmt = validate_capture(capture, limits)
+            except ValueError as error:
+                st.error(str(error))
+            else:
+                size = f"{capture.size:,} bytes" if capture.size < 1024 else f"{capture.size / 1024:.1f} KiB"
+                st.caption(f"{fmt} · {size} · Ready to scan")
+                ready = True
+        if st.session_state["scan"] is not None:
+            previous = st.session_state["scan"].summary["filename"]
+            st.caption(f"Results shows the last completed capture ({previous}) until a new scan completes.")
+    with engine_status.container():
+        st.markdown("**Hybrid scan**" if hybrid else "**ML-only scan**")
+        if hybrid:
+            st.caption("Suricata ready. Uses machine learning and known threat signatures.")
+        elif requested:
+            st.warning("Suricata unavailable. This scan will use ML only.")
+            st.caption("See Advanced Settings for configuration details.")
+        else:
+            st.caption("Suricata disabled. Evaluates traffic using machine learning independently of signatures.")
+        if has_ml:
+            profile = policy.get("profile", "Balanced") if mode == "recommended" else "Exploratory comparison"
+            st.caption(f"Machine learning ready · {profile}")
+        else:
+            st.warning("The selected ML configuration has limited coverage. Review Advanced Settings.")
+    if action.button("Start Comprehensive Scan" if hybrid else "Start ML-Only Scan",
+                     icon=":material/play_arrow:", type="primary", disabled=not ready, width="stretch"):
+        run_scan(capture, policy, requests, auxiliary, requested, detection, limits, mode, diagnostics)
 
 
 def run_scan(capture, policy, requests, auxiliary, signatures_on, detection, limits, mode, diagnostics):
-    st.session_state["scan"] = None
-    st.session_state["finding"] = None
-    status = st.status("Reading capture", expanded=diagnostics)
+    status = st.status("Preparing scan", expanded=diagnostics)
     indicator = None
     entries = []
 
     def processing(stage, detail):
+        if stage == "Extracting features" and indicator is not None:
+            indicator.empty()
         label = LABELS.get(stage)
         if label:
             status.update(label=label)
@@ -287,10 +399,46 @@ def run_scan(capture, policy, requests, auxiliary, signatures_on, detection, lim
     except (ValueError, OSError) as error:
         LOGGER.warning("Scan failed: %s", error)
         status.update(label="Capture could not be analyzed", state="error")
-        st.error(str(error))
+        st.error("Analysis failed. Verify that this capture opens in Wireshark, or try a smaller export.")
+        with st.expander("Technical error details"):
+            st.text(str(error))
         return
-    status.update(label="Scan complete", state="complete")
+    except Exception:
+        LOGGER.exception("Unexpected scan failure")
+        status.update(label="Analysis failed", state="error")
+        st.error("The scan could not finish. Try again and check the local application log if the problem persists.")
+        return
+    failed = scan.summary["signatures"]["status"] == "failed"
+    status.update(label="Signature detection failed" if failed else "Scan complete",
+                  state="error" if failed else "complete")
+    st.session_state["scan_feedback"] = failed
     scan.summary["stages"] = entries
+    scan.summary["scan_settings"] = {
+        "limits": asdict(limits),
+        "models_requested": [request.key for request in (*requests, *auxiliary)],
+        "signature_requested": signatures_on,
+    }
+    previous = st.session_state["scan"]
+    if previous is not None:
+        before, after = previous.summary, scan.summary
+        matching_capture = before["capture_sha256"] == after["capture_sha256"]
+        same_model_setup = all(before[key] == after[key] for key in ("mode", "threshold", "ensemble"))
+        same_models_and_limits = all(before["scan_settings"][key] == after["scan_settings"][key]
+                                     for key in ("models_requested", "limits"))
+        comparable = {before["signatures"]["status"], after["signatures"]["status"]} == {"complete", "disabled"}
+        same_loaded_models = all(
+            key in before["models"] and all(model[field] == before["models"][key][field]
+                                             for field in ("model_sha256", "threshold"))
+            for key, model in after["models"].items()
+        ) and before["models"].keys() == after["models"].keys()
+        if matching_capture and same_model_setup and same_models_and_limits and same_loaded_models and comparable:
+            st.session_state["scan_comparison"] = {
+                "Mode": before["scan_mode"], "ML flags": before["ml_flagged_flows"],
+                "Unique flagged flows": before["flagged_flows"],
+                "Unmatched findings": before["unmatched"] if before["scan_mode"] == "Hybrid" else None,
+            }
+        else:
+            st.session_state.pop("scan_comparison", None)
     st.session_state["scan_revision"] += 1
     st.session_state["scan"] = scan
     st.session_state["finding"] = None
@@ -299,26 +447,30 @@ def run_scan(capture, policy, requests, auxiliary, signatures_on, detection, lim
 
 
 def main():
-    st.set_page_config(page_title="Network Forensics", page_icon=":material/radar:", layout="wide")
+    st.set_page_config(page_title="Network Forensics", page_icon=":material/radar:", layout="wide", initial_sidebar_state="auto")
     st.html(Path(__file__).with_name("dashboard.css"))
-    for key, value in {"page": "Scan", "scan": None, "scan_revision": 0, "finding": None}.items():
+    for key, value in {"page": "Scan", "scan": None, "scan_revision": 0, "finding": None, "upload_revision": 0}.items():
         st.session_state.setdefault(key, value)
-    sidebar()
     active = st.session_state["scan"]
     page = st.session_state["page"]
     if page == "Scan":
         scan_page()
     elif page == "Model Performance":
         model_performance.render(PAPER, MODELS)
+    elif page == "Reports":
+        scan_views.reports(active, PAPER, navigate)
     elif active is None:
         views.heading(page, "Upload and analyze a capture to continue.")
         st.button("Go to Scan", on_click=navigate, args=("Scan",))
     elif page == "Results":
+        feedback = st.session_state.pop("scan_feedback", None)
+        if feedback is not None:
+            st.toast("Signature detection failed. Review the available evidence." if feedback else "Scan results are ready.",
+                     icon=":material/warning:" if feedback else ":material/check_circle:")
         scan_views.results(active, open_finding, PAPER)
     elif page == "Investigate":
         scan_views.investigate(active, st.session_state["finding"], st.session_state["scan_revision"])
-    else:
-        scan_views.reports(active)
+    sidebar()
 
 
 if __name__ == "__main__":

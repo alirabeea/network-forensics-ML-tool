@@ -6,16 +6,26 @@ from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
 
-from record_demo import download, navigate, upload, valid_report, verify_empty
+from record_demo import download as export_file
+from record_demo import navigate, upload, valid_report, verify_empty
+
+
+def download(page, label, output):
+    expect(page.get_by_role("button", name=label, exact=True)).to_have_count(1)
+    return export_file(page, label, output)
 
 
 def option(page, label, name):
     field = page.get_by_role("combobox", name=label, exact=True)
     if field.input_value() == name:
         return
-    field.evaluate("element => element.scrollIntoView({block: 'center'})")
-    field.click()
-    field.fill(name)
+    if label == "Evaluation dataset and protocol":
+        widget = page.get_by_test_id("stSelectbox").filter(has=field)
+        widget.get_by_role("button", name="Open", exact=True).click()
+    else:
+        field.evaluate("element => element.scrollIntoView({block: 'center'})")
+        field.click()
+        field.fill(name)
     choice = page.get_by_role("option", name=name, exact=True)
     expect(choice).to_be_visible()
     choice.click()
@@ -50,12 +60,11 @@ def verify(url, capture, second, output):
         expect(desktop.get_by_role("heading", name="Scan network traffic")).to_be_visible()
         assert desktop.get_by_text("Advanced Settings", exact=True).locator("..").get_attribute("open") is None
         screenshot(desktop, output, "scan")
-        desktop.get_by_text("Advanced Settings", exact=True).click()
-        signatures = desktop.get_by_role("checkbox", name="Check known threat signatures")
+        signatures = desktop.get_by_role("switch", name="Check known threat signatures")
         if signatures.is_checked():
             signatures.press("Space")
         expect(signatures).not_to_be_checked()
-        desktop.get_by_text("Advanced Settings", exact=True).click()
+        expect(desktop.get_by_text("Suricata disabled.", exact=False)).to_be_visible()
         upload(desktop, capture)
         screenshot(desktop, output, "results")
         first = valid_report(desktop, output, capture.name)
@@ -143,27 +152,32 @@ def verify(url, capture, second, output):
         show(desktop, "Dataset Analysis")
         navigate(desktop, "Scan")
         desktop.get_by_text("Advanced Settings", exact=True).click()
-        option(desktop, "Ensemble configuration", "Optimization research candidate")
-        expect(desktop.get_by_role("combobox", name="Operating profile")).to_have_value("Balanced")
+        expect(desktop.get_by_role("combobox", name="Ensemble configuration")).to_have_value("Release ensemble")
         if signatures.is_checked():
             signatures.press("Space")
         expect(signatures).not_to_be_checked()
+        expect(desktop.get_by_text("Suricata disabled.", exact=False)).to_be_visible()
         upload(desktop, second)
         replay = valid_report(desktop, output, second.name)
         assert replay["capture_sha256"] != first["capture_sha256"]
         assert replay["signatures"]["status"] == "disabled"
-        assert replay["ensemble"]["name"] == "weighted_vote" and replay["ensemble"]["profile"] == "Balanced"
+        assert replay["ensemble"]["name"] == "weighted_vote"
+        assert replay["ensemble"]["threshold"] == first["ensemble"]["threshold"]
         assert replay["ml_assessed_flows"] > 0
         navigate(desktop, "Scan")
         verify_empty(desktop)
         mobile = browser.new_page(viewport={"width": 430, "height": 932}, is_mobile=True, has_touch=True)
         mobile.goto(url)
         expect(mobile.get_by_role("heading", name="Scan network traffic")).to_be_visible()
-        show_sidebar = mobile.get_by_test_id("stExpandSidebarButton")
+        expect(mobile.get_by_text("Machine learning ready", exact=False)).to_be_visible()
+        show_sidebar = mobile.get_by_role("button", name="Expand sidebar")
         if show_sidebar.is_visible():
             show_sidebar.click()
         navigate(mobile, "Model Performance")
         expect(mobile.locator(".js-plotly-plot:visible").first).to_be_visible()
+        collapse_sidebar = mobile.get_by_role("button", name="Collapse sidebar")
+        if collapse_sidebar.is_visible():
+            collapse_sidebar.click()
         screenshot(mobile, output, "mobile-performance")
         assert not errors, errors
         browser.close()

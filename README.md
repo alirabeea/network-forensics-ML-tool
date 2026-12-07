@@ -15,7 +15,7 @@ git switch fix/ml-generalization
 
 The branch switch selects the pre-merge release for review.
 
-Setup requires Python 3.11 or newer and internet access for initial dependencies and rules. The tested platform is Apple Silicon macOS with Homebrew and Python 3.11.17. On macOS, install [Homebrew](https://brew.sh/) and put `brew` on your PATH. Setup finds the prefix with `brew --prefix` and installs Suricata when needed. On Debian or Ubuntu, install system packages before setup using `sudo apt update && sudo apt install suricata suricata-update`. Platform package installation may require administrative permission. Subsequent setup runs reuse the virtual environment and validated rules. The pinned scikit-learn release matches the shipped model sidecars.
+Setup requires Python 3.11 or newer and internet access for initial dependencies and rules. The research release was tested on Apple Silicon macOS with Python 3.11.17. The refreshed workspace was also verified on ARM64 Ubuntu with Python 3.12. On macOS, install [Homebrew](https://brew.sh/) and put `brew` on your PATH. Setup finds the prefix with `brew --prefix` and installs Suricata when needed. For hybrid scans on Debian or Ubuntu, install system packages before setup using `sudo apt update && sudo apt install suricata suricata-update`. Platform package installation may require administrative permission. Setup can finish in ML-only mode if Suricata is missing or its rules fail validation. Subsequent setup runs reuse the virtual environment and validated rules. The pinned scikit-learn release matches the shipped model sidecars.
 
 ## Start application
 
@@ -27,15 +27,20 @@ Open **Model Performance** to compare labeled cohorts with trivial baselines and
 
 If port 8501 is occupied, use `STREAMLIT_SERVER_PORT=8502 ./scripts/start.sh`.
 
-Open the loopback URL shown by Streamlit. Upload a PCAP or PCAPNG on **Scan** and click **Analyze Capture**. **Results** summarizes deduplicated flags from the automatic ML ensemble and Suricata. **Investigate** shows the connections, evidence, and Wireshark filters. **Reports** provides HTML, JSON, and CSV exports.
+Open `http://127.0.0.1:8501` after startup finishes. Select a PCAP or PCAPNG in **Scan**, review the engine mode, and start the scan. The recommended configuration uses the release ensemble and its validated Balanced threshold.
 
-The recommended scan uses three trained flow classifiers with a frozen validation-selected weighted vote. Packet classification and anomaly ranks appear under supporting evidence. Manual model selection, operating points, engine paths, and capture limits are inside **Advanced Settings**. Research metrics and provenance live under **Technical Details**. [Methods, independent evaluation, and reproduction commands](docs/ENSEMBLE.md)
+- **Results** shows coverage, unique flagged flows, and the evidence that contributed to each finding.
+- **Investigate** lets you search and sort findings, review connection evidence, copy endpoints and Wireshark filters, and export a selected finding.
+- **Model Performance** presents labeled cohort metrics, confusion matrices, detection curves, and measured hyperparameter trials.
+- **Reports** offers forensic HTML, CSV and JSON alongside evaluation data, optimization results, research figures, and the paper PDF.
+
+The latest completed scan stays available across pages. Use **Advanced Settings** to select exploratory models and profiles, adjust capture limits, or change local engine paths. Changes apply to the next scan. [Workspace user guide](docs/USER_GUIDE.md) · [Browser screenshots](docs/screenshots/README.md)
 
 ## Offline signature analysis
 
 Setup uses the official updater to download Emerging Threats Open and merge Suricata's bundled event rules. It validates the YAML, required metadata, EVE alert output and loaded rule count before saving the active paths in the ignored `.runtime/suricata/config.json`. It keeps a validated bundle during a rule refresh and replaces the active configuration only after the new bundle passes validation. The managed policy covers public and private unicast traffic, with `HOME_NET` excluding multicast and `EXTERNAL_NET=any`. [Suricata rule management](https://docs.suricata.io/en/latest/rule-management/suricata-update.html)
 
-Start checks the saved configuration without downloading rules. When ready, signature detection is enabled by default. The advanced panel shows local signature paths and status. Turn off **Check known threat signatures** for ML-only analysis. Missing or invalid Suricata configuration also allows ML-only analysis and produces an explicit warning.
+Start checks the saved configuration without downloading rules. When ready, signature detection is enabled by default. The advanced panel shows local signature paths and status. Turn off **Check known threat signatures** directly on Scan to run the ensemble without executing Suricata. A new scan of the same capture with unchanged ML settings makes the previous mode available for comparison. Missing or invalid Suricata configuration also allows ML-only analysis and produces an explicit warning.
 
 ```bash
 # Refresh the managed rules on demand

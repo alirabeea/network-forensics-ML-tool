@@ -9,6 +9,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
+from app import charts
 from app.views import heading
 from network_forensics.evaluation.baselines import NAMES as BASELINES, NOTE as BASELINE_NOTE, add_baselines, balanced_f1
 from network_forensics.evaluation.performance import (
@@ -26,6 +27,18 @@ LABEL = {
     "roc_auc": "ROC AUC", "coverage": "Coverage", "tp": "TP", "fp": "FP", "tn": "TN", "fn": "FN",
     "abstained": "Abstentions", "n": "Covered rows", "threshold": "Threshold", "training_f1": "Training F1",
     "training_seconds": "Training time (s)", "inference_seconds": "Inference time (s)",
+}
+METRIC_HELP = {
+    "accuracy": "Correct decisions among covered labeled flows.",
+    "precision": "Share of flagged flows that were labeled malicious.",
+    "recall": "Share of covered malicious flows flagged by the model.",
+    "f1": "Harmonic mean of precision and recall.",
+    "fpr": "Share of covered benign flows that were flagged.",
+    "fnr": "Share of covered malicious flows the model missed.",
+    "tp": "True positives are labeled malicious flows that were flagged.",
+    "fp": "False positives are labeled benign flows that were flagged.",
+    "tn": "True negatives are labeled benign flows that were unflagged.",
+    "fn": "False negatives are labeled malicious flows that were unflagged.",
 }
 CORE = ("accuracy", "precision", "recall", "f1", "fpr", "fnr")
 QUALITY = ("balanced_accuracy", "specificity", "mcc")
@@ -77,15 +90,9 @@ def color_map(data):
 
 
 def plot(fig, key, *, height=370):
-    fig.update_layout(
-        template="plotly_dark", paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(14,26,42,.60)",
-        font={"color": "#dae6f5", "family": "system-ui, sans-serif", "size": 12},
-        margin=dict(t=22, r=16, b=70, l=64), height=height,
-        legend=dict(orientation="h", yanchor="top", y=-.24),
-        modebar=dict(color="#94a9c0", activecolor="#6cdec8"),
-    )
-    fig.update_xaxes(gridcolor="#283a50", automargin=True)
-    fig.update_yaxes(gridcolor="#283a50", automargin=True)
+    charts.layout(fig, height=height, left=64, legend=fig.layout.showlegend is not False)
+    fig.update_layout(template="plotly_dark", margin=dict(t=34, b=53, r=25),
+                      modebar=dict(color="#a6b6c8", activecolor="#71dbc4"))
     st.plotly_chart(fig, width="stretch", key=key, config={
         "displaylogo": False, "responsive": True, "toImageButtonOptions": {"filename": key, "scale": 3},
     })
@@ -191,9 +198,9 @@ def overview(data, cohort, selected, names, profile, colors, active):
         for column, key in zip(st.columns(3), QUALITY, strict=True):
             column.metric(LABEL[key], number(row[key]) if key == "mcc" else percent(row[key]))
         for column, key in zip(st.columns(6), CORE, strict=True):
-            column.metric(LABEL[key], percent(row[key]), help="Undefined if the required class or predictions are absent.")
+            column.metric(LABEL[key], percent(row[key]), help=METRIC_HELP[key] + " Unavailable when the relevant denominator is zero.")
         for column, key in zip(st.columns(4), COUNT, strict=True):
-            column.metric(LABEL[key], f"{row[key]:,}")
+            column.metric(LABEL[key], f"{row[key]:,}", help=METRIC_HELP[key])
     left, right = st.columns(2)
     with left:
         st.subheader("Confusion matrix")
@@ -557,17 +564,11 @@ def render(folder, model_root):
         profile = st.selectbox("Evaluation operating profile", options, key=f"perf_profile_{key}_{selected}")
         st.caption("Models without the selected profile retain their recorded Balanced threshold. Table rows identify the point used.")
         download("Download evaluation JSON", cohort, "evaluation-" + key)
-    st.caption(f"{cohort['label']} · {cohort_protocol(key, cohort)} · {cohort['rows']:,} labeled flows")
+    with st.container(border=True, key="performance_toolbar"):
+        st.caption(f"{cohort['label']} · {cohort_protocol(key, cohort)} · {cohort['rows']:,} labeled flows")
+        view = st.radio("Performance view", SECTIONS, horizontal=True, key="performance_section")
     if key in {"independent", "diagnostic_rerun"}:
         st.caption("Kenjiro and Somfy were inspected during the prior release evaluation. This cohort is diagnostic data.")
-    if cohort["rows"]:
-        classes = cohort["classes"]
-        fig = go.Figure(go.Bar(x=["Benign", "Malicious"], y=[classes.get("0", 0), classes.get("1", 0)],
-                               marker_color=[COLORS[2], COLORS[3]]))
-        fig.update_yaxes(title="Labeled flows")
-        with st.expander("Actual class distribution"):
-            plot(fig, "actual-class-distribution", height=270)
-    view = st.radio("Performance view", SECTIONS, horizontal=True, key="performance_section")
     names = list(dict.fromkeys([selected, *comparison_names]))
     colors = color_map(data)
     if view == "Overview":
@@ -581,10 +582,17 @@ def render(folder, model_root):
     elif view == "Attack Performance":
         attack_performance(data, cohort, selected, names, colors)
     elif view == "Hyperparameter Optimization":
-        performance_search.render(trials, sys.modules[__name__])
+        performance_search.render(trials, sys.modules[__name__], read_optional(model_root / "ensemble.json"))
     elif view == "Training and Generalization":
         generalization(data, trials, selected, cohort)
     elif view == "Efficiency and Explainability":
         efficiency(data, trials, cohort, names, profile, colors, folder)
     else:
         dataset_analysis(cohort, key, data)
+    if cohort["rows"]:
+        classes = cohort["classes"]
+        fig = go.Figure(go.Bar(x=["Benign", "Malicious"], y=[classes.get("0", 0), classes.get("1", 0)],
+                               marker_color=[COLORS[2], COLORS[3]]))
+        fig.update_yaxes(title="Labeled flows")
+        with st.expander("Actual class distribution"):
+            plot(fig, "actual-class-distribution", height=270)

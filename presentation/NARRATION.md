@@ -22,8 +22,8 @@ Suggested presentation split. Ali covers slides 1–6, then Mitchell covers slid
 ## Recording and demo procedure
 
 1. Run the acquisition, preparation, training, and evaluation commands in the repository README when the saved run is unavailable.
-2. Launch `python -m streamlit run app/main.py`. Open `http://127.0.0.1:8501` and choose **Histogram Gradient Boosting · grouped**.
-3. Upload `data/raw/Monday-bounded.pcapng` at its recommended threshold. Click **Analyze Capture**. Open **Flow explorer** and apply the suspicious-flow filter.
+2. Launch `./scripts/start.sh` and open `http://127.0.0.1:8501`. Keep the release ensemble and Balanced profiles.
+3. Upload `data/raw/Monday-bounded.pcapng` and start the selected scan mode. Open **Investigate** and filter by detection method or endpoint.
 4. Open **Flow investigation**. Show both endpoints, ports, UTC timing, packet counters, and the Wireshark expression. Keep flagged predictions distinct from the 6,680 paired Monday reference outcomes.
 5. Open **Export and reports** and download `report.html` and `summary.json`. The live demo clip shows the actual browser workflow and can be played if the live recording needs a fallback.
 6. Return to the presentation for errors, limitations, and team contributions. Confirm audio playback and readability before submitting.
@@ -47,7 +47,7 @@ In **Model performance**, open **Independent IoT-23 ML replay**. Clarify that al
 
 ## Current scanner demonstration
 
-Start with `./scripts/start.sh`. Open **Scan**, upload the capture, and click **Analyze Capture**. On **Results**, read the ML-only, signature-only and overlap counts. Open one finding for the Wireshark filter and supporting evidence. Export the consolidated HTML and CSV under **Reports**. Open **Technical Details** only when explaining the weighted vote and research comparison.
+Start with `./scripts/start.sh`. Open **Scan**, upload Slammer, and select **Start Comprehensive Scan**. On **Results**, read the ML flag count, signature-only count, and overlap. Open the finding and copy its Wireshark filter. Download the forensic HTML and CSV from **Reports**. Return to **Scan**, switch off **Check known threat signatures**, and scan the same capture. Open the same-capture comparison and explain the unchanged ML outcome. Use **Model Performance** for labeled research results.
 
 For Slammer, report zero ensemble flags, two genuine signature alerts, and one unique flow finding. For set6, report zero ensemble flags and 17 signature-only flows. In the separate untouched Okiru and Somfy study, the ensemble caught all 115,354 paired positives with zero flags among the 55 benign flows. Point out that the attack examples are from one recording and two individual models tied the ensemble. [Ensemble evidence](../docs/ENSEMBLE.md)
 

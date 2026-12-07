@@ -49,14 +49,14 @@ def test_dashboard_shows_packet_evidence_and_export():
 
     capture_path = Path(path)
     app = AppTest.from_file(Path(__file__).resolve().parents[2] / "app/main.py", default_timeout=120).run()
-    assert any("Scan ready" in row.value for row in app.caption)
+    assert any("Suricata ready" in row.value for row in app.caption)
     assert app.radio(key="setting_mode").value == "Recommended automatic ensemble"
     uploader = app.get("file_uploader")[0]
     if not hasattr(uploader, "set_value"):
         pytest.skip("This Streamlit release does not support AppTest uploads.")
     uploader.set_value((capture_path.name, capture_path.read_bytes(), "application/octet-stream"))
     app.run()
-    next(button for button in app.button if button.label == "Analyze Capture").click().run()
+    next(button for button in app.button if button.label == "Start Comprehensive Scan").click().run()
     assert not app.exception
     assert any(item.label == "Unique flagged flows" and item.value == "1" for item in app.metric)
     assert any(item.label == "ML flagged" and item.value == "0" for item in app.metric)
@@ -66,7 +66,7 @@ def test_dashboard_shows_packet_evidence_and_export():
     assert any("frame.time_epoch" in code.value for code in app.code)
     next(button for button in app.button if button.label == "Reports").click().run()
     assert not app.exception
-    assert any("Signature evidence" == entry.proto.label for entry in app.get("download_button"))
+    assert any("Download signature evidence" == entry.proto.label for entry in app.get("download_button"))
 
 
 @pytest.mark.real_data

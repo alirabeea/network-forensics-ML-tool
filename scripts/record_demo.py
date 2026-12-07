@@ -3,6 +3,7 @@
 import argparse
 import csv
 import json
+import re
 from pathlib import Path
 import struct
 from tempfile import TemporaryDirectory
@@ -23,7 +24,7 @@ def option(page, label, name):
 
 def upload(page, capture):
     page.locator("input[type=file]").set_input_files(str(capture.resolve()), timeout=60_000)
-    button = page.get_by_role("button", name="Analyze Capture", exact=True)
+    button = page.get_by_role("button", name=re.compile(r"^Start .* Scan$"))
     expect(button).to_be_enabled()
     button.click()
     expect(page.get_by_role("heading", name=capture.name, exact=True)).to_be_visible(timeout=120_000)
@@ -40,14 +41,14 @@ def download(page, label, output):
 
 def valid_report(page, output, filename):
     navigate(page, "Reports")
-    summary = json.loads(download(page, "Scan summary", output).read_text())
+    summary = json.loads(download(page, "Download scan summary", output).read_text())
     assert summary["filename"] == filename
     assert summary["mode"] == "recommended" and summary["ensemble"]
     assert summary["flagged_flows"] == summary["ml_only"] + summary["signature_only"] + summary["both"]
     assert summary["flagged_flows"] + summary["unmatched"] == sum(
-        1 for _ in csv.DictReader(download(page, "Consolidated findings", output).read_text().splitlines())
+        1 for _ in csv.DictReader(download(page, "Download consolidated findings", output).read_text().splitlines())
     )
-    assert filename in download(page, "Scan report", output).read_text()
+    assert filename in download(page, "Download forensic report", output).read_text()
     assert "Reading capture" in summary["stages"]
     assert "Combining findings" in summary["stages"]
     return summary
@@ -55,15 +56,21 @@ def valid_report(page, output, filename):
 
 def verify_empty(page):
     uploader = page.locator("input[type=file]")
-    for name, body, message in (
-        ("invalid.pcap", b"invalid", "Unrecognized capture header"),
-        ("empty.pcap", struct.pack("<IHHIIII", 0xa1b2c3d4, 2, 4, 0, 0, 65535, 1), "no packet records"),
-    ):
-        uploader.set_input_files({"name": name, "mimeType": "application/octet-stream", "buffer": body})
-        navigate(page, "Analyze Capture")
-        expect(page.get_by_text(message, exact=False)).to_be_visible(timeout=30_000)
-    navigate(page, "Results")
-    expect(page.get_by_text("Upload and analyze a capture", exact=False)).to_be_visible()
+    start = page.get_by_role("button", name=re.compile(r"^Start .* Scan$"))
+    uploader.set_input_files({"name": "invalid.pcap", "mimeType": "application/octet-stream", "buffer": b"invalid"})
+    expect(page.get_by_text("Unrecognized capture header", exact=False)).to_be_visible()
+    expect(start).to_be_disabled()
+    uploader.set_input_files({
+        "name": "empty.pcap", "mimeType": "application/octet-stream",
+        "buffer": struct.pack("<IHHIIII", 0xa1b2c3d4, 2, 4, 0, 0, 65535, 1),
+    })
+    expect(start).to_be_enabled()
+    start.click()
+    expect(page.get_by_text("Analysis failed.", exact=False)).to_be_visible(timeout=30_000)
+    page.get_by_text("Technical error details", exact=True).click()
+    expect(page.get_by_text("no packet records", exact=False)).to_be_visible()
+    navigate(page, "Remove capture")
+    expect(start).to_be_disabled()
 
 
 def run(url, capture, output, *, record=False, second=None):
@@ -82,8 +89,8 @@ def run(url, capture, output, *, record=False, second=None):
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.goto(url, wait_until="domcontentloaded")
         expect(page.get_by_role("heading", name="Scan network traffic")).to_be_visible(timeout=30_000)
-        expect(page.get_by_text("Scan ready", exact=False)).to_be_visible(timeout=30_000)
-        expect(page.get_by_role("radio", name="Recommended automatic ensemble")).to_have_count(0)
+        expect(page.get_by_text("Machine learning ready", exact=False)).to_be_visible(timeout=120_000)
+        expect(page.get_by_role("radio", name="Recommended automatic ensemble")).to_be_hidden()
         page.screenshot(path=str(output / "scan.png"))
         advanced = page.get_by_text("Advanced Settings", exact=True)
         advanced.click()
@@ -101,12 +108,11 @@ def run(url, capture, output, *, record=False, second=None):
         if page.get_by_role("button", name="Open finding").count():
             navigate(page, "Open finding")
             expect(page.get_by_role("heading", name="Investigate", exact=True)).to_be_visible()
-            code = page.get_by_test_id("stCode").first
+            code = page.get_by_test_id("stCode").filter(has_text="frame.").first
             expect(code).to_be_visible()
             code.hover()
             code.get_by_role("button").first.click()
             assert "frame." in page.evaluate("navigator.clipboard.readText()")
-            page.get_by_text("Supporting evidence", exact=True).click()
             page.screenshot(path=str(output / "investigate.png"))
         summary = valid_report(page, output, capture.name)
         print(f"{capture.name}: {summary['ml_flagged_flows']} ML, {summary['flagged_flows']} unique flags", flush=True)

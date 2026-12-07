@@ -83,7 +83,10 @@ def render_config(template, bundle):
     # Keep the vendor's reference definitions with the rules snapshot.
     for name in ("classification-file", "reference-config-file", "threshold-file"):
         if name in config:
-            source = template.parent / config[name]
+            declared = Path(config[name])
+            source = template.parent / declared
+            if declared.is_absolute() and not source.is_file():
+                source = template.parent / declared.name
             target = bundle / source.name
             if source.is_file() and source != target:
                 shutil.copyfile(source, target)
