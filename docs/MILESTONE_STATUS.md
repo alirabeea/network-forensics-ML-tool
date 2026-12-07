@@ -47,3 +47,14 @@ The README gives exact commands with data and artifact paths. Both captures are 
 | Evaluate ML performance and generalization | Five capture-group folds, a stratified 80/20 experiment, independent IoT replay and paired CIC reference captures measured real scores and tradeoffs. | The independent IoT positives were all from one scan recording. Thursday added independent benign verification. |
 
 [Methods, capture counts, scores and reproducibility](RAW_CAPTURE_ML.md)
+
+## Unified scanner follow-up
+
+| Goal | Evidence |
+| --- | --- |
+| Upload and investigate | Scan, Results, Investigate, and Reports use a unified verified capture result. |
+| Classify varied captures | The frozen ensemble was replayed on new Okiru and Somfy scenarios and the original CIC excerpts. |
+| Control false positives | Weighted voting achieved 1.15% development FPR at 99.97% recall. The 1% joint target was infeasible. |
+| Evaluate held-out ML | The new Okiru cohort showed full recall with 55 matched benign flows. Both named malicious diagnostic captures still had zero ML flags. |
+
+[Reproducibility and limitations](ENSEMBLE.md)

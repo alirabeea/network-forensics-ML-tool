@@ -246,3 +246,17 @@ We reconstructed raw flows in IoT-23v2 and joined publisher labels using a uniqu
 Every positive in this independent cohort comes from one Hajime horizontal scan. A nine-feature singleton-packet model detected this behavior, but all positive packet patterns recur in development at that feature resolution. The schema-disjoint packet evaluation contained only benign traffic. Routing the packet and flow classifiers did not improve the aggregate confusion counts. A benign-fit Isolation Forest produced a 13.49% false-positive rate at its review cutoff. Anomaly ranks remain separate from malicious classifications.
 
 Adding 702 matched benign Wednesday CIC-IDS2017 flows reduced false positives from 626 of 2,287 (27.37%) to two of 2,287 (0.087%) on a new Thursday benign excerpt. The original grouped CIC model produced zero flags there and had seen some Thursday tabular data during development. The Thursday subset supplies no independent estimate of attack recall. The earlier unaugmented forest flagged 15 of 38 set6 flows and three of the 14 original FTP-Patator attacks, with eight false positives among 105 benign flows in the latter slice. Slammer remained an ML miss. These observations support improved scan detection and benign adaptation without establishing transfer to unrelated malware. [Methods, artifacts and limitations](https://github.com/alirabeea/network-forensics-ML-tool/blob/fix/ml-generalization/docs/RAW_CAPTURE_ML.md)
+
+<!-- pagebreak -->
+## Unified scanner and ensemble evaluation
+
+We compared hard voting, validation-weighted voting, calibrated probability averaging, and stacked classifiers using five outer capture-group folds. Inner group-held-out predictions supplied voting weights, calibration and stacking. Repeated rounded feature vectors were removed from each fitting split as applicable. Frozen base-model hyperparameters came from earlier development work. The selected weighted vote uses an IoT-23 Logistic Regression, an IoT-23 plus CIC Random Forest, and an IoT-23 boosting classifier. Its cutoff requires agreement from all three classifiers. Missing required scores produce an abstention. Singleton and anomaly results remain supporting evidence, and Suricata runs separately.
+
+| Capture-group development | Recall | F1 | False-positive rate |
+|---|---:|---:|---:|
+| Weighted vote | 99.97% | 99.03% | 1.15% |
+| Equal hard vote | 99.93% | 99.01% | 1.15% |
+| Logistic Regression | 99.98% | 99.02% | 1.17% |
+| Stacking | 90.97% | 94.45% | 0.995% |
+
+We froze the policy before scoring labeled Okiru and Somfy captures. After removing 4,198 full-schema rounded recurrences with development, the evaluation retained 115,354 positives from a single Okiru recording and 55 benign flows. The ensemble and two individual classifiers classified all retained rows correctly. The isolated recording and small benign denominator limit transfer and false-positive claims. On the previously inspected Hajime cohort the ensemble achieved 100% recall with 2.06% false positives. It missed all 30 paired FTP-Patator attacks and generated no ML flags on Slammer or set6. The combined scanner attributed one Slammer flow and 17 set6 flows to signature evidence. [Methods and reproducible evidence](https://github.com/alirabeea/network-forensics-ML-tool/blob/fix/ml-generalization/docs/ENSEMBLE.md)

@@ -15,6 +15,7 @@ import yaml
 
 from network_forensics.data.cicids import file_sha256
 from network_forensics.forensics import suricata_config as sc
+from network_forensics.inference.ensemble import COMPONENTS, load_policy
 from network_forensics.models.artifacts import load_model
 
 RULESET = "Emerging Threats Open"
@@ -36,16 +37,24 @@ def check_models():
 
     directory = Path(os.environ.get("CS565_MODELS", RELEASE)).expanduser().resolve()
     bundles = set()
+    digests = {}
     for artifact in sorted(directory.glob("*/*.joblib")):
         _, metadata = load_model(artifact)
         if (artifact.parent.name, artifact.stem) != (metadata["protocol"], metadata["model"]):
             raise ValueError(f"Model identity does not match the bundle path for {artifact.name}.")
         bundles.add((artifact.parent.name, artifact.stem))
+        digests[f"{artifact.parent.name}/{artifact.stem}"] = metadata["sha256"]
     missing = RELEASE_BUNDLES - bundles if directory == RELEASE else set()
     if missing or not bundles:
         raise ValueError(f"Missing compatible model bundles in {directory}. Restore the release artifacts "
                          "and JSON sidecars or set CS565_MODELS to a trusted bundle directory.")
-    print(f"Machine learning ready · {len(bundles)} validated model bundles · Streamlit {streamlit.__version__}")
+    if directory == RELEASE or (directory / "ensemble.json").is_file():
+        policy = load_policy(directory)
+        if any(digests.get(path) != policy["artifacts"][key] for key, path in COMPONENTS.items()):
+            raise ValueError("Ensemble artifact digests do not match. Restore the validated release bundles.")
+        print(f"Recommended ensemble ready · {len(bundles)} validated model bundles · Streamlit {streamlit.__version__}")
+    else:
+        print(f"Manual model set · {len(bundles)} validated bundles · Streamlit {streamlit.__version__}")
 
 
 def render_config(template, bundle):

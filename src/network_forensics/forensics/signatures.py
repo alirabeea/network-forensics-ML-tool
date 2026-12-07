@@ -107,9 +107,9 @@ def combined_counts(flows, alerts):
     }
 
 
-def run_signatures(source, flows, *, capture_sha256=None):
+def run_signatures(source, flows, *, capture_sha256=None, settings=None):
     """Scan a seekable capture with the validated local Suricata engine."""
-    settings = suricata_config.resolve()
+    settings = settings if settings is not None else suricata_config.resolve()
     if not settings.ready:
         return {"status": "unavailable", "detail": settings.detail, "alerts": []}
     paths, validated = settings.paths, settings.validation

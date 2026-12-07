@@ -1,0 +1,346 @@
+{
+  "diagnostics": [
+    {
+      "filename": "slammer.pcap",
+      "capture_sha256": "8cfffbc7799d9ac9c3d93e194e246ca539e0a26790bebde82290aec413e51dd7",
+      "packets": 1,
+      "supported_packets": 1,
+      "flows": 1,
+      "ml_assessed_flows": 1,
+      "ml_flagged_flows": 0,
+      "flagged_flows": 1,
+      "ml_only": 0,
+      "signature_only": 1,
+      "both": 0,
+      "unmatched": 0,
+      "signature_alerts": 2,
+      "signatures": {
+        "status": "complete",
+        "engine": "This is Suricata version 8.0.8 RELEASE",
+        "rules_loaded": 53670,
+        "rules_sha256": "1fb66953efe69d34069f8164d75cd80649516cb9313b0b0750c3fd77f72319c6",
+        "config_sha256": "6e3a2968fbe4202d5ae4c9832c0b3b5988cbfc33f720573f1306fb293cc84693",
+        "ruleset": {
+          "name": "Emerging Threats Open",
+          "source_url": "https://rules.emergingthreats.net/open/suricata-8.0.8/emerging.rules.tar.gz",
+          "distribution_rules": "Suricata event rules merged by suricata-update",
+          "updater": "suricata-update version 1.3.8",
+          "installed_utc": "2026-12-06T23:12:57.864458+00:00",
+          "network_scope": "HOME_NET=[0.0.0.0/0,::/0,!224.0.0.0/4,!ff00::/8], EXTERNAL_NET=any",
+          "rules_sha256": "1fb66953efe69d34069f8164d75cd80649516cb9313b0b0750c3fd77f72319c6",
+          "archive_sha256": "314652ab080d3116c87dabbc68bf31f716b28add6377b8fb09e79cbfe62e442c"
+        },
+        "seconds": 3.5840510420966893
+      },
+      "analysis_seconds": 7.912699917098507,
+      "score_max": 0.0,
+      "components": {
+        "raw-pcap/logistic_regression": 0,
+        "mixed-pcap/random_forest": 0,
+        "raw-pcap/hist_gradient_boosting": 0
+      }
+    },
+    {
+      "filename": "set6.pcap",
+      "capture_sha256": "bffb320de4361fafae783d7d01145cb3d9ee6b2ef4b3c957c2cbe8826df55d8d",
+      "packets": 738,
+      "supported_packets": 738,
+      "flows": 38,
+      "ml_assessed_flows": 38,
+      "ml_flagged_flows": 0,
+      "flagged_flows": 17,
+      "ml_only": 0,
+      "signature_only": 17,
+      "both": 0,
+      "unmatched": 0,
+      "signature_alerts": 42,
+      "signatures": {
+        "status": "complete",
+        "engine": "This is Suricata version 8.0.8 RELEASE",
+        "rules_loaded": 53670,
+        "rules_sha256": "1fb66953efe69d34069f8164d75cd80649516cb9313b0b0750c3fd77f72319c6",
+        "config_sha256": "6e3a2968fbe4202d5ae4c9832c0b3b5988cbfc33f720573f1306fb293cc84693",
+        "ruleset": {
+          "name": "Emerging Threats Open",
+          "source_url": "https://rules.emergingthreats.net/open/suricata-8.0.8/emerging.rules.tar.gz",
+          "distribution_rules": "Suricata event rules merged by suricata-update",
+          "updater": "suricata-update version 1.3.8",
+          "installed_utc": "2026-12-06T23:12:57.864458+00:00",
+          "network_scope": "HOME_NET=[0.0.0.0/0,::/0,!224.0.0.0/4,!ff00::/8], EXTERNAL_NET=any",
+          "rules_sha256": "1fb66953efe69d34069f8164d75cd80649516cb9313b0b0750c3fd77f72319c6",
+          "archive_sha256": "314652ab080d3116c87dabbc68bf31f716b28add6377b8fb09e79cbfe62e442c"
+        },
+        "seconds": 3.7656160001643
+      },
+      "analysis_seconds": 3.8333838749676943,
+      "score_max": 0.6299101154362441,
+      "components": {
+        "raw-pcap/logistic_regression": 9,
+        "mixed-pcap/random_forest": 8,
+        "raw-pcap/hist_gradient_boosting": 28
+      }
+    },
+    {
+      "filename": "wireshark-http.pcap",
+      "capture_sha256": "0a9df2fa7fc8bcda8d336b3ebbf1f6b215a55734721ffbe3ff67a4fa7a4dd703",
+      "packets": 28,
+      "supported_packets": 28,
+      "flows": 2,
+      "ml_assessed_flows": 2,
+      "ml_flagged_flows": 0,
+      "flagged_flows": 0,
+      "ml_only": 0,
+      "signature_only": 0,
+      "both": 0,
+      "unmatched": 0,
+      "signature_alerts": 28,
+      "signatures": {
+        "status": "complete",
+        "engine": "This is Suricata version 8.0.8 RELEASE",
+        "rules_loaded": 53670,
+        "rules_sha256": "1fb66953efe69d34069f8164d75cd80649516cb9313b0b0750c3fd77f72319c6",
+        "config_sha256": "6e3a2968fbe4202d5ae4c9832c0b3b5988cbfc33f720573f1306fb293cc84693",
+        "ruleset": {
+          "name": "Emerging Threats Open",
+          "source_url": "https://rules.emergingthreats.net/open/suricata-8.0.8/emerging.rules.tar.gz",
+          "distribution_rules": "Suricata event rules merged by suricata-update",
+          "updater": "suricata-update version 1.3.8",
+          "installed_utc": "2026-12-06T23:12:57.864458+00:00",
+          "network_scope": "HOME_NET=[0.0.0.0/0,::/0,!224.0.0.0/4,!ff00::/8], EXTERNAL_NET=any",
+          "rules_sha256": "1fb66953efe69d34069f8164d75cd80649516cb9313b0b0750c3fd77f72319c6",
+          "archive_sha256": "314652ab080d3116c87dabbc68bf31f716b28add6377b8fb09e79cbfe62e442c"
+        },
+        "seconds": 3.548138874815777
+      },
+      "analysis_seconds": 3.6011435410473496,
+      "score_max": 0.6299101154362441,
+      "components": {
+        "raw-pcap/logistic_regression": 1,
+        "mixed-pcap/random_forest": 0,
+        "raw-pcap/hist_gradient_boosting": 2
+      }
+    },
+    {
+      "filename": "tcpdump-dns-udp.pcap",
+      "capture_sha256": "dcb83420e7512dd4085e790d40a040bc5749decb5e551fb807da5689b990fa65",
+      "packets": 2,
+      "supported_packets": 2,
+      "flows": 1,
+      "ml_assessed_flows": 1,
+      "ml_flagged_flows": 0,
+      "flagged_flows": 0,
+      "ml_only": 0,
+      "signature_only": 0,
+      "both": 0,
+      "unmatched": 0,
+      "signature_alerts": 0,
+      "signatures": {
+        "status": "complete",
+        "engine": "This is Suricata version 8.0.8 RELEASE",
+        "rules_loaded": 53670,
+        "rules_sha256": "1fb66953efe69d34069f8164d75cd80649516cb9313b0b0750c3fd77f72319c6",
+        "config_sha256": "6e3a2968fbe4202d5ae4c9832c0b3b5988cbfc33f720573f1306fb293cc84693",
+        "ruleset": {
+          "name": "Emerging Threats Open",
+          "source_url": "https://rules.emergingthreats.net/open/suricata-8.0.8/emerging.rules.tar.gz",
+          "distribution_rules": "Suricata event rules merged by suricata-update",
+          "updater": "suricata-update version 1.3.8",
+          "installed_utc": "2026-12-06T23:12:57.864458+00:00",
+          "network_scope": "HOME_NET=[0.0.0.0/0,::/0,!224.0.0.0/4,!ff00::/8], EXTERNAL_NET=any",
+          "rules_sha256": "1fb66953efe69d34069f8164d75cd80649516cb9313b0b0750c3fd77f72319c6",
+          "archive_sha256": "314652ab080d3116c87dabbc68bf31f716b28add6377b8fb09e79cbfe62e442c"
+        },
+        "seconds": 3.7369907500687987
+      },
+      "analysis_seconds": 3.794210916850716,
+      "score_max": 0.0,
+      "components": {
+        "raw-pcap/logistic_regression": 0,
+        "mixed-pcap/random_forest": 0,
+        "raw-pcap/hist_gradient_boosting": 0
+      }
+    },
+    {
+      "filename": "wireshark-redirects.pcapng",
+      "capture_sha256": "ff432a6b71d06cd20720f7763e584014edd0a43c3b55981c682d1b7640207abc",
+      "packets": 271,
+      "supported_packets": 271,
+      "flows": 48,
+      "ml_assessed_flows": 48,
+      "ml_flagged_flows": 0,
+      "flagged_flows": 0,
+      "ml_only": 0,
+      "signature_only": 0,
+      "both": 0,
+      "unmatched": 0,
+      "signature_alerts": 270,
+      "signatures": {
+        "status": "complete",
+        "engine": "This is Suricata version 8.0.8 RELEASE",
+        "rules_loaded": 53670,
+        "rules_sha256": "1fb66953efe69d34069f8164d75cd80649516cb9313b0b0750c3fd77f72319c6",
+        "config_sha256": "6e3a2968fbe4202d5ae4c9832c0b3b5988cbfc33f720573f1306fb293cc84693",
+        "ruleset": {
+          "name": "Emerging Threats Open",
+          "source_url": "https://rules.emergingthreats.net/open/suricata-8.0.8/emerging.rules.tar.gz",
+          "distribution_rules": "Suricata event rules merged by suricata-update",
+          "updater": "suricata-update version 1.3.8",
+          "installed_utc": "2026-12-06T23:12:57.864458+00:00",
+          "network_scope": "HOME_NET=[0.0.0.0/0,::/0,!224.0.0.0/4,!ff00::/8], EXTERNAL_NET=any",
+          "rules_sha256": "1fb66953efe69d34069f8164d75cd80649516cb9313b0b0750c3fd77f72319c6",
+          "archive_sha256": "314652ab080d3116c87dabbc68bf31f716b28add6377b8fb09e79cbfe62e442c"
+        },
+        "seconds": 3.6162850831169635
+      },
+      "analysis_seconds": 3.6713311669882387,
+      "score_max": 0.0,
+      "components": {
+        "raw-pcap/logistic_regression": 0,
+        "mixed-pcap/random_forest": 0,
+        "raw-pcap/hist_gradient_boosting": 0
+      }
+    },
+    {
+      "filename": "ordinary-udp-1434.pcap",
+      "capture_sha256": "bf60e53e733ee6359abe7cfcfe56a558df80d41101b3cb17afc4b8afde9d1205",
+      "packets": 1,
+      "supported_packets": 1,
+      "flows": 1,
+      "ml_assessed_flows": 1,
+      "ml_flagged_flows": 0,
+      "flagged_flows": 0,
+      "ml_only": 0,
+      "signature_only": 0,
+      "both": 0,
+      "unmatched": 0,
+      "signature_alerts": 0,
+      "signatures": {
+        "status": "complete",
+        "engine": "This is Suricata version 8.0.8 RELEASE",
+        "rules_loaded": 53670,
+        "rules_sha256": "1fb66953efe69d34069f8164d75cd80649516cb9313b0b0750c3fd77f72319c6",
+        "config_sha256": "6e3a2968fbe4202d5ae4c9832c0b3b5988cbfc33f720573f1306fb293cc84693",
+        "ruleset": {
+          "name": "Emerging Threats Open",
+          "source_url": "https://rules.emergingthreats.net/open/suricata-8.0.8/emerging.rules.tar.gz",
+          "distribution_rules": "Suricata event rules merged by suricata-update",
+          "updater": "suricata-update version 1.3.8",
+          "installed_utc": "2026-12-06T23:12:57.864458+00:00",
+          "network_scope": "HOME_NET=[0.0.0.0/0,::/0,!224.0.0.0/4,!ff00::/8], EXTERNAL_NET=any",
+          "rules_sha256": "1fb66953efe69d34069f8164d75cd80649516cb9313b0b0750c3fd77f72319c6",
+          "archive_sha256": "314652ab080d3116c87dabbc68bf31f716b28add6377b8fb09e79cbfe62e442c"
+        },
+        "seconds": 4.155179334105924
+      },
+      "analysis_seconds": 4.208996125031263,
+      "score_max": 0.0,
+      "components": {
+        "raw-pcap/logistic_regression": 0,
+        "mixed-pcap/random_forest": 0,
+        "raw-pcap/hist_gradient_boosting": 0
+      }
+    },
+    {
+      "filename": "Okiru-bounded.pcap",
+      "capture_sha256": "45903a0414c2cb616a95692359058e5d40b27b2fcbbbfe99389165130d69b18d",
+      "packets": 120000,
+      "supported_packets": 119914,
+      "flows": 119632,
+      "ml_assessed_flows": 119632,
+      "ml_flagged_flows": 119622,
+      "flagged_flows": 119622,
+      "ml_only": 119622,
+      "signature_only": 0,
+      "both": 0,
+      "unmatched": 0,
+      "signature_alerts": 0,
+      "signatures": {
+        "status": "complete",
+        "engine": "This is Suricata version 8.0.8 RELEASE",
+        "rules_loaded": 53670,
+        "rules_sha256": "1fb66953efe69d34069f8164d75cd80649516cb9313b0b0750c3fd77f72319c6",
+        "config_sha256": "6e3a2968fbe4202d5ae4c9832c0b3b5988cbfc33f720573f1306fb293cc84693",
+        "ruleset": {
+          "name": "Emerging Threats Open",
+          "source_url": "https://rules.emergingthreats.net/open/suricata-8.0.8/emerging.rules.tar.gz",
+          "distribution_rules": "Suricata event rules merged by suricata-update",
+          "updater": "suricata-update version 1.3.8",
+          "installed_utc": "2026-12-06T23:12:57.864458+00:00",
+          "network_scope": "HOME_NET=[0.0.0.0/0,::/0,!224.0.0.0/4,!ff00::/8], EXTERNAL_NET=any",
+          "rules_sha256": "1fb66953efe69d34069f8164d75cd80649516cb9313b0b0750c3fd77f72319c6",
+          "archive_sha256": "314652ab080d3116c87dabbc68bf31f716b28add6377b8fb09e79cbfe62e442c"
+        },
+        "seconds": 12.402559666894376
+      },
+      "analysis_seconds": 18.113591957837343,
+      "score_max": 0.9999999999999999,
+      "components": {
+        "raw-pcap/logistic_regression": 119622,
+        "mixed-pcap/random_forest": 119622,
+        "raw-pcap/hist_gradient_boosting": 119623
+      }
+    }
+  ],
+  "paired_cic": {
+    "Monday-bounded.pcapng": {
+      "metrics": {
+        "threshold": 0.9975813643190736,
+        "n": 6680,
+        "tn": 6631,
+        "fp": 49,
+        "fn": 0,
+        "tp": 0,
+        "accuracy": 0.9926646706586826,
+        "precision": 0.0,
+        "recall": null,
+        "f1": 0.0,
+        "f2": 0.0,
+        "fpr": 0.007335329341317366,
+        "fnr": null,
+        "average_precision": null,
+        "roc_auc": null
+      },
+      "total_extracted": 7914
+    },
+    "Tuesday-bounded.pcapng": {
+      "metrics": {
+        "threshold": 0.9975813643190736,
+        "n": 119,
+        "tn": 105,
+        "fp": 0,
+        "fn": 14,
+        "tp": 0,
+        "accuracy": 0.8823529411764706,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "f2": 0.0,
+        "fpr": 0.0,
+        "fnr": 1.0,
+        "average_precision": 0.6190476190476191,
+        "roc_auc": 0.9578231292517007
+      },
+      "total_extracted": 454
+    },
+    "Tuesday-late-bounded.pcapng": {
+      "metrics": {
+        "threshold": 0.9975813643190736,
+        "n": 155,
+        "tn": 139,
+        "fp": 0,
+        "fn": 16,
+        "tp": 0,
+        "accuracy": 0.896774193548387,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "f2": 0.0,
+        "fpr": 0.0,
+        "fnr": 1.0,
+        "average_precision": 0.2895927601809955,
+        "roc_auc": 0.8561151079136691
+      },
+      "total_extracted": 547
+    }
+  }
+}

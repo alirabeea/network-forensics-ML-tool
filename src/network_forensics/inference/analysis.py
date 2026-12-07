@@ -1,6 +1,6 @@
 """Run trusted, schema-checked models on shared, unlabeled capture features."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from time import perf_counter
 
@@ -41,6 +41,8 @@ class CaptureAnalysis:
     models: dict[str, ModelResult]
     elapsed_seconds: float
     signatures: dict | None = None
+    capture: dict = field(default_factory=dict)
+    issues: dict = field(default_factory=dict)
 
     def for_model(self, key):
         result = self.models[key]
@@ -106,20 +108,29 @@ def _auxiliary_results(flows, features, models):
 
 
 def analyze_models(source, filename, requests, *, limits=Limits(), progress=None, stage=None,
-                   loader=load_model, signatures=False, auxiliary=()):
+                   loader=load_model, signatures=False, auxiliary=(), allow_partial=False, signature_settings=None):
     requests = tuple(requests)
-    if not 1 <= len(requests) <= 8 or len({request.key for request in requests}) != len(requests):
+    if not (0 if allow_partial else 1) <= len(requests) <= 8 or len({request.key for request in requests}) != len(requests):
         raise ValueError("Choose between one and eight distinct models for flow inference.")
     begin = perf_counter()
+    issues = {}
+
     def load(request):
         if stage:
             stage("Loading model", request.key)
         load_start = perf_counter()
-        pipeline, meta = loader(request.path)
-        return pipeline, meta, perf_counter() - load_start
+        try:
+            pipeline, meta = loader(request.path)
+            return pipeline, meta, perf_counter() - load_start
+        except (ValueError, OSError) as error:
+            if not allow_partial:
+                raise
+            issues[request.key] = str(error)
+            return None
 
-    loaded_models = {request.key: load(request) for request in requests}
-    extra = [load(request) for request in auxiliary]
+    loaded_models = {request.key: item for request in requests if (item := load(request)) is not None}
+    extras = {request.key: item for request in auxiliary if (item := load(request)) is not None}
+    extra = list(extras.values())
     for _, meta, _ in loaded_models.values():
         if meta.get("feature_schema") == "singleton-packet" or meta.get("score_kind") == "anomaly":
             raise ValueError("Select a flow classifier for primary inference. Packet scores and anomaly ranks are optional evidence.")
@@ -129,11 +140,11 @@ def analyze_models(source, filename, requests, *, limits=Limits(), progress=None
     ):
         raise ValueError("Choose distinct trained singleton-packet and anomaly research models.")
     schemas = {meta.get("feature_schema", "legacy") for _, meta, _ in (*loaded_models.values(), *extra)}
-    extracted = PcapExtractor().extract(source, limits, progress, stage=stage, enriched=schemas != {"legacy"})
+    extracted = PcapExtractor().extract(source, limits, progress, stage=stage, enriched=bool(schemas - {"legacy"}))
     stats = extracted.stats
     if stats.packets == 0:
         raise CaptureError("The capture contains no packet records. Select a capture with TCP or UDP traffic.")
-    if extracted.flows.empty and not signatures:
+    if extracted.flows.empty and not signatures and not allow_partial:
         reasons = ", ".join(f"{kind}: {count:,}" for kind, count in stats.unsupported_reasons.items())
         raise CaptureError(
             f"No supported TCP/UDP flows. Read {stats.packets:,} packets: "
@@ -141,9 +152,20 @@ def analyze_models(source, filename, requests, *, limits=Limits(), progress=None
             f"{stats.truncated_packets:,} truncated. {reasons or 'Check the capture or export a complete copy.'}"
         )
     features = {schema: _features(extracted.flows, schema) for schema in schemas}
-    auxiliary_results = _auxiliary_results(extracted.flows, features, extra)
+    auxiliary_results = {}
+    for key, model in extras.items():
+        try:
+            auxiliary_results.update(_auxiliary_results(extracted.flows, features, [model]))
+        except (ValueError, OSError, FloatingPointError) as error:
+            if not allow_partial:
+                raise
+            issues[key] = str(error)
     models = {}
+    capture = {"filename": Path(filename).name, "capture_sha256": extracted.capture_sha256, **stats.as_dict(),
+               "auxiliary": auxiliary_results}
     for request in requests:
+        if request.key not in loaded_models:
+            continue
         pipeline, meta, load_elapsed = loaded_models[request.key]
         schema = meta.get("feature_schema", "legacy")
         threshold = meta["threshold"] if request.threshold is None else request.threshold
@@ -151,7 +173,13 @@ def analyze_models(source, filename, requests, *, limits=Limits(), progress=None
         if stage:
             stage("Running inference", request.key)
         start = perf_counter()
-        scores = predict_scores(pipeline, features[schema]) if len(extracted.flows) else np.array([], dtype=float)
+        try:
+            scores = predict_scores(pipeline, features[schema]) if len(extracted.flows) else np.array([], dtype=float)
+        except (ValueError, OSError, FloatingPointError) as error:
+            if not allow_partial:
+                raise
+            issues[request.key] = str(error)
+            continue
         elapsed = perf_counter() - start
         flags = (scores >= threshold).astype("int8")
         suspicious = int(flags.sum())
@@ -177,10 +205,11 @@ def analyze_models(source, filename, requests, *, limits=Limits(), progress=None
 
         if stage:
             stage("Signature analysis", "Suricata")
-        signature_result = run_signatures(source, extracted.flows, capture_sha256=extracted.capture_sha256)
+        signature_result = run_signatures(source, extracted.flows, capture_sha256=extracted.capture_sha256,
+                                          settings=signature_settings)
     if stage:
         stage("Preparing results", f"{len(extracted.flows):,} flows · {len(models)} model(s)")
-    return CaptureAnalysis(extracted.flows, models, perf_counter() - begin, signature_result)
+    return CaptureAnalysis(extracted.flows, models, perf_counter() - begin, signature_result, capture, issues)
 
 
 def analyze(source, filename, model, *, threshold=None, limits=Limits(), progress=None, loaded=None, signatures=False):

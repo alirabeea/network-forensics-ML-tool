@@ -45,3 +45,7 @@ The follow-up evaluated explicit recording-day splits and frozen models on exper
 ## Raw-capture ML follow-up
 
 The IoT-23v2 study has a conventional row-stratified 80/20 comparison and a separate capture-held-out evaluation. All three flow classifiers, the singleton classifier, the benign-fit anomaly ranker and the routing ablation were fitted and measured. The mixed-dataset follow-up used separately paired Wednesday training traffic and a fresh benign Thursday replay. Plots, confusion counts, PR curves, per-family and packet-count scores, calibration, timing, and the raw-capture alignment rules are documented with the pinned manifests. [Raw-capture ML results](RAW_CAPTURE_ML.md)
+
+## Default ensemble comparison
+
+The unified scanner's policy was selected with nested capture-group development scores and then evaluated on two untouched IoT-23v2 recordings. The study compares hard and weighted voting, calibrated soft voting, stacking, singleton routing and anomaly input. The weighted vote slightly improved development F1 over the strongest comparable individual classifier. The independent cohort yielded a tie between the ensemble and two individuals, with limited benign support. [Protocol, observed results and tradeoffs](ENSEMBLE.md)

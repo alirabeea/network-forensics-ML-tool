@@ -23,7 +23,7 @@ The 21 fields are duration, forward/backward packet counts, directional lengths 
 
 ## Analyst workspace
 
-Streamlit separates upload, capture analysis, flow browsing, inspection, benchmark evidence, and export. Navigation references the active result by run number. A new successful analysis adds a separately identified capture and retains one previous result in the current session. An invalid upload leaves the existing results available by name. Browser pages show the relevant capture and selected result model. The inference service keeps no raw packet payload after extraction.
+Streamlit keeps the active scan in the browser session. A scan attempt clears the previous result, and a successful attempt supplies the same capture to Results, Investigate and Reports. A scan revision isolates page selection and finding widgets between uploads. The inference service keeps no raw packet payload after extraction.
 
 The supplied operating-point thresholds are available in the app only when the evaluated artifact hash matches the loaded model. Benchmark plots use precomputed aggregate evidence and stay separate from unlabeled capture predictions.
 
@@ -42,3 +42,7 @@ The signature engine consumes the same capture in a private temporary directory 
 The model sidecar fixes the feature order, schema hash, threshold and score type. A versioned raw-capture path adds payload summaries, header and TCP flag statistics, and causal aggregates derived from prior flows within the uploaded capture. It produces the same 21 original features for the existing models on that pass. Payload summaries retain only aggregate counts and entropy. Connection identifiers remain forensic metadata.
 
 The optional singleton classifier emits a packet score only when a flow consists of one supported packet. Isolation Forest fits benign examples and reports ranks relative to the training reference. The capture CSV, JSON summary and HTML report carry these results as optional evidence. The primary flow classifiers determine ML comparison votes and combined flags.
+
+## Unified scan
+
+Scan navigation consists of **Scan**, **Results**, **Investigate** and **Reports**. Recommended mode loads the checksum-pinned JSON ensemble policy and uses the same packet pass for all applicable ML features. A separate Suricata scan supplies signature evidence. The forensic layer correlates and deduplicates both streams and exposes component abstentions, per-flow source, separate unmatched-packet findings, and denominator coverage consistently across UI and exports. Manual combinations and benchmarking are secondary views. [Policy and validation](ENSEMBLE.md)

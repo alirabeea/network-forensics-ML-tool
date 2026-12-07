@@ -46,8 +46,10 @@
 .page-head { margin-bottom: .2rem; }
 .page-head h1 { font-size: clamp(1.9rem, 4vw, 3.15rem); overflow-wrap: anywhere; }
 .st-key-upload_panel, .st-key-model_panel, .st-key-explorer_controls { background: #101a28; border-radius: .95rem; }
-.st-key-capture_metrics [data-testid="stHorizontalBlock"] { flex-wrap: wrap; gap: .65rem; }
-.st-key-capture_metrics [data-testid="stColumn"] { flex: 1 1 8rem; min-width: 8rem; }
+.st-key-capture_metrics [data-testid="stHorizontalBlock"],
+.st-key-finding_metrics [data-testid="stHorizontalBlock"] { flex-wrap: wrap; gap: .65rem; }
+.st-key-capture_metrics [data-testid="stColumn"],
+.st-key-finding_metrics [data-testid="stColumn"] { flex: 1 1 8rem; min-width: 8rem; }
 [data-testid="stFileUploaderDropzone"] { min-height: 7rem; background: #0d1725; border: 1px dashed #426275; border-radius: .7rem; }
 [data-testid="stMetric"] { background: linear-gradient(146deg, #152232, #111a28); border: 1px solid #283950; border-radius: .78rem; padding: .8rem .95rem; min-height: 85px; }
 [data-testid="stMetricLabel"] { color: #beccdb; }

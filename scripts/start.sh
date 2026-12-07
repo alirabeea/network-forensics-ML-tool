@@ -9,8 +9,7 @@ if [[ ! -x "$root/.venv/bin/python" ]]; then
 fi
 source "$root/.venv/bin/activate"
 if ! python -m network_forensics.forensics.local_setup models; then
-  printf 'Machine learning is unavailable. Run ./scripts/setup.sh and check the model bundles.\n' >&2
-  exit 1
+  printf 'ML coverage may be limited. Run ./scripts/setup.sh and check the model bundles.\n' >&2
 fi
 if ! python -m network_forensics.forensics.local_setup check; then
   printf 'Starting in ML-only mode. Signature detection is unavailable.\n' >&2

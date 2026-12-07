@@ -23,19 +23,15 @@ Setup requires Python 3.11 or newer and internet access for initial dependencies
 ./scripts/start.sh
 ```
 
-Open the loopback URL shown by Streamlit. Upload a PCAP or PCAPNG file, choose a primary model and optional comparison models, then select **Analyze Capture**. Capture Analysis shows packet coverage, protocol counts, activity, prediction scores, and flagged endpoints. Flow Explorer provides search, sorting, pagination, and prediction and endpoint filters. Flow Investigation keeps observed fields, predictions, and the copyable Wireshark filter visible in one place. Export and Reports provides per-model CSV, JSON, HTML, and comparison files. The two most recent analyses are stored only in the current browser session.
+Open the loopback URL shown by Streamlit. Upload a PCAP or PCAPNG on **Scan** and click **Analyze Capture**. **Results** summarizes deduplicated flags from the automatic ML ensemble and Suricata. **Investigate** shows the connections, evidence, and Wireshark filters. **Reports** provides HTML, JSON, and CSV exports.
 
-The shipped grouped Histogram Gradient Boosting model remains the general default. For comparison choose the IoT-23 research Logistic Regression, Random Forest, or Histogram Gradient Boosting model, or the forest trained on IoT-23 plus paired CIC-IDS2017 traffic. The IoT-23 forest led its capture-group validation and detected the held-out scan cohort, with elevated false positives on enterprise traffic. The mixed forest reduced those false positives on a new benign CIC excerpt. **Additional ML evidence** enables the singleton-packet classifier and benign-reference anomaly ranks. Inference runs offline with saved artifacts and needs no retraining. [ML results, limitations, and reproduction commands](docs/RAW_CAPTURE_ML.md)
-
-![Capture analysis of the original CIC-IDS2017 Monday excerpt](presentation/assets/dashboard.png)
-
-[Flow explorer](presentation/assets/flow-explorer.png) · [Flow investigation](presentation/assets/demo-inspection.png) · [Model performance](presentation/assets/performance.png) · [Mobile overview](presentation/assets/mobile.png)
+The recommended scan uses three trained flow classifiers with a frozen validation-selected weighted vote. Packet classification and anomaly ranks appear under supporting evidence. Manual model selection, operating points, engine paths, and capture limits are inside **Advanced Settings**. Research metrics and provenance live under **Technical Details**. [Methods, independent evaluation, and reproduction commands](docs/ENSEMBLE.md)
 
 ## Offline signature analysis
 
 Setup uses the official updater to download Emerging Threats Open and merge Suricata's bundled event rules. It validates the YAML, required metadata, EVE alert output and loaded rule count before saving the active paths in the ignored `.runtime/suricata/config.json`. It keeps a validated bundle during a rule refresh and replaces the active configuration only after the new bundle passes validation. The managed policy covers public and private unicast traffic, with `HOME_NET` excluding multicast and `EXTERNAL_NET=any`. [Suricata rule management](https://docs.suricata.io/en/latest/rule-management/suricata-update.html)
 
-Start checks the saved configuration without downloading rules. When ready, signature detection is enabled by default. The advanced panel shows the selected paths, version, rule count and recorded provenance. Turn off **Run offline signature detection** for ML-only analysis. Missing or invalid Suricata configuration also allows ML-only analysis and produces an explicit warning.
+Start checks the saved configuration without downloading rules. When ready, signature detection is enabled by default. The advanced panel shows local signature paths and status. Turn off **Check known threat signatures** for ML-only analysis. Missing or invalid Suricata configuration also allows ML-only analysis and produces an explicit warning.
 
 ```bash
 # Refresh the managed rules on demand
@@ -123,7 +119,7 @@ Override default artifact folders with `CS565_MODELS` or `CS565_RESULTS`. Joblib
 | `app/main.py` | Local Streamlit investigation interface |
 | `tests/` | Unit, end-to-end, and opt-in genuine-capture tests |
 | `data/raw/`, `data/processed/` | Local source and prepared data |
-| `models/release/` | Three grouped pipelines, provenance, and validation feature importance |
+| `models/release/` | Nine trained bundles, frozen ensemble policy, provenance, and validation evidence |
 | `models/course/`, `results/` | Local training runs and regenerated results |
 | `reports/`, `presentation/` | Paper, forensic exports, slides, and recording materials |
 
@@ -131,9 +127,9 @@ Override default artifact folders with `CS565_MODELS` or `CS565_RESULTS`. Joblib
 - Empty, malformed, and packet-record-truncated captures produce explicit errors. Unsupported traffic and snaplen-truncated packets are counted and skipped. Export a complete TCP or UDP capture if no supported flows remain.
 - Analysis accepts up to 128 MiB, 1.5 million packet records, and 150,000 flows. Use size-bounded excerpts for larger captures. Cutting through a session can change the reconstructed features.
 - Inference runs locally and uses the versioned extractor. The reader supports TCP/UDP over IPv4 and IPv6, including ordinary IPv6 hop-by-hop, routing, and destination options. IPv4/IPv6 fragments, IPsec, jumbograms, and non-TCP/UDP traffic are skipped and counted.
-- The training traffic comes from a 2017 research environment. New networks, encrypted traffic, incomplete captures, and unseen attack families can change score distributions. An unlabeled upload has no measured detection accuracy.
+- The development traffic comes from CIC-IDS2017 and IoT-23 research captures. New networks, encryption, incomplete captures, and unseen attack families can change score distributions. An unlabeled upload has no measured detection accuracy.
 
-The lower false-positive profile reduced the grouped boosting holdout from 33 to 23 false alerts, with recall changing from 97.91% to 97.04%. The original Tuesday cohort had 14 paired FTP-Patator misses. Boosting also missed all 16 paired FTP-Patator flows in a later, disjoint Tuesday slice. These are explicit research limitations. Model Performance shows both protocols, validation calibration, class support, confusion matrices, PR/ROC curves, and the raw-capture evidence.
+The lower false-positive profile reduced the grouped boosting holdout from 33 to 23 false alerts, with recall changing from 97.91% to 97.04%. The original Tuesday cohort had 14 paired FTP-Patator misses. Boosting also missed all 16 paired FTP-Patator flows in a later, disjoint Tuesday slice. Technical Details contains the historical benchmarks and the new ensemble comparison.
 
 Reproduce the follow-up from the published-protocol score files generated by `train`.
 
