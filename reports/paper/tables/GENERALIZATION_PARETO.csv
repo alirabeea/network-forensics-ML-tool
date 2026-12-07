@@ -1,0 +1,17 @@
+x,y,trial
+fpr,recall,generalization-all-logistic-capture-class
+fpr,recall,generalization-no_context-boost-capture-class
+fpr,recall,generalization-no_context-logistic-none
+fpr,recall,generalization-packet_only-boost-capture-class
+fpr,f1,generalization-all-logistic-capture-class
+fpr,f1,generalization-no_context-logistic-none
+specificity,recall,generalization-all-logistic-capture-class
+specificity,recall,generalization-no_context-boost-capture-class
+specificity,recall,generalization-no_context-logistic-none
+specificity,recall,generalization-packet_only-boost-capture-class
+inference_seconds,mcc,generalization-all-logistic-capture-class
+inference_seconds,mcc,generalization-flow_only-logistic-capture-class
+inference_seconds,mcc,generalization-flow_only-logistic-none
+inference_seconds,mcc,generalization-no_context-logistic-none
+inference_seconds,mcc,generalization-packet_only-logistic-capture-class
+inference_seconds,mcc,generalization-packet_only-logistic-none

@@ -60,6 +60,11 @@ def bounded_bytes(path, *, partial=False):
 
 def prepare(args):
     manifest = json.loads(args.manifest.read_text())
+    selected_split = getattr(args, "split", None)
+    if selected_split:
+        manifest = [capture for capture in manifest if capture["split"] == selected_split]
+    if not manifest:
+        raise ValueError("The manifest contains no captures for the requested split.")
     captures = []
     args.output.mkdir(parents=True, exist_ok=True)
     provenance = []
@@ -101,6 +106,7 @@ def main():
     parser.add_argument("--source", type=Path, default=Path("data/raw/iot23v2"))
     parser.add_argument("--output", type=Path, default=Path("data/processed/raw-ml"))
     parser.add_argument("--download", action="store_true")
+    parser.add_argument("--split", help="Prepare only captures with this manifest split.")
     prepare(parser.parse_args())
 
 

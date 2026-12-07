@@ -31,8 +31,7 @@ def read(path):
     return json.loads(path.read_text())
 
 
-def evaluation_reference(path, member):
-    dataset = Path("data/raw/GeneratedLabelledFlows.zip")
+def evaluation_reference(path, member, *, dataset=Path("data/raw/GeneratedLabelledFlows.zip")):
     report, flows, pairs = compare_reference(path, dataset, member, resolution="second" if member=="Monday" else "minute",
                                               enriched=True)
     if not report["verified"]:

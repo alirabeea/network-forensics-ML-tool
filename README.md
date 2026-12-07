@@ -23,7 +23,7 @@ Setup requires Python 3.11 or newer and internet access for initial dependencies
 ./scripts/start.sh
 ```
 
-Open **Model Performance** to compare labeled cohorts, check confusion counts, and inspect the 74 observed optimization trials. Its datasets and operating-profile controls are in **Evaluation Details**. Ordinary scans continue to use the release ensemble. The optimization candidate is available in **Advanced Settings** for research comparison. [Final optimization findings and reproduction](docs/FINAL_OPTIMIZATION.md)
+Open **Model Performance** to compare labeled cohorts with trivial baselines and inspect the historical and new grouped trials. The default diagnostic replay shows a 98.09% false-positive rate and 50.95% balanced accuracy for the deployed ensemble. The additional grouped experiment failed its joint recall and false-positive target, and the research candidate performed worse on new recordings. Ordinary scans continue to use the release artifact. [Capture generalization findings and reproduction](docs/GENERALIZATION_CORRECTION.md)
 
 If port 8501 is occupied, use `STREAMLIT_SERVER_PORT=8502 ./scripts/start.sh`.
 

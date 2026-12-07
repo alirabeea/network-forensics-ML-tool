@@ -58,3 +58,9 @@ Open **Model Performance** after the capture demonstration. Show the independent
 In **Hyperparameter Optimization**, select Random Forest, change the X-axis to `n_estimators`, and view the F1 and false-positive tradeoff before opening the heatmap. Explain that blank cells are untested and that fold selection precedes holdout evaluation. Point out that the candidate increased false alerts on CIC Monday and still missed all 30 FTP-Patator flows. The release remains the scan default. If showing candidate scan settings, restore the recommended defaults before the next demonstration.
 
 Describe the Slammer result with the two engines separately. The ML vote did not flag it, and Suricata produced two alerts for one connection. On set6 the candidate added nine ML-only flagged flows. There is no independent per-flow truth for those nine. Open the report downloads and show how an investigator can review those leads alongside the signature evidence.
+
+## Capture generalization correction
+
+On slide 10, compare the 98.73% diagnostic F1 with the 98.09% false-positive rate. Always flagging every flow would yield 98.71% F1. The release's 50.95% balanced accuracy tells us the scanner was barely better than chance at that operating point. Both frozen votes assigned their maximum score to all malicious flows and nearly all benign flows. On new recordings, the release flagged 118,873 of 118,897 benign flows. The development-selected candidate performed worse overall and the grouped search found no configuration meeting both the recall and false-positive targets.
+
+On slide 11, explain that the ML-only replays still missed Slammer and all 30 paired FTP-Patator flows. The ten flags on set6 cannot be scored without per-flow ground truth. Demonstrate the row-normalized matrix, class distributions, and before-and-after comparison. Explain that more representative capture environments are needed to tell recurring benign behavior apart from malicious traffic.

@@ -1,0 +1,35 @@
+[
+  {
+    "capture": "CTU-IoT-Malware-Capture-43-1",
+    "group": "new-development-43",
+    "split": "dev",
+    "capture_url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset-v2/CTU-IoT-Malware-Capture-43-1/pcap/2019-01-10-19-22-51-192.168.1.198.pcap",
+    "capture_prefix_limit": 12582912,
+    "capture_sha256": "65e53117bd6041dc566feec50e66d8315e8dcd7ac729f48ae28f8bc989cee068",
+    "labels_url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset-v2/CTU-IoT-Malware-Capture-43-1/2019-01-10-19-22-51-192.168.1.198-zeek-conn-log.labeled",
+    "labels_prefix_limit": 25165824,
+    "labels_sha256": "1f83b2ec3f83fb4fb303c627ca7e60b4cf51a1ac4935d4cad57e5eec40dff5bd"
+  },
+  {
+    "capture": "CTU-IoT-Malware-Capture-17-1",
+    "group": "new-evaluation-17",
+    "split": "test",
+    "capture_url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset-v2/CTU-IoT-Malware-Capture-17-1/pcap/2018-09-06-11-43-12-192.168.100.111.pcap",
+    "capture_prefix_limit": 12582912,
+    "capture_sha256": "e0d909d70613702d25e4a47c67810a7e9fc6c5bfb96e4c72b725bab696a8d664",
+    "labels_url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset-v2/CTU-IoT-Malware-Capture-17-1/2018-09-06-11-43-12-192.168.100.111-zeek-conn-log.labeled",
+    "labels_prefix_limit": 25165824,
+    "labels_sha256": "ce42a2c02afd3b1e876d435805a0f348501fd93e2e12c1a3a355aa14c71be0ed"
+  },
+  {
+    "capture": "CTU-Honeypot-Capture-7-1",
+    "group": "somfy-evaluation",
+    "split": "test",
+    "capture_url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset-v2/CTU-Honeypot-Capture-7-1/pcap/2019-07-03-15-15-47-192.168.1.158.pcap",
+    "capture_prefix_limit": 12582912,
+    "capture_sha256": "029602a2643d7dce58000f6132db7d6ca14751c5636d205b7279330a2dcb79cf",
+    "labels_url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset-v2/CTU-Honeypot-Capture-7-1/2019-07-03-15-15-47-192.168.1.158-zeek-conn-log.labeled",
+    "labels_prefix_limit": 25165824,
+    "labels_sha256": "494469c8e257c0147dae7f8fa1f504ab7d5a9b9b3019b6809229a3088733f7b0"
+  }
+]

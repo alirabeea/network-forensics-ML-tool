@@ -57,18 +57,20 @@ def normalized_matrix(metrics, percent=False):
     return [[100 * value / sum(row) if sum(row) else None for value in row] for row in matrix] if percent else matrix
 
 
-def pareto_front(rows):
-    """Return trial IDs for maximal recall and minimal FPR, preserving exact ties."""
-    points = [(row["id"], row["validation"]["fpr"], row["validation"]["recall"])
-              for row in rows if row.get("validation", {}).get("fpr") is not None
-              and row["validation"].get("recall") is not None]
+def pareto_front(rows, x="fpr", y="recall", *, maximize_x=False):
+    """Return non-dominated trial IDs, preserving ties and maximizing the Y metric."""
+    groups = {}
+    for row in rows:
+        cost, benefit = trial_metric(row, x), trial_metric(row, y)
+        if cost is not None and benefit is not None:
+            groups.setdefault(cost, []).append((row["id"], benefit))
     frontier = set()
-    best = -1
-    for fpr in sorted({item[1] for item in points}):
-        group = [(key, recall) for key, rate, recall in points if rate == fpr]
-        top = max(recall for _, recall in group)
+    best = -np.inf
+    for cost in sorted(groups, reverse=maximize_x):
+        group = groups[cost]
+        top = max(benefit for _, benefit in group)
         if top > best:
-            frontier.update(key for key, recall in group if recall == top)
+            frontier.update(key for key, benefit in group if benefit == top)
             best = top
     return frontier
 

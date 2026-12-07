@@ -1,5 +1,7 @@
 # Final optimization and evaluation
 
+This page archives the original optimization experiment. The Kenjiro and Somfy cohort is now diagnostic. See the follow-up for checksum-verified replays, trivial baselines, and the new capture results. [Capture generalization correction](GENERALIZATION_CORRECTION.md)
+
 ## Decision
 
 The new weighted vote earned 96.69% malicious F1, 99.94% recall, and 3.50% false-positive rate (FPR) on grouped development data. It improved grouped F1 by about 0.005 percentage points over the best individual flow classifier, Logistic Regression. On the fresh independent set it made exactly the same classifications as the release ensemble. On the paired CIC Monday benign replay its FPR rose from 0.73% to 3.76%. The optimization candidate is available in **Advanced Settings**. The deployed ensemble remains the recommendation for ordinary scans.

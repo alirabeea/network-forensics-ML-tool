@@ -41,7 +41,7 @@ def filters(rows, parameters):
 
 def render(artifact, ui):
     available = artifact["trials"]
-    protocols = sorted({row["protocol"] for row in available})
+    protocols = sorted({row["protocol"] for row in available}, key=lambda name: (name != "grouped", name))
     if not protocols:
         st.info("No trial history was published for this evaluation.")
         return
@@ -54,8 +54,12 @@ def render(artifact, ui):
     winner = next((row for row in original if row.get("selected")), None)
     complete = sum(row["status"] == "complete" for row in original)
     st.caption(artifact["method"])
-    st.caption("Selected by the aspiration constraints when feasible, then pooled validation F1, recall and false-positive rate. "
-               "Trial scores are development measurements. Mean fold scores give equal weight to folds.")
+    if protocol == "generalization":
+        st.caption("Selection first requires 80% recall and at most 1% FPR where feasible, then ranks by "
+                   "pooled balanced accuracy, Matthews correlation, and FPR. These are development measurements.")
+    else:
+        st.caption("Historical selection used the aspiration constraints when feasible, then pooled validation F1, recall and FPR. "
+                   "Mean fold scores give equal weight to folds.")
     if winner:
         val = winner.get("validation", {})
         columns = st.columns(4)
@@ -172,13 +176,14 @@ def heatmap(rows, parameters, metrics, ui, key):
 
 
 def tradeoff(rows, metrics, ui):
-    axes = [("fpr", "recall"), ("precision", "recall"), ("training_seconds", "f1"),
+    axes = [("fpr", "recall"), ("fpr", "f1"),
+            ("specificity", "recall"), ("inference_seconds", "mcc"), ("precision", "recall"), ("training_seconds", "f1"),
             ("inference_seconds", "f1"), ("accuracy", "f1")]
     if not (available := [item for item in axes if set(item) <= set(metrics)]):
         st.info("There are no comparable trial measurements for these tradeoffs.")
         return
     x, y = st.selectbox("Trial tradeoff", available, format_func=lambda pair: f"{ui.LABEL[pair[0]]} vs {ui.LABEL[pair[1]]}")
-    frontier = pareto_front(rows) if (x, y) == ("fpr", "recall") else set()
+    frontier = pareto_front(rows, x, y, maximize_x=x in {"specificity", "precision", "accuracy"})
     points = [{"Trial": row["id"], "X": trial_metric(row, x), "Y": trial_metric(row, y),
                "Configuration": json.dumps(row["parameters"]), "Pareto frontier": row["id"] in frontier,
                "Selected": "Selected" if row["selected"] else "Evaluated"}
@@ -188,8 +193,9 @@ def tradeoff(rows, metrics, ui):
         return
     fig = px.scatter(points, x="X", y="Y", color="Pareto frontier" if frontier else "Selected",
                      symbol="Selected", hover_data=["Trial", "Configuration"], color_discrete_sequence=ui.COLORS)
-    if frontier:
+    if x == "fpr":
         fig.add_vrect(x0=0, x1=.01, fillcolor="rgba(105,205,183,0.15)", line_width=0)
+        st.caption("Shaded area shows the study’s 1% development FPR target.")
     fig.update_layout(xaxis_title=ui.LABEL[x], yaxis_title=ui.LABEL[y])
     ui.plot(fig, "validation-tradeoff")
     ui.download("Download trial tradeoff data", points, "trial-tradeoffs")

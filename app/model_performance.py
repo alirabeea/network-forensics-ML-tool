@@ -2,6 +2,7 @@
 
 from hashlib import sha256
 import json
+from pathlib import Path
 
 import pandas as pd
 import plotly.express as px
@@ -9,8 +10,9 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from app.views import heading
+from network_forensics.evaluation.baselines import NAMES as BASELINES, NOTE as BASELINE_NOTE, add_baselines, balanced_f1
 from network_forensics.evaluation.performance import (
-    PROFILE_NAMES, category, load_evaluation, normalized_matrix, pareto_front, trial_heatmap, trial_metric,
+    PROFILE_NAMES, category, load_evaluation, normalized_matrix, pareto_front, trial_heatmap, trial_metric, validate,
 )
 
 SECTIONS = (
@@ -26,15 +28,27 @@ LABEL = {
     "training_seconds": "Training time (s)", "inference_seconds": "Inference time (s)",
 }
 CORE = ("accuracy", "precision", "recall", "f1", "fpr", "fnr")
+QUALITY = ("balanced_accuracy", "specificity", "mcc")
+LABEL["balanced_f1"] = "F1 at 50% prevalence"
 COUNT = ("tp", "fp", "tn", "fn")
 COLORS = ("#65dcca", "#f5a66f", "#8fb1ff", "#e691b4", "#b3d387", "#c5aff3", "#83cada", "#e1ce83")
 OUTCOMES = {"TP": "#68d4be", "FP": "#eeaa78", "TN": "#8daef2", "FN": "#ed8f9e"}
-TRIAL_METRICS = (*CORE, "average_precision", "training_f1", "training_seconds", "inference_seconds")
+TRIAL_METRICS = (*CORE, *QUALITY, "average_precision", "roc_auc", "training_f1", "training_seconds", "inference_seconds")
 
 
 @st.cache_data(show_spinner=False)
 def cache_results(folder, revisions):
-    return load_evaluation(folder)
+    data, trials = load_evaluation(folder)
+    correction = read_optional(Path(folder) / "GENERALIZATION_CORRECTION.json")
+    if correction:
+        if correction["experiment"] != data["experiment"]:
+            raise ValueError("Generalization correction refers to a different evaluation run.")
+        data["cohorts"].update(correction["cohorts"])
+        data["models"].update(correction["models"])
+        trials["trials"].extend(correction["trials"])
+        data["default_cohort"] = "diagnostic_rerun"
+        validate(data, trials)
+    return add_baselines(data), trials
 
 
 def source_status(data, model_root):
@@ -54,7 +68,7 @@ def number(value, digits=4):
 
 def metric_row(model, profile):
     active = profile if profile in model["profiles"] else "Balanced"
-    return {"profile": active, **model["profiles"][active], "inference_seconds": model["inference_seconds"]}
+    return {"profile": active, **model["profiles"][active], "balanced_f1": balanced_f1(model["profiles"][active]), "inference_seconds": model["inference_seconds"]}
 
 
 def color_map(data):
@@ -90,7 +104,7 @@ def table(rows, columns=None, *, height="auto"):
         st.info("No measured values are available for this selection.")
         return
     options = {key: st.column_config.NumberColumn(LABEL[key], format="percent") for key in (*CORE, "specificity",
-               "balanced_accuracy", "coverage") if key in frame.columns}
+               "balanced_accuracy", "balanced_f1", "average_precision", "roc_auc", "coverage") if key in frame.columns}
     st.dataframe(frame, hide_index=True, width="stretch", height=height, column_config=options)
 
 
@@ -144,6 +158,10 @@ def curve_plot(cohort, names, colors, kind, key):
     if kind == "roc":
         fig.add_scatter(x=[0, 1], y=[0, 1], mode="lines", name="Chance",
                         line={"color": "#61738c", "dash": "dot"})
+    else:
+        prevalence = cohort["classes"].get("1", 0) / cohort["rows"]
+        fig.add_scatter(x=[0, 1], y=[prevalence, prevalence], mode="lines",
+                        name=f"Cohort prevalence · {prevalence:.2%}", line={"color": "#a5b7ce", "dash": "dot"})
     fig.update_xaxes(title="Recall" if kind == "pr" else "False-positive rate", tickformat=".0%", range=[0, 1.02])
     fig.update_yaxes(title="Precision" if kind == "pr" else "True-positive rate", tickformat=".0%", range=[0, 1.02])
     plot(fig, key)
@@ -152,20 +170,26 @@ def curve_plot(cohort, names, colors, kind, key):
 def overview(data, cohort, selected, names, profile, colors, active):
     model = cohort["results"][selected]
     row = metric_row(model, profile)
+    exact = cohort.get("measured_details", {}).get("exact_scores", {}).get(selected)
+    if key_warning := performance_warning(cohort, row):
+        st.warning(key_warning)
     with st.container(border=True, key="perf_banner"):
         st.subheader(selected)
-        marker = "Recommended release policy" if selected == data["recommended"] and active else data["models"][selected]["role"]
+        marker = "Deployed release policy" if selected == data["recommended"] and active else data["models"][selected]["role"]
         st.caption(f"{marker} · {row['profile']} · Threshold {number(row['threshold'])} · {percent(row['coverage'])} coverage")
-        if selected == data["recommended"]:
-            st.markdown("The release policy was retained after the optimization candidate raised false alerts on CIC Monday.")
-        elif data["models"][selected]["artifact"] != data["policy_sha256"] and data["models"][selected]["role"] == "Unified ML":
+        if data["models"][selected]["artifact"] != data["policy_sha256"] and data["models"][selected]["role"] == "Unified ML":
             point = data["policy"]["profiles"][row["profile"]]
             st.markdown(point["rationale"])
             if not point["constraint_met"]:
                 st.caption("The validation target was infeasible. This profile displays the selected fallback.")
+        if exact:
+            st.caption(f"Across all cutoffs on this cohort, the highest recall at 1% FPR or lower was "
+                       f"{percent(exact['best_recall_at_1pct_fpr'])}. This is a diagnostic measurement.")
         st.caption(f"{cohort['rows']:,} labeled flows · {cohort['classes'].get('0', 0):,} benign · "
                    f"{cohort['classes'].get('1', 0):,} malicious")
     with st.container(key="perf_metrics"):
+        for column, key in zip(st.columns(3), QUALITY, strict=True):
+            column.metric(LABEL[key], number(row[key]) if key == "mcc" else percent(row[key]))
         for column, key in zip(st.columns(6), CORE, strict=True):
             column.metric(LABEL[key], percent(row[key]), help="Undefined if the required class or predictions are absent.")
         for column, key in zip(st.columns(4), COUNT, strict=True):
@@ -173,24 +197,44 @@ def overview(data, cohort, selected, names, profile, colors, active):
     left, right = st.columns(2)
     with left:
         st.subheader("Confusion matrix")
-        matrix(selected, row, "overview-confusion")
+        matrix(selected, row, "overview-confusion", as_percent=True)
     with right:
         st.subheader("Precision–recall")
         curve_plot(cohort, [selected], colors, "pr", "overview-pr")
-    st.subheader("Comparable models")
-    bars(comparison_rows(cohort, names, profile), CORE[:4], colors, "overview-comparison")
+    st.subheader("Model and baseline comparison")
+    bars(comparison_rows(cohort, [*names, *[name for name in BASELINES if name not in names]], profile),
+         ("balanced_accuracy", "specificity", "recall"), colors, "overview-comparison")
+    st.caption(BASELINE_NOTE)
+
+
+def performance_warning(cohort, row):
+    excessive_fpr = row["fpr"] is not None and row["fpr"] > .01
+    majority_accuracy = max(cohort["classes"].values(), default=0) / cohort["rows"] if cohort["rows"] else None
+    both_classes = all(cohort["classes"].get(key, 0) for key in ("0", "1"))
+    comparable = both_classes and row["coverage"] == 1
+    majority_only = comparable and row["accuracy"] <= majority_accuracy
+    messages = []
+    if comparable and (majority_only or excessive_fpr):
+        gap = row["accuracy"] - majority_accuracy
+        messages.append(f"Majority-class accuracy is {majority_accuracy:.2%}. This model differs by "
+                        f"{gap * 100:+.2f} percentage points.")
+    if excessive_fpr:
+        messages.append(f"This model flagged {row['fp']:,} of {row['fp'] + row['tn']:,} covered benign flows "
+                        f"({row['fpr']:.2%}). The study’s 1% FPR target represents one false alert per 100 benign flows.")
+    return " ".join(messages)
 
 
 def comparison(cohort, names, profile, colors, recommended):
     rows = comparison_rows(cohort, names, profile)
     comparison_keys = (*CORE[:4], *COUNT, "fpr", "fnr", "specificity", "balanced_accuracy", "average_precision",
-                       "roc_auc", "mcc", "coverage", "abstained", "inference_seconds")
-    records = [{"Model": name, "Recommended": name == recommended, "Operating profile": row["profile"],
+                       "roc_auc", "mcc", "balanced_f1", "coverage", "abstained", "inference_seconds")
+    records = [{"Model": name, "Deployed": name == recommended, "Operating profile": row["profile"],
                 **{key: row[key] for key in comparison_keys}} for name, row in rows.items()]
     table(records)
+    st.caption(BASELINE_NOTE + " F1 at 50% prevalence gives the two covered classes equal weight using observed recall and FPR.")
     download("Download model comparison CSV", records, "model-comparison", csv=True)
     choice = st.selectbox("Comparison view", ["Core metrics", "Error rates", "Benign detection", "Metric ranking",
-                                               "Accuracy and inference time", "Before and after"])
+                                               "Accuracy and inference time", "Before and after", "Balanced accuracy", "Matthews correlation", "Specificity"])
     if choice == "Accuracy and inference time":
         measurable = {name: row for name, row in rows.items() if row["inference_seconds"] is not None}
         if not measurable:
@@ -213,13 +257,15 @@ def comparison(cohort, names, profile, colors, recommended):
         plot(fig, "ranking")
     elif choice == "Before and after":
         pairs = {name: row for name, row in rows.items()
-                 if name.startswith(("Prior ", "Optimized "))}
+                 if name.startswith(("Prior ", "Optimized ", "Grouped "))}
         if len(pairs) < 2:
             st.info("Select an evaluation and models with both prior and optimized scores.")
         else:
-            bars(pairs, CORE[:4], colors, "before-after")
+            bars(pairs, ("balanced_accuracy", "specificity", "recall", "fpr", "f1"), colors, "before-after")
+    elif choice == "Matthews correlation":
+        bars(rows, ("mcc",), colors, "mcc-comparison", rates=False)
     else:
-        metrics = {"Core metrics": CORE[:4], "Error rates": ("fpr", "fnr"),
+        metrics = {"Balanced accuracy": ("balanced_accuracy",), "Specificity": ("specificity",), "Core metrics": CORE[:4], "Error rates": ("fpr", "fnr"),
                    "Benign detection": ("specificity", "balanced_accuracy")}[choice]
         bars(rows, metrics, colors, "selected-comparison")
 
@@ -256,8 +302,11 @@ def detection_curves(cohort, selected, names, colors):
         if chart == "Score distributions" and (hist := values.get("histogram")):
             for name, color in zip(("benign", "malicious"), ("#8fb1ff", "#e69197"), strict=True):
                 fig.add_bar(name=name.title(), x=[(lo+hi)/2 for lo, hi in zip(hist["bins"], hist["bins"][1:])],
-                            width=.047, y=hist[name], marker_color=color, opacity=.75)
-            fig.update_layout(barmode="overlay", xaxis_title="Model score", yaxis_title="Labeled flows")
+                            width=.047, y=[count / sum(hist[name]) for count in hist[name]] if sum(hist[name]) else [],
+                            customdata=hist[name], marker_color=color, opacity=.65,
+                            hovertemplate="%{y:.2%} of class · %{customdata:,} flows<extra>%{fullData.name}</extra>")
+            fig.update_layout(barmode="overlay", xaxis_title="Model score", yaxis_title="Fraction of class")
+            fig.update_yaxes(tickformat=".0%")
         elif chart == "Reliability" and (rel := values.get("reliability")):
             fig.add_scatter(x=[v["score"] for v in rel["bins"]], y=[v["observed"] for v in rel["bins"]],
                             customdata=[v["n"] for v in rel["bins"]], mode="lines+markers", name=selected,
@@ -295,11 +344,23 @@ def attack_performance(data, cohort, selected, names, colors):
     output = [{"Model": name, grouping: label, "Known malicious": row["malicious"], "Detected": row["tp"],
                "Missed": row["fn"], "Abstained": row["abstained"], "recall": row["recall"]}
               for name in names for label, row in cohort["results"][name][key].items()]
+    if key == "by_capture":
+        output = [dict(entry, **{metric: cohort["results"][entry["Model"]][key][entry[grouping]][metric]
+                                 for metric in ("benign", "fp", "tn", "fpr", *QUALITY)})
+                  for entry in output]
     table(output)
     if not output:
         return
     st.caption("Recall uses covered malicious samples. Support is shown separately. This breakdown uses each model's Balanced point.")
     frame = pd.DataFrame(output)
+    if key == "by_capture":
+        rates = frame.melt(id_vars=[grouping, "Model"], value_vars=["recall", "fpr"],
+                           var_name="Metric", value_name="Rate")
+        rates["Metric"] = rates["Metric"].map(LABEL)
+        fig = px.bar(rates, x=grouping, y="Rate", color="Model", facet_col="Metric", barmode="group",
+                     color_discrete_map=colors)
+        fig.update_yaxes(tickformat=".0%", range=[0, 1.04])
+        plot(fig, "capture-rates")
     fig = px.bar(frame, x=grouping, y="recall", color="Model", barmode="group", color_discrete_map=colors,
                  hover_data=["Known malicious", "Detected", "Missed", "Abstained"])
     fig.update_yaxes(range=[0, 1.04], tickformat=".0%")
@@ -313,9 +374,9 @@ def attack_performance(data, cohort, selected, names, colors):
 
 def generalization(data, trials, selected, cohort):
     st.subheader("Performance by evaluation protocol")
-    entries = [{"Evaluation": item["label"], "Protocol": item["protocol"], "Rows": item["rows"],
+    entries = [{"Evaluation": item["label"], "Protocol": cohort_protocol(key, item), "Rows": item["rows"],
                 **{key: item["results"][selected]["profiles"]["Balanced"][key] for key in (*CORE, "coverage")}}
-               for item in data["cohorts"].values() if selected in item["results"]]
+               for key, item in data["cohorts"].items() if selected in item["results"]]
     table(entries)
     if entries:
         fig = px.bar(entries, x="Evaluation", y=["recall", "f1", "fpr"], barmode="group",
@@ -452,6 +513,10 @@ def read_optional(path):
         return {}
 
 
+def cohort_protocol(key, cohort):
+    return "Previously inspected diagnostic replay" if key == "independent" else cohort["protocol"]
+
+
 def render(folder, model_root):
     from app import performance_search
     import sys
@@ -459,6 +524,9 @@ def render(folder, model_root):
     heading("Model Performance", "Explore how the scanner performed on labeled network traffic.")
     try:
         paths = [folder / name for name in ("FINAL_EVALUATION.json", "FINAL_TRIALS.json")]
+        correction = folder / "GENERALIZATION_CORRECTION.json"
+        if correction.exists():
+            paths.append(correction)
         data, trials = cache_results(str(folder), tuple(path.stat().st_mtime_ns for path in paths))
     except (OSError, ValueError):
         st.warning("Evaluation results are unavailable. Restore FINAL_EVALUATION.json and FINAL_TRIALS.json "
@@ -471,7 +539,7 @@ def render(folder, model_root):
     cohort_keys = [default, *[key for key in data["cohorts"] if key != default]]
     with st.expander("Evaluation Details"):
         key = st.selectbox("Evaluation dataset and protocol", cohort_keys,
-                           format_func=lambda value: f"{data['cohorts'][value]['label']} · {data['cohorts'][value]['protocol']}")
+                           format_func=lambda value: f"{data['cohorts'][value]['label']} · {cohort_protocol(value, data['cohorts'][value])}")
         cohort = data["cohorts"][key]
         available = list(cohort["results"])
         if not available:
@@ -481,7 +549,7 @@ def render(folder, model_root):
         ordered = sorted(available, key=lambda value: (value != recommended, value))
         selected = st.selectbox("Primary model", ordered, key=f"perf_primary_{key}")
         peers = [name for name in ordered if name != selected]
-        defaults = sorted((name for name in peers if name.startswith(("Prior weighted", "Optimized "))),
+        defaults = sorted((name for name in peers if name.startswith(("Prior weighted", "Optimized ", "Grouped "))),
                           key=lambda name: (not name.endswith("ensemble"), name))
         comparison_names = st.multiselect("Comparison models", peers, default=(defaults or peers)[:3],
                                          key=f"perf_peers_{key}_{selected}")
@@ -489,17 +557,23 @@ def render(folder, model_root):
         profile = st.selectbox("Evaluation operating profile", options, key=f"perf_profile_{key}_{selected}")
         st.caption("Models without the selected profile retain their recorded Balanced threshold. Table rows identify the point used.")
         download("Download evaluation JSON", cohort, "evaluation-" + key)
-    st.caption(f"{cohort['label']} · {cohort['protocol']} · {cohort['rows']:,} labeled flows")
-    if key == "independent":
-        st.caption("The independent IoT-23 cohort contains many more malicious than benign flows. "
-                   "Compare false-positive rate and the capture breakdown alongside F1.")
+    st.caption(f"{cohort['label']} · {cohort_protocol(key, cohort)} · {cohort['rows']:,} labeled flows")
+    if key in {"independent", "diagnostic_rerun"}:
+        st.caption("Kenjiro and Somfy were inspected during the prior release evaluation. This cohort is diagnostic data.")
+    if cohort["rows"]:
+        classes = cohort["classes"]
+        fig = go.Figure(go.Bar(x=["Benign", "Malicious"], y=[classes.get("0", 0), classes.get("1", 0)],
+                               marker_color=[COLORS[2], COLORS[3]]))
+        fig.update_yaxes(title="Labeled flows")
+        with st.expander("Actual class distribution"):
+            plot(fig, "actual-class-distribution", height=270)
     view = st.radio("Performance view", SECTIONS, horizontal=True, key="performance_section")
     names = list(dict.fromkeys([selected, *comparison_names]))
     colors = color_map(data)
     if view == "Overview":
         overview(data, cohort, selected, names, profile, colors, active)
     elif view == "Model Comparison":
-        comparison(cohort, names, profile, colors, data["recommended"])
+        comparison(cohort, list(dict.fromkeys([*names, *BASELINES])), profile, colors, data["recommended"])
     elif view == "Confusion Matrices":
         confusion(cohort, selected, names, profile)
     elif view == "Detection Curves":

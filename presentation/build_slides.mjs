@@ -17,8 +17,7 @@ const training = evidence.study;
 const { monday, tuesday } = evidence.raw_reference_evaluation;
 const profiles = JSON.parse(await fs.readFile(path.join(root, "reports/paper/OPERATING_POINTS.json"), "utf8"));
 const followup = JSON.parse(await fs.readFile(path.join(root, "reports/paper/CAPTURE_FOLLOWUP.json"), "utf8"));
-const optimized = JSON.parse(await fs.readFile(path.join(root, "reports/paper/FINAL_EVALUATION.json"), "utf8"));
-const trials = JSON.parse(await fs.readFile(path.join(root, "reports/paper/FINAL_TRIALS.json"), "utf8"));
+const correction = JSON.parse(await fs.readFile(path.join(root, "reports/paper/GENERALIZATION_CORRECTION.json"), "utf8"));
 const boosting = profiles.protocols.grouped.models.hist_gradient_boosting.profiles;
 const later = followup.paired_followup.models["grouped/hist_gradient_boosting"]["Validated default"];
 const choice = training.protocols.grouped.models.find(
@@ -161,30 +160,32 @@ pairs(page, [
   ["Generalization", "A 2017 lab dataset cannot establish alert quality for a modern network. Verify both high and low scores against independent evidence."],
 ]);
 
-const candidateName = "Optimized ensemble";
-const compared = [["Development (optimized)", "grouped", candidateName],
-  ["Independent (both)", "independent", candidateName], ["CIC Monday (release)", "Monday-bounded.pcapng", optimized.recommended],
-  ["CIC Monday (optimized)", "Monday-bounded.pcapng", candidateName]];
-page = slide("High recall came with more false alerts", "The independent cohort is mostly malicious. In the Kenjiro portion, both ensembles flagged 2,981 of 2,989 benign flows. In the Somfy recording, both left all 50 benign flows unflagged.\n\nSources\n• FINAL_EVALUATION.json, grouped, independent and Monday cohorts\n• FINAL_TRIALS.json, frozen trial history");
-text(page, "cohort-note", `${trials.trials.length} tested configurations. Both ensembles made identical decisions on the fresh holdout.`,
+const compared = [
+  ["Diagnostic | release", "diagnostic_rerun", "Prior weighted ensemble"],
+  ["Diagnostic | retrained", "diagnostic_rerun", "Grouped generalization candidate"],
+  ["New captures | release", "fresh_capture", "Prior weighted ensemble"],
+  ["New captures | retrained", "fresh_capture", "Grouped generalization candidate"],
+];
+page = slide("High F1 masked a high false-positive rate", "Both frozen ensembles assigned the same maximum vote to all 116,040 malicious flows and 2,981 benign flows on the diagnostic cohort. Always malicious had 98.71% F1 and 50% balanced accuracy. The new Somfy recording uses publisher-designated benign provenance.\n\nSources\n• GENERALIZATION_CORRECTION.json, paired scores and capture counts\n• GENERALIZATION_COMPARISON.csv, model and baseline metrics");
+text(page, "cohort-note", "None of 16 retrained configurations met 80% recall and 1% FPR in grouped validation.",
   77, 132, 1110, 48, { fontSize: 24, color: muted });
-table(page, [["Labeled cohort", "Recall", "F1", "FPR", "False alerts"], ...compared.map(([label, key, name]) => {
-  const scores = optimized.cohorts[key].results[name].profiles.Balanced;
-  return [label, pct(scores.recall), pct(scores.f1), pct(scores.fpr), scores.fp.toLocaleString("en-US")];
+table(page, [["Labeled cohort", "Recall", "F1", "FPR", "Balanced acc."], ...compared.map(([label, key, name]) => {
+  const scores = correction.cohorts[key].results[name].profiles.Balanced;
+  return [label, pct(scores.recall), pct(scores.f1), pct(scores.fpr), pct(scores.balanced_accuracy)];
 })], 77, 204, 1120, 295, 380);
-text(page, "retained-policy", "CIC Monday favored the release ensemble. The candidate is available for comparison.",
+text(page, "retained-policy", "The retrained candidate failed on the new recordings. Neither policy met the target.",
   77, 544, 1110, 60, { fontSize: 25, color: teal, bold: true });
 
-page = slide("Missed attacks guide the next experiment", "Show the independent confusion matrix in Model Performance, then select an actual hyperparameter trial. Slammer and set6 were diagnostic replays. Signature output remains separate.\n\nSources\n• FINAL_DIAGNOSTICS.json, paired flow and component audit\n• FINAL_REPLAYS.json, candidate scan outputs");
+page = slide("Missed attacks guide the next experiment", "Show the row-normalized confusion matrix, baseline comparison, and score distributions in Model Performance. All replays used ML only.\n\nSources\n• GENERALIZATION_CORRECTION.json, paired CIC and sample replays\n• GENERALIZATION_PARETO.csv, grouped validation tradeoffs");
 pairs(page, [
-  ["FTP-Patator", "Both ensembles missed all 30 paired attack flows. The optimized boosting member flagged seven on its own."],
-  ["Slammer and set6", "Slammer had no ML vote. The candidate added nine ML-only flags on set6, where flow labels are unavailable."],
-  ["Interactive evidence", "Explore measured trial points, threshold curves and confusion counts under Model Performance."],
+  ["FTP-Patator", "All three policies missed all 30 paired attack flows across two independent CIC excerpts."],
+  ["Slammer and set6", "All three policies missed Slammer. Retraining flagged 10 of 38 set6 flows, where per-flow truth is unavailable."],
+  ["Training coverage", "Collect more labeled environments with both classes and check capture overlap before declaring a holdout."],
 ]);
 
 page = slide("Conclusions and team presentation", "Ali Rabeea and Mitchell Calapai are the authors. Suggested recording roles: Ali presents data, reconstruction, and evaluation. Mitchell presents the interface, error cases, and limitations. Team members should confirm individual implementation attributions before recording.");
 pairs(page, [
-  ["Observed result", "Grouped boosting performed strongly on the benchmark. The raw held-out traces exposed a different detection profile."],
+  ["Observed result", "Grouped benchmark results overstated transfer performance. New recordings exposed near-total benign misclassification."],
   ["Forensic use", "The application supplies reviewable leads, ranked flow evidence, and portable exports."],
   ["Presenters", "Ali Rabeea presents the data, extractor, and experiments. Mitchell Calapai presents the live workflow and forensic findings."],
 ]);

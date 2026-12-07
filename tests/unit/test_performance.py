@@ -117,3 +117,31 @@ def test_policy_profiles_pinned_paths_and_missing_evidence(tmp_path):
     (tmp_path / "ensemble.json").write_text(json.dumps(policy))
     with pytest.raises(ValueError, match="bundle paths"):
         load_policy(tmp_path)
+
+
+def test_trivial_baselines_reconcile_and_show_why_f1_is_misleading():
+    from network_forensics.evaluation.baselines import add_baselines, balanced_f1
+
+    cohort = {"rows": 100, "classes": {"0": 2, "1": 98},
+              "results": {"reference": {"by_capture": {"mixed": {"benign": 2, "malicious": 98}}}}}
+    add_baselines({"models": {}, "cohorts": {"mixed": cohort}})
+    malicious = cohort["results"]["Always malicious"]["profiles"]["Balanced"]
+    assert malicious == cohort["results"]["Cohort majority"]["profiles"]["Balanced"]
+    assert (malicious["tp"], malicious["fp"], malicious["tn"], malicious["fn"]) == (98, 2, 0, 0)
+    assert malicious["f1"] > .98
+    assert malicious["balanced_accuracy"] == .5 and malicious["mcc"] == 0
+    assert balanced_f1(malicious) == pytest.approx(2 / 3)
+    random = cohort["results"]["Stratified random (seed 565)"]
+    assert random["profiles"]["Balanced"] == {
+        key: random["by_capture"]["mixed"][key] for key in random["profiles"]["Balanced"]
+    }
+
+
+def test_pareto_supports_maximizing_specificity_and_negative_mcc():
+    rows = [
+        {"id": "a", "inference_seconds": 2, "validation": {"mcc": -.2, "specificity": .5, "recall": .2}},
+        {"id": "b", "inference_seconds": 1, "validation": {"mcc": -.1, "specificity": .7, "recall": .2}},
+        {"id": "c", "inference_seconds": 3, "validation": {"mcc": .4, "specificity": .4, "recall": .8}},
+    ]
+    assert pareto_front(rows, "inference_seconds", "mcc") == {"b", "c"}
+    assert pareto_front(rows, "specificity", "recall", maximize_x=True) == {"b", "c"}

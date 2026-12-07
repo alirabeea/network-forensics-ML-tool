@@ -26,8 +26,6 @@ def option(page, label, name):
 def screenshot(page, output, filename):
     expect(page.get_by_test_id("stException")).to_have_count(0)
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
-    if filename in {"hyperparameter-xy", "hyperparameter-heatmap", "thresholds", "attack-performance"}:
-        page.locator(".js-plotly-plot").first.scroll_into_view_if_needed()
     page.screenshot(path=str(output / (filename + ".png")))
 
 
@@ -35,11 +33,12 @@ def show(page, label, charts=1):
     page.get_by_text(label, exact=True).click()
     expect(page.get_by_role("radio", name=label, exact=True)).to_be_checked()
     if charts:
-        expect(page.locator(".js-plotly-plot").nth(charts - 1)).to_be_visible()
+        expect(page.locator(".js-plotly-plot:visible").nth(charts - 1)).to_be_visible()
     expect(page.get_by_test_id("stException")).to_have_count(0)
 
 
 def verify(url, capture, second, output):
+    expect.set_options(timeout=20_000)
     output.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
@@ -51,44 +50,62 @@ def verify(url, capture, second, output):
         expect(desktop.get_by_role("heading", name="Scan network traffic")).to_be_visible()
         assert desktop.get_by_text("Advanced Settings", exact=True).locator("..").get_attribute("open") is None
         screenshot(desktop, output, "scan")
+        desktop.get_by_text("Advanced Settings", exact=True).click()
+        signatures = desktop.get_by_role("checkbox", name="Check known threat signatures")
+        if signatures.is_checked():
+            signatures.press("Space")
+        expect(signatures).not_to_be_checked()
+        desktop.get_by_text("Advanced Settings", exact=True).click()
         upload(desktop, capture)
         screenshot(desktop, output, "results")
         first = valid_report(desktop, output, capture.name)
+        assert first["signatures"]["status"] == "disabled"
         navigate(desktop, "Model Performance")
         expect(desktop.get_by_role("heading", name="Model Performance")).to_be_visible()
         expect(desktop.get_by_text("Accuracy", exact=True).first).to_be_visible()
-        expect(desktop.locator(".js-plotly-plot").nth(2)).to_be_visible()
+        expect(desktop.get_by_text("Balanced accuracy", exact=True).first).to_be_visible()
+        expect(desktop.get_by_text("Matthews correlation", exact=True).first).to_be_visible()
+        expect(desktop.get_by_text("This model flagged 2,981 of 3,039 covered benign flows", exact=False)).to_be_visible()
+        expect(desktop.locator(".js-plotly-plot:visible").nth(2)).to_be_visible()
         screenshot(desktop, output, "overview")
         show(desktop, "Model Comparison")
         screenshot(desktop, output, "comparison")
-        assert "coverage" in download(desktop, "Download model comparison CSV", output).read_text().splitlines()[0]
+        csv = download(desktop, "Download model comparison CSV", output).read_text()
+        assert "balanced_f1" in csv.splitlines()[0]
+        assert all(name in csv for name in ("Always benign", "Always malicious", "Cohort majority", "Stratified random"))
+        option(desktop, "Comparison view", "Matthews correlation")
+        expect(desktop.locator(".js-plotly-plot:visible").first).to_be_visible()
         show(desktop, "Confusion Matrices", charts=2)
-        assert "Actual benign" in desktop.locator(".js-plotly-plot").first.inner_text()
-        assert "Predicted malicious" in desktop.locator(".js-plotly-plot").first.inner_text()
+        assert "Actual benign" in desktop.locator(".js-plotly-plot:visible").first.inner_text()
+        assert "Predicted malicious" in desktop.locator(".js-plotly-plot:visible").first.inner_text()
         desktop.get_by_text("Row percentages", exact=True).click()
         screenshot(desktop, output, "confusion")
         show(desktop, "Detection Curves")
         screenshot(desktop, output, "precision-recall")
         option(desktop, "Detection chart", "ROC")
         screenshot(desktop, output, "roc")
+        option(desktop, "Detection chart", "Score distributions")
+        expect(desktop.get_by_text("Fraction of class", exact=True)).to_be_visible()
         option(desktop, "Detection chart", "Threshold tradeoffs")
+        expect(desktop.get_by_text("Decision threshold", exact=True)).to_be_visible()
         screenshot(desktop, output, "thresholds")
         show(desktop, "Attack Performance", charts=2)
         screenshot(desktop, output, "attack-performance")
         show(desktop, "Hyperparameter Optimization")
+        option(desktop, "Search protocol", "Grouped")
         screenshot(desktop, output, "optimization")
         option(desktop, "Optimization model", "Random Forest")
         expect(desktop.get_by_text("grouped-forest-04 · Recall", exact=False)).to_be_visible()
         option(desktop, "X-axis hyperparameter", "n_estimators")
-        expect(desktop.locator(".xtitle").first).to_have_text("n_estimators")
+        expect(desktop.locator(".js-plotly-plot:visible .xtitle").first).to_have_text("n_estimators")
         option(desktop, "Y-axis metric", "Recall")
-        expect(desktop.locator(".ytitle").first).to_have_text("Recall")
+        expect(desktop.locator(".js-plotly-plot:visible .ytitle").first).to_have_text("Recall")
         screenshot(desktop, output, "hyperparameter-xy")
         show(desktop, "Two-parameter heatmap")
         option(desktop, "Horizontal parameter", "n_estimators")
-        expect(desktop.locator(".xtitle").first).to_have_text("n_estimators")
+        expect(desktop.locator(".js-plotly-plot:visible .xtitle").first).to_have_text("n_estimators")
         option(desktop, "Vertical parameter", "max_depth")
-        expect(desktop.locator(".ytitle").first).to_have_text("max_depth")
+        expect(desktop.locator(".js-plotly-plot:visible .ytitle").first).to_have_text("max_depth")
         screenshot(desktop, output, "hyperparameter-heatmap")
         cells = json.loads(download(desktop, "Download heatmap cell data", output).read_text())
         assert any(row["count"] > 0 for row in cells)
@@ -99,14 +116,14 @@ def verify(url, capture, second, output):
         filter_value = desktop.get_by_role("radiogroup", name="Filter value")
         filter_value.get_by_text("60", exact=True).click()
         expect(filter_value.get_by_role("radio", name="60", exact=True)).to_be_checked()
-        expect(desktop.locator(".xtick").first).to_have_text("60")
+        expect(desktop.locator(".js-plotly-plot:visible .xtick").first).to_have_text("60")
         desktop.get_by_text("Filter tested configurations", exact=True).click()
         filtered = json.loads(download(desktop, "Download heatmap cell data", output).read_text())
         assert {row["x"] for row in filtered} == {"60"}
         show(desktop, "Validation tradeoffs")
-        expect(desktop.locator(".xtitle").first).to_have_text("False-positive rate")
+        expect(desktop.locator(".js-plotly-plot:visible .xtitle").first).to_have_text("False-positive rate")
         show(desktop, "Parallel coordinates")
-        expect(desktop.locator(".parcoords")).to_be_visible()
+        expect(desktop.locator(".js-plotly-plot:visible .parcoords")).to_be_visible()
         show(desktop, "Training vs validation")
         show(desktop, "Search history")
         show(desktop, "Trial table", charts=0)
@@ -128,9 +145,13 @@ def verify(url, capture, second, output):
         desktop.get_by_text("Advanced Settings", exact=True).click()
         option(desktop, "Ensemble configuration", "Optimization research candidate")
         expect(desktop.get_by_role("combobox", name="Operating profile")).to_have_value("Balanced")
+        if signatures.is_checked():
+            signatures.press("Space")
+        expect(signatures).not_to_be_checked()
         upload(desktop, second)
         replay = valid_report(desktop, output, second.name)
         assert replay["capture_sha256"] != first["capture_sha256"]
+        assert replay["signatures"]["status"] == "disabled"
         assert replay["ensemble"]["name"] == "weighted_vote" and replay["ensemble"]["profile"] == "Balanced"
         assert replay["ml_assessed_flows"] > 0
         navigate(desktop, "Scan")
@@ -142,7 +163,7 @@ def verify(url, capture, second, output):
         if show_sidebar.is_visible():
             show_sidebar.click()
         navigate(mobile, "Model Performance")
-        expect(mobile.locator(".js-plotly-plot").first).to_be_visible()
+        expect(mobile.locator(".js-plotly-plot:visible").first).to_be_visible()
         screenshot(mobile, output, "mobile-performance")
         assert not errors, errors
         browser.close()

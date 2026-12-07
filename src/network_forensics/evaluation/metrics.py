@@ -28,7 +28,8 @@ def score_metrics(y, scores, threshold):
         "f2": ratio(5 * tp, 5 * tp + fp + 4 * fn),
         "fpr": ratio(fp, fp + tn), "fnr": ratio(fn, fn + tp),
         "specificity": specificity, "balanced_accuracy": (recall + specificity) / 2 if two_classes else None,
-        "mcc": ratio(float(tp) * tn - float(fp) * fn, mcc_denominator),
+        "mcc": (ratio(float(tp) * tn - float(fp) * fn, mcc_denominator)
+                if mcc_denominator else 0.0 if two_classes else None),
         "average_precision": float(average_precision_score(y, scores)) if two_classes else None,
         "roc_auc": float(roc_auc_score(y, scores)) if two_classes else None,
     }
