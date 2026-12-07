@@ -24,6 +24,9 @@ RULESET_URL = "https://rules.emergingthreats.net/open/"
 OFFLINE_HOME_NET = "[0.0.0.0/0,::/0,!224.0.0.0/4,!ff00::/8]"
 RELEASE = sc.ROOT / "models" / "release"
 RELEASE_MODELS = {"logistic_regression", "random_forest", "hist_gradient_boosting"}
+RELEASE_BUNDLES = {(protocol, model) for protocol in ("grouped", "raw-pcap") for model in RELEASE_MODELS} | {
+    ("mixed-pcap", "random_forest"), ("singleton", "hist_gradient_boosting"), ("anomaly", "isolation_forest"),
+}
 
 
 def check_models():
@@ -32,17 +35,17 @@ def check_models():
     import_module("app.main")
 
     directory = Path(os.environ.get("CS565_MODELS", RELEASE)).expanduser().resolve()
-    names = set()
+    bundles = set()
     for artifact in sorted(directory.glob("*/*.joblib")):
         _, metadata = load_model(artifact)
         if (artifact.parent.name, artifact.stem) != (metadata["protocol"], metadata["model"]):
             raise ValueError(f"Model identity does not match the bundle path for {artifact.name}.")
-        names.add(artifact.stem)
-    missing = RELEASE_MODELS - names if directory == RELEASE else set()
-    if missing or not names:
+        bundles.add((artifact.parent.name, artifact.stem))
+    missing = RELEASE_BUNDLES - bundles if directory == RELEASE else set()
+    if missing or not bundles:
         raise ValueError(f"Missing compatible model bundles in {directory}. Restore the release artifacts "
                          "and JSON sidecars or set CS565_MODELS to a trusted bundle directory.")
-    print(f"Machine learning ready · {len(names)} model types · Streamlit {streamlit.__version__}")
+    print(f"Machine learning ready · {len(bundles)} validated model bundles · Streamlit {streamlit.__version__}")
 
 
 def render_config(template, bundle):

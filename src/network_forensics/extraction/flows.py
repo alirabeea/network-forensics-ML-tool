@@ -17,7 +17,8 @@ except ModuleNotFoundError:
 import pandas as pd
 
 from .capture import CaptureError, records
-from .schema import EXTRACTOR, EXTRACTOR_VERSION, FEATURES, FLOW_TIMEOUT_US
+from .enriched import payload_statistics, with_context
+from .schema import DATA_PACKET_FEATURES, EXTRACTOR, EXTRACTOR_VERSION, FEATURES, FLOW_TIMEOUT_US, PACKET_FEATURES
 
 EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
 ACTIVITY_GAP_US = 5_000_000
@@ -125,10 +126,18 @@ class Flow:
     idle: Moments = field(default_factory=Moments)
     active_start: int = field(init=False)
     flags: list = field(default_factory=lambda: [0, 0, 0, 0])
+    first_packet_features: tuple = ()
+    data_packets: int = 0
+    first_data_features: tuple = (0, 0.0, 0.0, 0.0)
 
     def __post_init__(self):
         self.last = self.active_start = self.start
         self.last_packet = self.first_packet
+
+    def observe_data(self, payload, size):
+        if not self.data_packets:
+            self.first_data_features = (size, *payload_statistics(payload))
+        self.data_packets += 1
 
     def add(self, source, timestamp, index, payload, wire_payload, headers, flags):
         direction = int(source != self.origin)
@@ -166,6 +175,7 @@ class Flow:
             self.overall_iat.mean, self.overall_iat.std, self.overall_iat.maximum,
             self.overall_iat.minimum, self.iats[0].total, self.iats[1].total,
         )
+        enriched = (*self.first_packet_features, self.data_packets, *self.first_data_features) if self.first_packet_features else ()
         return (
             f"F{self.first_packet:08d}", str(ipaddress.ip_address(self.origin[0])),
             str(ipaddress.ip_address(self.peer[0])), self.origin[1], self.peer[1],
@@ -174,7 +184,7 @@ class Flow:
             self.first_packet, self.last_packet, reason, *self.headers, total, self.transport_bytes,
             fwd.count / bwd.count if bwd.count else math.nan, self.active.mean, self.idle.mean,
             *self.flags, self.overall_length.minimum, self.overall_length.maximum,
-            self.overall_length.mean, self.overall_length.std, *values,
+            self.overall_length.mean, self.overall_length.std, *enriched, *values,
         )
 
 
@@ -271,7 +281,7 @@ def _transport(raw, link):
         header, length, flags = 8, transport.ulen - 8, 0
     else:
         raise UnsupportedPacket(f"IP protocol {protocol}")
-    return (src, transport.sport), (dst, transport.dport), protocol, length + trailing, length, header, flags
+    return (src, transport.sport), (dst, transport.dport), protocol, length + trailing, length, header, flags, payload
 
 
 class _HashedReader:
@@ -297,7 +307,7 @@ class PcapExtractor:
     def extract(
         self, source: BinaryIO, limits: Limits = Limits(),
         progress: Callable[[int, int], None] | None = None,
-        *, stage=None,
+        *, stage=None, enriched=False,
     ) -> Extraction:
         if dpkt is None:
             raise CaptureError("The dpkt extractor dependency is missing. Install the project with pip install -r requirements.txt.")
@@ -349,7 +359,7 @@ class PcapExtractor:
                 unsupported("Record has no timestamp")
                 continue
             try:
-                origin, peer, protocol, payload, wire_payload, header, flags = _transport(raw, link)
+                origin, peer, protocol, payload, wire_payload, header, flags, transport = _transport(raw, link)
             except UnsupportedPacket as error:
                 unsupported(str(error))
                 continue
@@ -373,7 +383,14 @@ class PcapExtractor:
                     raise CaptureError(f"Capture exceeds {limits.max_flows:,} flows. Use a smaller capture.")
                 direction = timed_out.pop(key, (origin, peer))
                 flow = active[key] = Flow(*direction, protocol, timestamp, index)
+                if enriched:
+                    flow.first_packet_features = (
+                        wire_payload, header, int(bool(flags & dpkt.tcp.TH_SYN)), int(bool(flags & dpkt.tcp.TH_ACK)),
+                        int(bool(flags & dpkt.tcp.TH_RST)), *payload_statistics(transport[header:header + wire_payload]),
+                    )
                 heappush(expiry, (timestamp + FLOW_TIMEOUT_US, index, key))
+            if enriched and wire_payload:
+                flow.observe_data(transport[header:header + wire_payload], wire_payload)
             flow.add(origin, timestamp, index, payload, wire_payload, header, flags)
             if flags & dpkt.tcp.TH_FIN and flow.overall_length.count > 1:
                 close(active.pop(key), "fin")
@@ -386,8 +403,11 @@ class PcapExtractor:
             progress(size, size)
         if stage:
             stage("Extracting features", f"{len(rows):,} flow records")
-        frame = pd.DataFrame.from_records(rows, columns=(*METADATA, *FEATURES))
+        packet_features = (*PACKET_FEATURES[1:], *DATA_PACKET_FEATURES) if enriched else ()
+        frame = pd.DataFrame.from_records(rows, columns=(*METADATA, *packet_features, *FEATURES))
         if not frame.empty:
             frame.sort_values("first_packet", inplace=True, ignore_index=True)
+        if enriched:
+            frame = with_context(frame)
         stats.extraction_seconds = perf_counter() - started
         return Extraction(frame, stats, reader.digest.hexdigest())

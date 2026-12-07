@@ -16,11 +16,11 @@ ANCHORS = ["flow_duration", "total_fwd_packets", "total_backward_packets"]
 
 def compare_reference(
     capture, archive, member_prefix="Monday", timezone="America/Halifax", *,
-    resolution="second", clock_shift_hours=0, limits=None,
+    resolution="second", clock_shift_hours=0, limits=None, enriched=False,
 ):
     capture, archive = Path(capture), Path(archive)
     with capture.open("rb") as source:
-        extracted = PcapExtractor().extract(source, **({"limits": limits} if limits else {}))
+        extracted = PcapExtractor().extract(source, enriched=enriched, **({"limits": limits} if limits else {}))
     found = extracted.flows
     if found.empty:
         raise ValueError("Reference comparison requires supported flows in the capture.")

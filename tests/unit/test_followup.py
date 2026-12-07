@@ -25,8 +25,9 @@ def test_two_predictions_share_one_extraction(traffic, trusted_model):
     batch = analyze_models(capture(traffic), "trace.pcap", requests, stage=lambda name, _: stages.append(name),
                            progress=lambda done, total: positions.append((done, total)))
     assert stages == [
+        "Loading model", "Loading model",
         "Reading capture", "Reconstructing flows", "Extracting features",
-        "Loading model", "Running inference", "Loading model", "Running inference", "Preparing results",
+        "Running inference", "Running inference", "Preparing results",
     ]
     assert positions and positions[-1][0] == positions[-1][1]
     assert batch.models["normal"].summary["packet_protocols"] == {"TCP": 3, "UDP": 2}

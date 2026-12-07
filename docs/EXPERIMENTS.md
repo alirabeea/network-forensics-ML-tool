@@ -41,3 +41,7 @@ The result tables are `reports/paper/tables/operating_points.csv`, `reports/pape
 ## Capture-day follow-up
 
 The follow-up evaluated explicit recording-day splits and frozen models on expert-labeled IoT-23 flows. The candidate results, matching coverage and threshold tradeoffs are documented in [Capture-day generalization and external replay](GENERALIZATION.md).
+
+## Raw-capture ML follow-up
+
+The IoT-23v2 study has a conventional row-stratified 80/20 comparison and a separate capture-held-out evaluation. All three flow classifiers, the singleton classifier, the benign-fit anomaly ranker and the routing ablation were fitted and measured. The mixed-dataset follow-up used separately paired Wednesday training traffic and a fresh benign Thursday replay. Plots, confusion counts, PR curves, per-family and packet-count scores, calibration, timing, and the raw-capture alignment rules are documented with the pinned manifests. [Raw-capture ML results](RAW_CAPTURE_ML.md)

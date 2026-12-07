@@ -10,7 +10,7 @@ import pandas as pd
 from network_forensics.extraction.capture import CaptureError
 from network_forensics.extraction.flows import Limits, PcapExtractor
 from network_forensics.models.artifacts import load_model, predict_scores
-from network_forensics.preprocessing.schema import project_features
+from network_forensics.models.raw_features import model_features
 
 
 @dataclass
@@ -62,8 +62,8 @@ def _classified_frame(flows, scores, flags):
     )
 
 
-def _features(flows):
-    features = project_features(flows)
+def _features(flows, schema="legacy"):
+    features = model_features(flows, schema)
     if features.isna().all(axis=1).any():
         raise ValueError("At least one flow lacks every predictive feature. Review the source schema.")
     return features
@@ -74,18 +74,62 @@ def _validate_threshold(threshold):
         raise ValueError("Decision threshold must be between 0 and 1.")
 
 
-def classify(flows, pipeline, threshold):
+def classify(flows, pipeline, threshold, *, schema="legacy"):
     _validate_threshold(threshold)
-    scores = predict_scores(pipeline, _features(flows))
+    scores = predict_scores(pipeline, _features(flows, schema))
     return _classified_frame(flows, scores, (scores >= threshold).astype("int8"))
 
 
-def analyze_models(source, filename, requests, *, limits=Limits(), progress=None, stage=None, loader=load_model, signatures=False):
+def _auxiliary_results(flows, features, models):
+    results = {}
+    for pipeline, meta, _ in models:
+        started = perf_counter()
+        schema = meta["feature_schema"]
+        anomaly = meta.get("score_kind") == "anomaly"
+        eligible = pd.Series(True, index=flows.index) if anomaly else (
+            flows["total_fwd_packets"] + flows["total_backward_packets"]
+        ).eq(1)
+        name = "anomaly_rank" if anomaly else "packet_ml_score"
+        decision = "anomaly_review" if anomaly else "packet_ml_flag"
+        flows[name] = np.nan
+        flows[decision] = pd.Series(pd.NA, index=flows.index, dtype="boolean")
+        if eligible.any():
+            data = features[schema].loc[eligible]
+            scores = pipeline.score_samples(data) if anomaly else predict_scores(pipeline, data)
+            if not np.isfinite(scores).all() or ((scores < 0) | (scores > 1)).any():
+                raise ValueError(f"{meta['model']} returned invalid scores.")
+            flows.loc[eligible, name] = scores
+            flows.loc[eligible, decision] = scores >= meta["threshold"]
+        results[name] = {"model": meta["model"], "threshold": meta["threshold"], "scored": int(eligible.sum()),
+                         "flagged_for_review": int(flows[decision].sum()), "seconds": perf_counter() - started}
+    return results
+
+
+def analyze_models(source, filename, requests, *, limits=Limits(), progress=None, stage=None,
+                   loader=load_model, signatures=False, auxiliary=()):
     requests = tuple(requests)
-    if not 1 <= len(requests) <= 6 or len({request.key for request in requests}) != len(requests):
-        raise ValueError("Choose between one and six distinct models.")
+    if not 1 <= len(requests) <= 8 or len({request.key for request in requests}) != len(requests):
+        raise ValueError("Choose between one and eight distinct models for flow inference.")
     begin = perf_counter()
-    extracted = PcapExtractor().extract(source, limits, progress, stage=stage)
+    def load(request):
+        if stage:
+            stage("Loading model", request.key)
+        load_start = perf_counter()
+        pipeline, meta = loader(request.path)
+        return pipeline, meta, perf_counter() - load_start
+
+    loaded_models = {request.key: load(request) for request in requests}
+    extra = [load(request) for request in auxiliary]
+    for _, meta, _ in loaded_models.values():
+        if meta.get("feature_schema") == "singleton-packet" or meta.get("score_kind") == "anomaly":
+            raise ValueError("Select a flow classifier for primary inference. Packet scores and anomaly ranks are optional evidence.")
+    descriptors = [(meta.get("feature_schema"), meta.get("score_kind", "supervised")) for _, meta, _ in extra]
+    if len(set(descriptors)) != len(descriptors) or any(
+        descriptor not in {("singleton-packet", "supervised"), ("raw-pcap-v2", "anomaly")} for descriptor in descriptors
+    ):
+        raise ValueError("Choose distinct trained singleton-packet and anomaly research models.")
+    schemas = {meta.get("feature_schema", "legacy") for _, meta, _ in (*loaded_models.values(), *extra)}
+    extracted = PcapExtractor().extract(source, limits, progress, stage=stage, enriched=schemas != {"legacy"})
     stats = extracted.stats
     if stats.packets == 0:
         raise CaptureError("The capture contains no packet records. Select a capture with TCP or UDP traffic.")
@@ -96,26 +140,25 @@ def analyze_models(source, filename, requests, *, limits=Limits(), progress=None
             f"{stats.unsupported_packets:,} unsupported, {stats.malformed_packets:,} malformed, "
             f"{stats.truncated_packets:,} truncated. {reasons or 'Check the capture or export a complete copy.'}"
         )
-    features = _features(extracted.flows)
+    features = {schema: _features(extracted.flows, schema) for schema in schemas}
+    auxiliary_results = _auxiliary_results(extracted.flows, features, extra)
     models = {}
     for request in requests:
-        if stage:
-            stage("Loading model", request.key)
-        load_start = perf_counter()
-        pipeline, meta = loader(request.path)
-        load_elapsed = perf_counter() - load_start
+        pipeline, meta, load_elapsed = loaded_models[request.key]
+        schema = meta.get("feature_schema", "legacy")
         threshold = meta["threshold"] if request.threshold is None else request.threshold
         _validate_threshold(threshold)
         if stage:
             stage("Running inference", request.key)
         start = perf_counter()
-        scores = predict_scores(pipeline, features) if len(features) else np.array([], dtype=float)
+        scores = predict_scores(pipeline, features[schema]) if len(extracted.flows) else np.array([], dtype=float)
         elapsed = perf_counter() - start
         flags = (scores >= threshold).astype("int8")
         suspicious = int(flags.sum())
         models[request.key] = ModelResult(scores, flags, {
             "filename": Path(filename).name, "capture_sha256": extracted.capture_sha256,
             "extractor": meta["extractor"], "extractor_version": meta["extractor_version"],
+            "feature_schema": schema, "features": meta["features"],
             "model": meta["model"], "protocol": meta["protocol"], "model_sha256": meta["sha256"],
             "threshold": threshold, "threshold_profile": request.profile,
             "flows": len(flags), "suspicious": suspicious, "benign": len(flags) - suspicious,
@@ -126,6 +169,8 @@ def analyze_models(source, filename, requests, *, limits=Limits(), progress=None
             "inference_flows_per_second": len(flags) / max(elapsed, 1e-9),
             "scope": "Unlabeled capture. Classifications are model predictions for investigator review.",
         })
+        if auxiliary_results:
+            models[request.key].summary["auxiliary"] = auxiliary_results
     signature_result = None
     if signatures:
         from network_forensics.forensics.signatures import run_signatures

@@ -20,3 +20,24 @@ FEATURES = (
     "flow_iat_min", "fwd_iat_total", "bwd_iat_total",
 )
 SCHEMA_HASH = sha256(json.dumps(FEATURES).encode()).hexdigest()
+
+PACKET_FEATURES = (
+    "protocol_number", "first_payload_bytes", "first_transport_header_bytes",
+    "first_tcp_syn", "first_tcp_ack", "first_tcp_rst", "first_payload_entropy",
+    "first_payload_printable_fraction", "first_payload_zero_fraction",
+)
+CONTEXT_FEATURES = ("source_flows_60s", "source_peer_count_60s", "source_port_count_60s")
+DATA_PACKET_FEATURES = (
+    "payload_packet_count", "first_data_payload_bytes", "first_data_payload_entropy",
+    "first_data_printable_fraction", "first_data_zero_fraction",
+)
+ENRICHED_FEATURES = (
+    *FEATURES, *PACKET_FEATURES, *DATA_PACKET_FEATURES, *CONTEXT_FEATURES,
+    "transport_payload_bytes", "forward_header_bytes", "backward_header_bytes",
+    "syn_count", "ack_count", "fin_count", "rst_count",
+)
+FEATURE_SCHEMAS = {"legacy": FEATURES, "raw-pcap-v2": ENRICHED_FEATURES, "singleton-packet": PACKET_FEATURES}
+
+
+def feature_schema_hash(schema):
+    return sha256(json.dumps(FEATURE_SCHEMAS[schema]).encode()).hexdigest()

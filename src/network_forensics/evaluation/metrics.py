@@ -10,7 +10,7 @@ def ratio(a, b):
 
 def score_metrics(y, scores, threshold):
     y, scores = np.asarray(y), np.asarray(scores)
-    tn, fp, fn, tp = confusion_matrix(y, scores >= threshold, labels=[0, 1]).ravel()
+    tn, fp, fn, tp = confusion_matrix(y, scores >= threshold, labels=[0, 1]).ravel() if len(y) else (0, 0, 0, 0)
     two_classes = np.unique(y).size == 2
     return {
         "threshold": float(threshold), "n": int(len(y)),

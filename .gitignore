@@ -48,6 +48,12 @@ Thumbs.db
 !/models/release/grouped/hist_gradient_boosting.joblib
 !/models/release/grouped/logistic_regression.joblib
 !/models/release/grouped/random_forest.joblib
+!/models/release/raw-pcap/hist_gradient_boosting.joblib
+!/models/release/raw-pcap/logistic_regression.joblib
+!/models/release/raw-pcap/random_forest.joblib
+!/models/release/mixed-pcap/random_forest.joblib
+!/models/release/singleton/hist_gradient_boosting.joblib
+!/models/release/anomaly/isolation_forest.joblib
 
 # Generated experiments and temporary reports
 /results/metrics/*
@@ -67,6 +73,7 @@ Thumbs.db
 
 # Local model bundles and forensic runs
 /models/course/
+/models/raw-ml/
 /reports/forensic/runs/
 /presentation/.build/
 /tmp/slides/

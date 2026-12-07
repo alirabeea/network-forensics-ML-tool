@@ -72,6 +72,8 @@ def render(source, destination):
                 weights = [1.8, 1.0, 1.45, 1.45, 1.2]
             elif cells[0][0] == "Capture" and cells[0][1] == "Extracted flows":
                 weights = [1.6, 0.85, 1.1, 1.45]
+            elif cells[0][0] == "Independent IoT-23 replay":
+                weights = [2.1, 0.8, 1.15, 1.55]
             table = Table(body, colWidths=[490 * w / sum(weights) for w in weights], repeatRows=1, hAlign="LEFT")
             table.setStyle(TableStyle([
                 ("BACKGROUND", (0, 0), (-1, 0), INK),

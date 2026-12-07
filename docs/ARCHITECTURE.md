@@ -36,3 +36,9 @@ Model files come from a configured local directory. The loader checks artifact, 
 Setup derives an alert-only YAML from the packaged Suricata template and provisions a local ET Open rules bundle with Suricata's official updater. It atomically selects the new bundle after validation. At startup, explicit settings take precedence over the saved valid bundle and platform discovery. The startup checks take place offline.
 
 The signature engine consumes the same capture in a private temporary directory and loads a verified rules snapshot. The application correlates EVE alerts with a unique bidirectional endpoint tuple, timestamp and packet span when present. Exports preserve EVE evidence and distinguish unavailable or failed scans from complete scans. Combined counts use the union of ML flags and uniquely correlated signature findings, with separate unmatched evidence. Suricata checksum diagnostics remain reviewable in the alert evidence and do not increase combined findings.
+
+## Additional ML schemas
+
+The model sidecar fixes the feature order, schema hash, threshold and score type. A versioned raw-capture path adds payload summaries, header and TCP flag statistics, and causal aggregates derived from prior flows within the uploaded capture. It produces the same 21 original features for the existing models on that pass. Payload summaries retain only aggregate counts and entropy. Connection identifiers remain forensic metadata.
+
+The optional singleton classifier emits a packet score only when a flow consists of one supported packet. Isolation Forest fits benign examples and reports ranks relative to the training reference. The capture CSV, JSON summary and HTML report carry these results as optional evidence. The primary flow classifiers determine ML comparison votes and combined flags.

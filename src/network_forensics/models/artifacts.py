@@ -14,13 +14,14 @@ import sklearn
 
 from network_forensics.data.cicids import file_sha256, write_json
 from network_forensics.extraction.schema import (
-    EXTRACTOR, EXTRACTOR_VERSION, FEATURES, PREPROCESSING_VERSION, SCHEMA_HASH,
+    EXTRACTOR, EXTRACTOR_VERSION, FEATURE_SCHEMAS, PREPROCESSING_VERSION, feature_schema_hash,
 )
 
 ARTIFACT_VERSION = 1
 
 
-def save_model(path, pipeline, *, model, threshold, provenance, protocol, seed, validation, verified):
+def save_model(path, pipeline, *, model, threshold, provenance, protocol, seed, validation, verified,
+               feature_schema="legacy", score_kind="supervised"):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump(pipeline, path, compress=3)
@@ -28,7 +29,7 @@ def save_model(path, pipeline, *, model, threshold, provenance, protocol, seed, 
         "artifact_version": ARTIFACT_VERSION, "model": model, "protocol": protocol,
         "trained_utc": datetime.now(UTC).isoformat(), "threshold": threshold,
         "seed": seed, "extractor": EXTRACTOR, "extractor_version": EXTRACTOR_VERSION,
-        "features": list(FEATURES), "schema_hash": SCHEMA_HASH,
+        "features": list(FEATURE_SCHEMAS[feature_schema]), "schema_hash": feature_schema_hash(feature_schema),
         "preprocessing_version": PREPROCESSING_VERSION, "capture_compatible": verified,
         "dataset": provenance, "validation": validation,
         "hyperparameters": pipeline.named_steps["classifier"].get_params(),
@@ -36,6 +37,10 @@ def save_model(path, pipeline, *, model, threshold, provenance, protocol, seed, 
                      "numpy": np.__version__, "pandas": pd.__version__, "joblib": joblib.__version__},
         "sha256": file_sha256(path),
     }
+    if feature_schema != "legacy":
+        metadata["feature_schema"] = feature_schema
+    if score_kind != "supervised":
+        metadata["score_kind"] = score_kind
     write_json(path.with_suffix(".json"), metadata)
     return metadata
 
@@ -50,9 +55,14 @@ def read_metadata(path, *, capture=True):
         raise ValueError(f"Invalid metadata for {path.name}. Restore the model and its JSON sidecar.") from exc
     if not isinstance(meta, dict) or meta.get("artifact_version") != ARTIFACT_VERSION:
         raise ValueError("Unsupported model artifact version. Retrain with this project version.")
+    schema = meta.get("feature_schema", "legacy")
+    if not isinstance(schema, str) or schema not in FEATURE_SCHEMAS:
+        raise ValueError("Unknown model feature schema.")
+    if meta.get("score_kind", "supervised") not in ("supervised", "anomaly"):
+        raise ValueError("Unsupported model score kind.")
     expected = {
         "extractor": EXTRACTOR, "extractor_version": EXTRACTOR_VERSION,
-        "features": list(FEATURES), "schema_hash": SCHEMA_HASH,
+        "features": list(FEATURE_SCHEMAS[schema]), "schema_hash": feature_schema_hash(schema),
         "preprocessing_version": PREPROCESSING_VERSION,
     }
     if any(meta.get(key) != value for key, value in expected.items()):
@@ -78,7 +88,14 @@ def load_model(path, *, capture=True):
         pipeline = joblib.load(path)
     except (EOFError, ImportError, OSError, AttributeError, KeyError, ValueError, TypeError, pickle.UnpicklingError) as exc:
         raise ValueError(f"Could not load {path.name}. Restore it or retrain.") from exc
-    if list(getattr(pipeline, "feature_names_in_", ())) != list(FEATURES) or list(getattr(pipeline, "classes_", ())) != [0, 1]:
+    if list(getattr(pipeline, "feature_names_in_", ())) != meta["features"]:
+        raise ValueError("Serialized model feature order is incompatible.")
+    if meta.get("score_kind") == "anomaly":
+        from network_forensics.models.anomaly import BenignIsolationForest
+
+        if not isinstance(pipeline.named_steps.get("classifier"), BenignIsolationForest):
+            raise ValueError("Serialized model is incompatible with anomaly scoring.")
+    elif list(getattr(pipeline, "classes_", ())) != [0, 1]:
         raise ValueError("Serialized model feature order or class orientation is incompatible.")
     return pipeline, meta
 

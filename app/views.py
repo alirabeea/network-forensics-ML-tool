@@ -5,6 +5,7 @@ from math import ceil
 from pathlib import Path
 
 import pandas as pd
+import plotly.graph_objects as go
 import streamlit as st
 
 from app import charts
@@ -17,6 +18,7 @@ LABELS = {
     "logistic_regression": "Logistic Regression",
     "random_forest": "Random Forest",
     "hist_gradient_boosting": "Histogram Gradient Boosting",
+    "isolation_forest": "Isolation Forest",
 }
 PREDICTION_FILTERS = (
     "All flows", "ML flagged in selected model", "Not ML flagged in selected model",
@@ -33,6 +35,10 @@ TABLE = {
 
 def model_label(key):
     protocol, model = key.split("/", 1)
+    if protocol == "raw-pcap":
+        protocol = "IoT-23 research"
+    elif protocol == "mixed-pcap":
+        protocol = "IoT-23 + CIC research"
     return f"{LABELS.get(model, model)} · {protocol}"
 
 
@@ -169,6 +175,7 @@ def detection_panels(result, key):
             display = flags[list(TABLE)].rename(columns=TABLE).drop(columns="Prediction")
             display["Wireshark filter"] = flags.apply(wireshark_filter, axis=1)
             st.dataframe(display, hide_index=True)
+        auxiliary_panels(result)
     if signatures is None or signatures["status"] != "complete":
         message = signatures["detail"] if signatures else "Signature detection was turned off for this analysis."
         st.warning(f"Signature detection was not performed. {message}")
@@ -203,10 +210,13 @@ def detection_panels(result, key):
         if diagnostic_count:
             st.caption("Checksum diagnostics remain in signature evidence and do not contribute to combined findings.")
         for column, label, field in zip(
-            st.columns(4), ("Findings", "Flagged by both", "Unmatched packet findings", "Unflagged flows"),
-            ("combined", "both", "unmatched_findings", "unflagged_flows"),
+            st.columns(5), ("ML-only flows", "Signature-only flows", "Flagged by both", "Combined flagged flows", "Unflagged flows"),
+            ("ml_only", "signature_only_flows", "both", None, "unflagged_flows"),
         ):
-            column.metric(label, counts[field])
+            column.metric(label, counts[field] if field else counts["combined"] - counts["unmatched_findings"])
+        st.metric("Findings", counts["combined"], help="Combined flagged flows plus unmatched packet findings.")
+        if counts["unmatched_findings"]:
+            st.caption(f"{counts['unmatched_findings']:,} unmatched packet findings.")
         linked = {}
         for alert in detections:
             flow_id = alert["extracted_flow_id"]
@@ -226,6 +236,59 @@ def detection_panels(result, key):
         if unmatched:
             st.caption("Signature evidence without a unique extracted flow")
             st.dataframe(unmatched, hide_index=True)
+
+
+def auxiliary_panels(result):
+    for column, details in result.summary.get("auxiliary", {}).items():
+        packet = column == "packet_ml_score"
+        title = "Single-packet classifier" if packet else "Anomaly ranks"
+        st.markdown(f"**{title}**")
+        note = ("Packet flags refer to the only packet in each scored flow." if packet else
+                "Ranks measure rarity relative to the fitted benign reference.")
+        st.caption(f"{details['scored']:,} scored · {details['flagged_for_review']:,} above the review threshold. {note}")
+        if details["scored"]:
+            selected = result.flows.nlargest(min(50, details["scored"]), column)
+            fields = ["flow_id", "source_ip", "destination_ip", "protocol", column]
+            if packet:
+                fields += ["first_packet", "packet_ml_flag"]
+            st.dataframe(selected[fields], hide_index=True)
+
+
+def raw_ml_performance(evidence, augmentation):
+    with st.expander("Independent IoT-23 ML replay"):
+        st.caption("Capture groups were separated before fitting. This held-out cohort is dominated by a single scan family.")
+        table = []
+        figure = go.Figure()
+        studies = {f"grouped/{key}": result for key, result in evidence["baselines"].items()}
+        studies.update({key.replace("raw-pcap-v2/", "raw-pcap/"): value for key, value in evidence["candidates"].items()
+                        if key.startswith("raw-pcap-v2/")})
+        for key, study in studies.items():
+            holdout = study["holdout"]
+            metrics = holdout["metrics"]
+            label = model_label(key)
+            table.append({
+                "Model": label, "Accuracy": pct(metrics["accuracy"]), "Precision": pct(metrics["precision"]),
+                "Recall": pct(metrics["recall"]), "F1": pct(metrics["f1"]), "FPR": pct(metrics["fpr"]),
+                "FNR": pct(metrics["fnr"]), "TN": metrics["tn"], "FP": metrics["fp"],
+                "FN": metrics["fn"], "TP": metrics["tp"],
+            })
+            curve = holdout["pr_curve"]
+            if curve:
+                figure.add_scatter(x=curve["recall"], y=curve["precision"], name=label, mode="lines")
+        st.dataframe(table, hide_index=True)
+        figure.update_layout(xaxis_title="Malicious recall", yaxis_title="Malicious precision", template="plotly_dark")
+        plot(figure, "raw_ml_pr")
+        selected = evidence["validation_preferred"].replace("raw-pcap-v2/", "raw-pcap/")
+        st.caption(f"{model_label(selected)} led capture-group validation. Check deployment-specific false positives before using it as a default.")
+    if augmentation:
+        with st.expander("Cross-dataset false-positive study"):
+            st.caption("Paired benign Thursday CIC traffic. Both research forests were fitted on separate recordings.")
+            st.dataframe([
+                {"Model": label, "Benign flows": report["metrics"]["n"],
+                 "False positives": report["metrics"]["fp"], "False-positive rate": pct(report["metrics"]["fpr"])}
+                for label, report in augmentation["holdout_comparison"].items()
+            ], hide_index=True)
+            st.caption("The original grouped CIC model used Thursday tabular data. The Thursday excerpt measures benign transfer for the two research forests.")
 
 
 def filter_flows(flows, agreement, decision, protocols, source, destination, search, scores):
@@ -339,7 +402,12 @@ def investigate(batch, run_id, flow_id, model_dir, results_dir):
         st.code(wireshark_filter(row), language=None, wrap_lines=True)
         st.caption("Use the copy control in the code box to paste the filter into Wireshark.")
     with st.expander("Extracted model features"):
-        st.dataframe([{"Feature": name, "Observed value": row[name]} for name in FEATURES], hide_index=True, width="stretch")
+        fields = batch.models[key].summary.get("features", FEATURES)
+        st.dataframe([{"Feature": name, "Observed value": row[name]} for name in fields], hide_index=True, width="stretch")
+        if "packet_ml_score" in row and pd.notna(row["packet_ml_score"]):
+            st.caption(f"Single-packet score {row['packet_ml_score']:.5f} · Frame {row['first_packet']}")
+        if "anomaly_rank" in row:
+            st.caption(f"Anomaly rank against the benign reference {row['anomaly_rank']:.5f}")
     path = results_dir / f"{key}_importance.csv"
     if path.is_file() and (model_dir / f"{key}.json").is_file():
         with st.expander("Global validation importance"):

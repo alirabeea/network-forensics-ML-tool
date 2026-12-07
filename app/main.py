@@ -143,7 +143,7 @@ def detection_engines(ml_ready):
     return enabled
 
 
-def overview(evidence):
+def overview(evidence, raw_ml):
     st.html(
         '<section class="hero"><div class="eyebrow">Offline packet capture analysis</div>'
         '<h1>Investigate network traffic</h1>'
@@ -151,6 +151,10 @@ def overview(evidence):
         'and export findings with Wireshark filters.</p></section>'
     )
     available, unavailable = discover(MODELS)
+    extras = {}
+    for key, (path, meta) in list(available.items()):
+        if meta.get("feature_schema") == "singleton-packet" or meta.get("score_kind") == "anomaly":
+            extras[key] = available.pop(key)
     with st.container(key="overview_inputs"):
         upload_col, model_col = st.columns([1.19, 1])
     with upload_col.container(border=True, key="upload_panel"):
@@ -164,6 +168,11 @@ def overview(evidence):
         st.subheader("Choose analysis models")
         recommendation = _read_json(MODELS / "recommended.json", {})
         suggested = f"{recommendation.get('protocol')}/{recommendation.get('model')}"
+        preferred = raw_ml.get("validation_preferred", "")
+        research = preferred.replace("raw-pcap-v2/", "raw-pcap/")
+        model_hash = raw_ml.get("candidates", {}).get(preferred, {}).get("artifact_sha256")
+        if research not in available or available[research][1]["sha256"] != model_hash:
+            research = None
         if not available:
             st.error("No compatible model bundle was found. Check the model directory and scikit-learn version.")
         else:
@@ -171,7 +180,9 @@ def overview(evidence):
             index = options.index(suggested) if suggested in options else 0
             selected = st.selectbox(
                 "Primary model", options, index=index, key="primary_model",
-                format_func=lambda key: views.model_label(key) + (" · Recommended" if key == suggested else ""),
+                format_func=lambda key: views.model_label(key) + {
+                    suggested: " · Recommended", research: " · Led IoT-23 validation",
+                }.get(key, ""),
             )
             additional = st.pills(
                 "Compare with", [key for key in options if key != selected], selection_mode="multi",
@@ -191,16 +202,30 @@ def overview(evidence):
                 path, meta = available[key]
                 threshold = _profile_threshold(evidence, key, meta, profile)
                 requested.append(ModelRequest(key, path, threshold, profile))
-            st.caption(f"{len(keys)} selected · {len(available)} compatible models · 21 input features per flow")
+            feature_counts = sorted({len(available[key][1]["features"]) for key in keys})
+            inputs = " / ".join(map(str, feature_counts))
+            st.caption(f"{len(keys)} selected · {len(available)} compatible models · {inputs} input features per flow")
+            if any(key.startswith("raw-pcap/") for key in keys):
+                st.caption("IoT-23 research models. Capture-level replay showed strong scan detection with elevated false positives on other traffic.")
+            if any(key.startswith("mixed-pcap/") for key in keys):
+                st.caption("Mixed-capture research model. Benign transfer was verified on an unseen CIC excerpt. Attack transfer needs new labeled captures.")
         if unavailable:
             with st.expander("Unavailable model bundles"):
                 for key, problem in unavailable.items():
                     st.error(f"{key} · {problem}")
+    auxiliary = []
+    if extras:
+        with st.expander("Additional ML evidence"):
+            for key, (path, meta) in extras.items():
+                label = "Anomaly ranks" if meta.get("score_kind") == "anomaly" else "Score single-packet flows"
+                if st.checkbox(label, key=f"auxiliary_{key}"):
+                    auxiliary.append(ModelRequest(key, path))
+            st.caption("Auxiliary scores appear separately from flow decisions. Anomaly ranks describe rarity against an IoT benign reference.")
     analyze_clicked = st.button("Analyze Capture", type="primary", width="stretch", icon=":material/play_arrow:",
                                 disabled=capture is None or not requested)
     enabled = detection_engines(bool(available))
     if analyze_clicked:
-        _run_capture(capture, requested, enabled)
+        _run_capture(capture, requested, enabled, auxiliary)
     if st.session_state["runs"]:
         st.subheader("Recent analyses")
         for run in st.session_state["runs"]:
@@ -218,7 +243,7 @@ def overview(evidence):
         )
 
 
-def _run_capture(capture, requests, signatures):
+def _run_capture(capture, requests, signatures, auxiliary):
     progress_status = st.status("Analyzing capture", expanded=True)
     progress_bar = progress_status.progress(0.0, text="Waiting for capture reader")
     names = {request.key: views.model_label(request.key) for request in requests}
@@ -231,7 +256,7 @@ def _run_capture(capture, requests, signatures):
 
     try:
         batch = analyze_models(capture, capture.name, requests, progress=on_bytes, stage=on_stage, loader=_load,
-                               signatures=signatures)
+                               signatures=signatures, auxiliary=auxiliary)
     except (ValueError, OSError) as error:
         LOGGER.warning("Capture analysis failed: %s", error)
         progress_status.update(label="Capture analysis failed", state="error", expanded=False)
@@ -254,12 +279,15 @@ def main():
     _sidebar(active)
     page = st.session_state["page"]
     evidence = _read_json(PAPER / "OPERATING_POINTS.json", {})
+    raw_ml = _read_json(PAPER / "RAW_ML_EVIDENCE.json", {})
     if page == "Overview":
-        overview(evidence)
+        overview(evidence, raw_ml)
     elif page == "Model performance":
         history = _read_json(PAPER / "EXPERIMENT_EVIDENCE.json", {})
         if evidence and history:
             views.performance(evidence, history, _read_json(PAPER / "CAPTURE_FOLLOWUP.json", {}))
+            if raw_ml:
+                views.raw_ml_performance(raw_ml, _read_json(PAPER / "RAW_ML_AUGMENTATION.json", {}))
         else:
             st.error("Published benchmark evidence is missing. Restore the research files.")
     elif active is None:

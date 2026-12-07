@@ -3,6 +3,7 @@
 import argparse
 import json
 from pathlib import Path
+import re
 from tempfile import TemporaryDirectory
 
 from playwright.sync_api import expect, sync_playwright
@@ -102,7 +103,7 @@ def run(url, capture, output, *, record=False, second=None):
                 button = page.get_by_role("button", name=name, exact=True)
                 button.click()
                 expect(button).to_have_attribute("aria-pressed", "true")
-                expect(page.get_by_text(f"{count} selected · 3 compatible models", exact=False)).to_be_visible()
+                expect(page.get_by_text(re.compile(rf"{count} selected · \d+ compatible models"))).to_be_visible()
             option(page, "Operating point", "Lower false positives")
             upload(page, second)
             expect(page.get_by_role("heading", name=capture.name, exact=True)).to_have_count(0)

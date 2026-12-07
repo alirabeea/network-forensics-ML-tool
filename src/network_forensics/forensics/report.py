@@ -66,6 +66,20 @@ def _signature_html(analysis):
     return heading + header + table
 
 
+def _auxiliary_html(summary):
+    auxiliary = summary.get("auxiliary", {})
+    if not auxiliary:
+        return ""
+    descriptions = {"packet_ml_score": "Single-packet classifier", "anomaly_rank": "Anomaly rank"}
+    rows = "".join(
+        f"<li>{descriptions[name]} assessed {entry['scored']:,} records, with "
+        f"{entry['flagged_for_review']:,} above its recorded threshold.</li>"
+        for name, entry in auxiliary.items()
+    )
+    return ("<h2>Additional ML evidence</h2>"
+            f"<ul>{rows}</ul><p>Record-level scores are in the flow CSV. Anomaly ranks measure rarity.</p>")
+
+
 def report_html(analysis):
     summary = analysis.summary
     flagged = analysis.flows.loc[analysis.flows["prediction"] == 1].nlargest(100, "model_score")
@@ -108,7 +122,7 @@ code{{font-size:.8em;overflow-wrap:anywhere}}
 <p>Model flags are hypotheses for investigator review. Scores rank flows and do not establish ground truth.</p>
 <dl>{meta}</dl><h2>Highest-scoring flagged flows ({len(flagged)} of {summary['suspicious']})</h2>
 <p>Inspect the original capture with the endpoint and time filter. Full results are available as CSV.</p>
-{evidence}{_signature_html(analysis)}</html>"""
+{evidence}{_auxiliary_html(summary)}{_signature_html(analysis)}</html>"""
 
 
 def export_payloads(analysis):

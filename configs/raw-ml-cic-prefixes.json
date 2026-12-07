@@ -1,0 +1,18 @@
+[
+  {
+    "day": "Wednesday",
+    "url": "https://huggingface.co/datasets/bencorn/CICIDS2017/resolve/811c007f08d693a8a8b4226c197c138391806ce6/pcaps/Wednesday-workingHours.pcap",
+    "end": 67108863,
+    "sha256": "c0c7d1a17e550ae92cc6408b11a00d35ef3566dd0a87207889707ef16840d636",
+    "raw_sha256": "78f201bae49f0915511a743370f8edb73315344ee1b45f0011e5296047662834",
+    "packets": 60272
+  },
+  {
+    "day": "Thursday",
+    "url": "https://huggingface.co/datasets/bencorn/CICIDS2017/resolve/811c007f08d693a8a8b4226c197c138391806ce6/pcaps/Thursday-WorkingHours.pcap",
+    "end": 67108863,
+    "sha256": "1837938040e297bbe0b39aac8b21d9804df7c7ec17e2423fc00fdc966e5a17b6",
+    "raw_sha256": "58976c440cf9a5201825757508b5184abac3e1f6804d8ec223209203ed14b3a5",
+    "packets": 77840
+  }
+]

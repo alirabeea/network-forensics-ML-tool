@@ -231,3 +231,18 @@ On December 6, 2026, the automated setup validated 53,670 Emerging Threats Open 
 | Synthetic UDP control | 1 | 0 | 0 |
 
 Every alert in the two HTTP controls was a TCP checksum diagnostic. The application retains these records for capture-quality review and excludes them from combined findings. Random Forest separately flagged one of the two flows in the first HTTP control. The DNS capture and a synthetic harmless UDP control on port 1434 produced zero signature alerts. These replays demonstrate evidence handling across captures. They provide no independent per-flow ground truth for set6 and do not estimate a false-positive rate. [Rules provenance and replay commands](https://github.com/alirabeea/network-forensics-ML-tool/blob/fix/ml-generalization/docs/SURICATA_VERIFICATION.md)
+
+<!-- pagebreak -->
+## Raw-capture machine learning follow-up
+
+We reconstructed raw flows in IoT-23v2 and joined publisher labels using a unique directional identity, packet counts and duration. The 45-input schema adds transport and bounded payload summaries, flag and header statistics, and prior flow activity. The fitted models use no addresses, ports, filenames or signature outputs as predictors. Five capture-group folds selected an IoT-23 Random Forest. The model reached 99.64% validation F1 and 0.43% validation false-positive rate. Development support was imbalanced across protocols, with just two malicious UDP and 63 benign TCP flows among 23,192 fitting examples.
+
+| Independent IoT-23 replay | Recall | False-positive rate | TN / FP / FN / TP |
+|---|---:|---:|---|
+| Original grouped boosting | 0.00086% | 0.29% | 3044 / 9 / 116557 / 1 |
+| New 45-input forest | 100% | 2.13% | 2988 / 65 / 0 / 116558 |
+| IoT-23-trained 21-input boosting | 99.999% | 2.03% | 2991 / 62 / 1 / 116557 |
+
+Every positive in this independent cohort comes from one Hajime horizontal scan. A nine-feature singleton-packet model detected this behavior, but all positive packet patterns recur in development at that feature resolution. The schema-disjoint packet evaluation contained only benign traffic. Routing the packet and flow classifiers did not improve the aggregate confusion counts. A benign-fit Isolation Forest produced a 13.49% false-positive rate at its review cutoff. Anomaly ranks remain separate from malicious classifications.
+
+Adding 702 matched benign Wednesday CIC-IDS2017 flows reduced false positives from 626 of 2,287 (27.37%) to two of 2,287 (0.087%) on a new Thursday benign excerpt. The original grouped CIC model produced zero flags there and had seen some Thursday tabular data during development. The Thursday subset supplies no independent estimate of attack recall. The earlier unaugmented forest flagged 15 of 38 set6 flows and three of the 14 original FTP-Patator attacks, with eight false positives among 105 benign flows in the latter slice. Slammer remained an ML miss. These observations support improved scan detection and benign adaptation without establishing transfer to unrelated malware. [Methods, artifacts and limitations](https://github.com/alirabeea/network-forensics-ML-tool/blob/fix/ml-generalization/docs/RAW_CAPTURE_ML.md)

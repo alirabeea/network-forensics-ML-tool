@@ -36,3 +36,14 @@ The README gives exact commands with data and artifact paths. Both captures are 
 | UI | Redesigned workspace with real progress, model selection and comparison, recent analysis isolation, interactive charting, filter and inspection workflows, and exports. See `presentation/assets/` and `scripts/record_demo.py`. | Complete for the tested local workflows. |
 | Minimize false positives | Validation-only policies, grouped holdout tradeoff, calibration diagnostics, and independent raw-slice check. Boosting had 23 FP and 174 FN at the lower-FPR policy, compared with 33 FP and 123 FN at its deployed default. | Evaluation complete. The joint validation target remains infeasible for the deployed grouped boosting model on this cohort. |
 | Evaluate model accuracy | Standard and grouped studies reproduced from archived scores, with class support, confusion counts, uncertainty, and an additional labeled paired capture slice. | Complete as a measured study. Broader generalization remains limited. Boosting missed all 14 original and 16 later paired FTP-Patator flows. |
+
+## Raw-capture ML follow-up
+
+| Goal | New evidence | Remaining limitation |
+| --- | --- | --- |
+| Classify different PCAPs | Seven flow models, singleton packet scores and anomaly ranks exercised on genuine captures. Original and enriched features were extracted in one pass. | New models missed Slammer by ML. The scan cohort cannot establish worm or broad malware detection. |
+| Functional UI | Model comparisons, optional packet and anomaly evidence, explicit hybrid counts and exported scores were exercised in Chromium. | Additional scores are investigative leads and require independent interpretation. |
+| Reduce false positives | The mixed forest reduced false positives from 626 to 2 among 2,287 held-out benign Thursday flows compared with the IoT-only forest. | The original grouped model gave zero on this cohort. The mixed forest still exceeded 1% FPR on the previously evaluated IoT cohort. |
+| Evaluate ML performance and generalization | Five capture-group folds, a stratified 80/20 experiment, independent IoT replay and paired CIC reference captures measured real scores and tradeoffs. | The independent IoT positives were all from one scan recording. Thursday added independent benign verification. |
+
+[Methods, capture counts, scores and reproducibility](RAW_CAPTURE_ML.md)

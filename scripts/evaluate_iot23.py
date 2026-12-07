@@ -22,7 +22,7 @@ def micros(text):
     return int(round(Decimal(text) * 1_000_000))
 
 
-def reference_rows(path):
+def reference_rows(path, *, benign_recording=False):
     records = []
     with path.open(encoding="utf-8") as source:
         for line in source:
@@ -32,7 +32,7 @@ def reference_rows(path):
                 continue
             fields = line.rstrip("\n").replace("   ", "\t").split("\t")
             row = dict(zip(names, fields, strict=True))
-            if row["proto"] not in {"tcp", "udp"}:
+            if row["proto"] not in {"tcp", "udp"} or row["orig_pkts"] == "-" or row["resp_pkts"] == "-":
                 continue
             forward, backward = int(row["orig_pkts"]), int(row["resp_pkts"])
             if row["duration"] == "-" and forward + backward != 1:
@@ -40,8 +40,21 @@ def reference_rows(path):
             duration = 0 if row["duration"] == "-" else micros(row["duration"])
             identity = [row["id.orig_h"], int(row["id.orig_p"]), row["id.resp_h"], int(row["id.resp_p"]),
                         row["proto"].upper(), micros(row["ts"])]
-            records.append([*identity, forward, backward, duration, row["label"], row["detailed-label"]])
+            label = row.get("label", "Benign" if benign_recording else None)
+            records.append([*identity, forward, backward, duration, label, row.get("detailed-label", "-")])
     return pd.DataFrame(records, columns=[*IDENTITY, *STRUCTURE, "reference_duration", "label", "detail"])
+
+
+def match_reference(flows, reference):
+    matched = flows.drop_duplicates(IDENTITY, keep=False).merge(
+        reference.drop_duplicates(IDENTITY, keep=False), on=IDENTITY, suffixes=("", "_reference"),
+        validate="one_to_one",
+    )
+    keep = matched["label"].isin(["Benign", "Malicious"])
+    for name in STRUCTURE:
+        keep &= matched[name].eq(matched[f"{name}_reference"])
+    keep &= matched["flow_duration"].sub(matched["reference_duration"]).abs().le(1)
+    return matched.loc[keep].reset_index(drop=True)
 
 
 def main():
@@ -60,15 +73,7 @@ def main():
     reference = reference_rows(args.labels)
     flows = extracted.flows
     # Exact directional key and microsecond start must be unique on both sides.
-    matched = flows.drop_duplicates(IDENTITY, keep=False).merge(
-        reference.drop_duplicates(IDENTITY, keep=False), on=IDENTITY, suffixes=("", "_reference"),
-        validate="one_to_one",
-    )
-    keep = matched["label"].isin(["Benign", "Malicious"])
-    for name in STRUCTURE:
-        keep &= matched[name].eq(matched[f"{name}_reference"])
-    keep &= matched["flow_duration"].sub(matched["reference_duration"]).abs().le(1)
-    matched = matched.loc[keep].reset_index(drop=True)
+    matched = match_reference(flows, reference)
     if matched.empty:
         raise ValueError("No unambiguous structurally matched expert-labeled TCP/UDP flows.")
     target = matched["label"].eq("Malicious").to_numpy(dtype=int)
