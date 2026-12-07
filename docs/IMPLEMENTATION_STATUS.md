@@ -46,3 +46,7 @@ The full suite passed 35 tests, including five genuine capture integrations. Chr
 ## Capture-day follow-up
 
 The recording-day training experiment and external replay are implemented. No candidate met the capture-day validation release gate. Setup now provisions and validates ET Open automatically on macOS. The dashboard and exports record signature evidence and combined findings with checksum diagnostics retained separately. See the [automated setup replay](SURICATA_VERIFICATION.md) and [earlier evaluation and limitations](GENERALIZATION.md).
+
+## Final optimization review
+
+Model Performance and the search dashboard report labeled results, real trials, score curves, matrix orientation and abstentions. The research candidate loads from five additional pinned bundles and can be replayed offline. Fresh capture results exposed severe false-alert behavior for both ensembles in Kenjiro, while Monday favored the deployed policy. The candidate is available for study. A generalizable ML improvement remains open. [Final verification and diagnostics](FINAL_OPTIMIZATION.md)

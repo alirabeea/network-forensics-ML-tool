@@ -58,6 +58,11 @@
 .stPlotlyChart { border-radius: .55rem; }
 [data-testid="stDataFrame"] { border-radius: .65rem; overflow: hidden; }
 [data-testid="stTabs"] [role="tab"] { font-weight: 650; }
+.st-key-perf_banner { background: linear-gradient(120deg, #162635, #111e2e 72%); }
+.st-key-perf_metrics [data-testid="stHorizontalBlock"] { flex-wrap: wrap; gap: .65rem; }
+.st-key-perf_metrics [data-testid="stColumn"] { min-width: 8rem; flex: 1 1 8rem; }
+.st-key-performance_section [role="radiogroup"],
+.st-key-search_visual [role="radiogroup"] { flex-wrap: wrap; }
 .st-key-upload_panel, .st-key-model_panel, .st-key-explorer_controls { transition: border-color .18s ease; }
 .st-key-upload_panel:hover, .st-key-model_panel:hover { border-color: #426275; }
 @media (max-width: 900px) {

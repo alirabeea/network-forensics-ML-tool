@@ -260,3 +260,32 @@ We compared hard voting, validation-weighted voting, calibrated probability aver
 | Stacking | 90.97% | 94.45% | 0.995% |
 
 We froze the policy before scoring labeled Okiru and Somfy captures. After removing 4,198 full-schema rounded recurrences with development, the evaluation retained 115,354 positives from a single Okiru recording and 55 benign flows. The ensemble and two individual classifiers classified all retained rows correctly. The isolated recording and small benign denominator limit transfer and false-positive claims. On the previously inspected Hajime cohort the ensemble achieved 100% recall with 2.06% false positives. It missed all 30 paired FTP-Patator attacks and generated no ML flags on Slammer or set6. The combined scanner attributed one Slammer flow and 17 set6 flows to signature evidence. [Methods and reproducible evidence](https://github.com/alirabeea/network-forensics-ML-tool/blob/fix/ml-generalization/docs/ENSEMBLE.md)
+
+<!-- pagebreak -->
+
+## Final optimization and independent evaluation
+
+We froze a new weighted voting candidate after 74 configurations across grouped and stratified folds, supervised and anomaly models, and fusion strategies. The grouped development cohort comprised 26,188 IoT-23 and strictly matched CIC flows. It contained 8,918 malicious flows, only two malicious UDP examples, and no FTP-Patator examples. We removed rounded feature matches from each grouped fitting fold when validation contained an equivalent vector. The separate conventional 80/20 partition retained 3,309 overlapping held-out rows. Its measurements quantify the sensitivity of row-level evaluation to repetitions.
+
+The strongest grouped individual flow model was Logistic Regression at 96.686% F1. The weighted vote reached 96.691% F1, 99.944% recall, and 3.503% false-positive rate. The candidate combined three thresholded flow classifiers using weights derived from their observed validation F1. The packet classifier and anomaly ranker provided separate evidence. All three validation profile definitions selected the same attainable candidate decision threshold. The 1% false-positive and 95% recall objectives were infeasible together for this search.
+
+| Evaluation | True positive | False positive | True negative | False negative |
+| --- | ---: | ---: | ---: | ---: |
+| Independent IoT-23, both ensembles | 116,040 | 2,981 | 58 | 0 |
+| CIC Monday, release | 0 | 49 | 6,631 | 0 |
+| CIC Monday, optimized | 0 | 251 | 6,429 | 0 |
+| CIC Tuesday FTP pair cohorts, optimized | 0 | 3 | 241 | 30 |
+
+The independent IoT-23v2 holdout combined a Kenjiro capture prefix and a Somfy honeypot recording. Both ensembles achieved 98.73% F1 while incorrectly flagging 98.09% of benign flows. Class imbalance explains why F1 and the confusion counts tell different stories. Kenjiro contained 2,989 labeled benign flows, and 2,981 were flagged. None of 50 benign Somfy flows was flagged. This contrast demonstrates capture-dependent behavior. It does not establish an operating point suitable for arbitrary traffic. Findings on older independent captures remain in the original results.
+
+![Figure 12. Exact independent confusion counts. The shading represents each actual class row.](figures/optimization/independent-confusion.png)
+
+<!-- pagebreak -->
+
+## Diagnostics and research dashboard
+
+Slammer's singleton UDP flow had missing time-normalized rates and a payload length outside the specialist's development range. Both ensembles returned a zero vote. Suricata independently found the flow. On set6 the candidate raised nine ML-only flags, while signature rules flagged 17 other flows. Per-flow labels are unavailable, and the nine flags cannot be counted as verified true positives. In the two FTP-Patator cohorts, optimized boosting voted positive on seven attacks but also on thirty benign flows. Its other optimized ensemble members did not vote positive on the thirty paired attacks. Feature parity and finite projected values on the FTP pairs support these observations. They do not establish that any isolated feature caused the errors.
+
+The new Model Performance view exposes grouped and independent results, threshold curves, false-negative counts by labeled cohort, and measured search trials. Trial heatmaps preserve missing combinations. The user can inspect the candidate without changing the scanner's automatic default. The release ensemble remained the deployment choice because the candidate increased false alerts in the CIC Monday replay and provided no benefit on the fresh holdout. Establishing broad generalization will require independent labeled TCP and UDP attacks and benign traffic from additional network environments.
+
+![Figure 13. Random Forest grouped search showing only measured parameters, validation tradeoffs, and variation by fold.](figures/optimization/random-forest-search.png)

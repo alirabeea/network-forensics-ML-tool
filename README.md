@@ -23,6 +23,10 @@ Setup requires Python 3.11 or newer and internet access for initial dependencies
 ./scripts/start.sh
 ```
 
+Open **Model Performance** to compare labeled cohorts, check confusion counts, and inspect the 74 observed optimization trials. Its datasets and operating-profile controls are in **Evaluation Details**. Ordinary scans continue to use the release ensemble. The optimization candidate is available in **Advanced Settings** for research comparison. [Final optimization findings and reproduction](docs/FINAL_OPTIMIZATION.md)
+
+If port 8501 is occupied, use `STREAMLIT_SERVER_PORT=8502 ./scripts/start.sh`.
+
 Open the loopback URL shown by Streamlit. Upload a PCAP or PCAPNG on **Scan** and click **Analyze Capture**. **Results** summarizes deduplicated flags from the automatic ML ensemble and Suricata. **Investigate** shows the connections, evidence, and Wireshark filters. **Reports** provides HTML, JSON, and CSV exports.
 
 The recommended scan uses three trained flow classifiers with a frozen validation-selected weighted vote. Packet classification and anomaly ranks appear under supporting evidence. Manual model selection, operating points, engine paths, and capture limits are inside **Advanced Settings**. Research metrics and provenance live under **Technical Details**. [Methods, independent evaluation, and reproduction commands](docs/ENSEMBLE.md)

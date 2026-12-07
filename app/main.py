@@ -7,12 +7,13 @@ from pathlib import Path
 
 import streamlit as st
 
-from app import scan_views, views
+from app import model_performance, scan_views, views
+from network_forensics.evaluation.performance import PROFILE_NAMES
 from network_forensics.extraction.flows import Limits, MAX_BYTES, MAX_FLOWS, MAX_PACKETS
 from network_forensics.forensics.scan import scan_capture
 from network_forensics.forensics import suricata_config as signatures
 from network_forensics.inference.analysis import ModelRequest
-from network_forensics.inference.ensemble import COMPONENTS, load_policy, required_components
+from network_forensics.inference.ensemble import load_policy, policy_components, required_components
 from network_forensics.models.artifacts import load_model, read_metadata
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -20,7 +21,8 @@ MODELS = Path(os.environ.get("CS565_MODELS", ROOT / "models/release")).expanduse
 PAPER = ROOT / "reports/paper"
 LOGGER = logging.getLogger(__name__)
 PAGES = {"Scan": ":material/radar:", "Results": ":material/monitoring:",
-         "Investigate": ":material/search:", "Reports": ":material/description:"}
+         "Investigate": ":material/search:", "Model Performance": ":material/analytics:",
+         "Reports": ":material/description:"}
 LABELS = {
     "Reading capture": "Reading capture",
     "Reconstructing flows": "Extracting network activity",
@@ -84,6 +86,8 @@ def reset_settings():
         "setting_override": False,
         "setting_limits": False,
         "setting_logs": False,
+        "setting_profile": "Balanced",
+        "setting_policy": "Release ensemble",
     })
 
 
@@ -124,6 +128,7 @@ def validated_points(catalog, keys):
 
 
 def options(policy, policy_error, catalog, unavailable, detection):
+    applied_policy = policy
     with st.expander("Advanced Settings"):
         st.button("Restore Recommended Defaults", on_click=reset_settings, key="reset_settings")
         mode = st.radio("Detection mode", ["Recommended automatic ensemble", "Manual model comparison"],
@@ -133,15 +138,34 @@ def options(policy, policy_error, catalog, unavailable, detection):
         use_anomaly = st.checkbox("Anomaly ranking", True, key="setting_anomaly",
                                   help="Rare behavior appears as supporting evidence.")
         if mode == "Recommended automatic ensemble":
+            if (MODELS / "ensemble-optimized.json").is_file():
+                selected_policy = st.selectbox("Ensemble configuration", ("Release ensemble", "Optimization research candidate"),
+                                               key="setting_policy")
+                if selected_policy == "Optimization research candidate":
+                    try:
+                        policy = load_policy(MODELS, filename="ensemble-optimized.json")
+                        applied_policy = policy
+                    except ValueError as error:
+                        policy, applied_policy, policy_error = None, None, str(error)
+                    st.warning("This candidate produced more false alerts on the CIC Monday replay. Use it for comparison.")
+            components = policy_components(policy)
             if policy:
                 st.caption(f"Validated policy · {policy['name'].replace('_', ' ')}")
-                st.json({key: policy[key] for key in ("branches", "threshold", "validation")}, expanded=False)
+                if policy.get("profiles"):
+                    profile = st.selectbox("Operating profile", PROFILE_NAMES, key="setting_profile")
+                    point = policy["profiles"][profile]
+                    st.caption(point["rationale"])
+                    if not point["constraint_met"]:
+                        st.caption("The development data did not support the target constraints. This profile uses the recorded fallback.")
+                    applied_policy = {**policy, "profile": profile, "threshold": point["threshold"]}
+                st.json({key: applied_policy[key] for key in ("branches", "threshold", "validation")}, expanded=False)
             else:
                 st.warning(policy_error)
-            flow_keys = [COMPONENTS[key] for key in COMPONENTS if policy and key in required_components(policy)
+            flow_keys = [components[key] for key in components if policy and key in required_components(policy)
                          and key not in {"packet", "anomaly"}]
             preset, threshold, manual_mode = "Validated default", None, "recommended"
         else:
+            components = policy_components(policy)
             supervised = [name for name, meta in catalog.items()
                           if meta.get("feature_schema") != "singleton-packet" and meta.get("score_kind") != "anomaly"]
             flow_keys = st.multiselect("Flow classifiers", supervised, default=supervised[:1], key="setting_flow",
@@ -189,11 +213,11 @@ def options(policy, policy_error, catalog, unavailable, detection):
     requests = [ModelRequest(key, MODELS / (key + ".joblib"), thresholds.get(key, threshold), preset)
                 for key in flow_keys]
     auxiliary = [
-        ModelRequest(COMPONENTS[key], MODELS / (COMPONENTS[key] + ".joblib"))
+        ModelRequest(components[key], MODELS / (components[key] + ".joblib"))
         for key, enabled in (("packet", use_packet), ("anomaly", use_anomaly))
-        if enabled and (manual_mode == "recommended" or COMPONENTS[key] in catalog)
+        if enabled and key in components and (manual_mode == "recommended" or components[key] in catalog)
     ]
-    return requests, auxiliary, detection, run_signatures, limits, manual_mode, diagnostics
+    return requests, auxiliary, detection, run_signatures, limits, manual_mode, diagnostics, applied_policy
 
 
 def scan_page():
@@ -215,11 +239,13 @@ def scan_page():
         notice = st.empty()
         clicked = st.button("Analyze Capture", icon=":material/play_arrow:", type="primary",
                             disabled=capture is None, width="stretch")
-    requests, auxiliary, detection, signatures_on, limits, mode, diagnostics = options(
+    requests, auxiliary, detection, signatures_on, limits, mode, diagnostics, policy = options(
         policy, policy_error, catalog, unavailable, detection)
     if mode == "recommended":
-        has_ml = bool(policy and all(catalog.get(COMPONENTS[key], {}).get("sha256") == policy["artifacts"][key]
-                                     for key in required_components(policy)))
+        configured = {request.key for request in (*requests, *auxiliary)}
+        has_ml = bool(policy and all(
+            identity in configured and catalog.get(identity, {}).get("sha256") == policy["artifacts"][key]
+            for key, identity in policy_components(policy).items() if key in required_components(policy)))
     else:
         has_ml = bool(requests)
     if has_ml and signatures_on and detection.ready:
@@ -282,6 +308,8 @@ def main():
     page = st.session_state["page"]
     if page == "Scan":
         scan_page()
+    elif page == "Model Performance":
+        model_performance.render(PAPER, MODELS)
     elif active is None:
         views.heading(page, "Upload and analyze a capture to continue.")
         st.button("Go to Scan", on_click=navigate, args=("Scan",))

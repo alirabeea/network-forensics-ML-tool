@@ -12,7 +12,7 @@ import pandas as pd
 from network_forensics.forensics.report import wireshark_filter
 from network_forensics.forensics.signatures import checksum_diagnostic
 from network_forensics.inference.analysis import analyze_models
-from network_forensics.inference.ensemble import COMPONENTS, score_policy
+from network_forensics.inference.ensemble import policy_components, score_policy
 from network_forensics.models.artifacts import load_model
 
 ML_ONLY = "ML only"
@@ -35,12 +35,13 @@ class Scan:
 def scan_capture(source, filename, requests, *, policy=None, mode="recommended", stage=None, **kwargs):
     started = perf_counter()
     loader = kwargs.pop("loader", load_model)
+    components = policy_components(policy)
 
     def checked_loader(path):
         model, metadata = loader(path)
         if mode == "recommended" and policy:
             identity = f"{path.parent.name}/{path.stem}"
-            key = next((key for key, artifact in COMPONENTS.items() if artifact == identity), None)
+            key = next((key for key, artifact in components.items() if artifact == identity), None)
             if key and (metadata["sha256"] != policy["artifacts"][key] or
                         identity != f"{metadata['protocol']}/{metadata['model']}"):
                 raise ValueError("Bundle does not match the validated policy digest.")
@@ -52,7 +53,7 @@ def scan_capture(source, filename, requests, *, policy=None, mode="recommended",
     scores = {}
     singleton = (batch.flows["total_fwd_packets"] + batch.flows["total_backward_packets"]).eq(1).to_numpy()
     if mode == "recommended":
-        for key, identity in COMPONENTS.items():
+        for key, identity in components.items():
             entry = batch.models.get(identity)
             if entry is not None:
                 scores[key] = entry.scores

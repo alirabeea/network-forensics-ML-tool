@@ -10,15 +10,25 @@ def ratio(a, b):
 
 def score_metrics(y, scores, threshold):
     y, scores = np.asarray(y), np.asarray(scores)
+    if y.ndim != 1 or scores.shape != y.shape or not np.isin(y, [0, 1]).all():
+        raise ValueError("Expected aligned one-dimensional scores and binary labels.")
+    covered = np.isfinite(scores)
+    total = len(y)
+    y, scores = y[covered], scores[covered]
     tn, fp, fn, tp = confusion_matrix(y, scores >= threshold, labels=[0, 1]).ravel() if len(y) else (0, 0, 0, 0)
     two_classes = np.unique(y).size == 2
+    recall, specificity = ratio(tp, tp + fn), ratio(tn, tn + fp)
+    mcc_denominator = np.sqrt(float(tp + fp) * (tp + fn) * (tn + fp) * (tn + fn))
     return {
         "threshold": float(threshold), "n": int(len(y)),
+        "total": total, "abstained": total - len(y), "coverage": ratio(len(y), total),
         "tn": int(tn), "fp": int(fp), "fn": int(fn), "tp": int(tp),
         "accuracy": ratio(tp + tn, len(y)), "precision": ratio(tp, tp + fp),
-        "recall": ratio(tp, tp + fn), "f1": ratio(2 * tp, 2 * tp + fp + fn),
+        "recall": recall, "f1": ratio(2 * tp, 2 * tp + fp + fn),
         "f2": ratio(5 * tp, 5 * tp + fp + 4 * fn),
         "fpr": ratio(fp, fp + tn), "fnr": ratio(fn, fn + tp),
+        "specificity": specificity, "balanced_accuracy": (recall + specificity) / 2 if two_classes else None,
+        "mcc": ratio(float(tp) * tn - float(fp) * fn, mcc_denominator),
         "average_precision": float(average_precision_score(y, scores)) if two_classes else None,
         "roc_auc": float(roc_auc_score(y, scores)) if two_classes else None,
     }

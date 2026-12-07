@@ -50,3 +50,11 @@ In **Model performance**, open **Independent IoT-23 ML replay**. Clarify that al
 Start with `./scripts/start.sh`. Open **Scan**, upload the capture, and click **Analyze Capture**. On **Results**, read the ML-only, signature-only and overlap counts. Open one finding for the Wireshark filter and supporting evidence. Export the consolidated HTML and CSV under **Reports**. Open **Technical Details** only when explaining the weighted vote and research comparison.
 
 For Slammer, report zero ensemble flags, two genuine signature alerts, and one unique flow finding. For set6, report zero ensemble flags and 17 signature-only flows. In the separate untouched Okiru and Somfy study, the ensemble caught all 115,354 paired positives with zero flags among the 55 benign flows. Point out that the attack examples are from one recording and two individual models tied the ensemble. [Ensemble evidence](../docs/ENSEMBLE.md)
+
+## Final optimization follow-up
+
+Open **Model Performance** after the capture demonstration. Show the independent Kenjiro and Somfy evaluation. Read the false-positive card and the confusion matrix together. For both ensembles, 116,040 labeled malicious flows were flagged and 2,981 of 3,039 labeled benign flows were also flagged. The high F1 is specific to a cohort dominated by attacks. Open **Attack Performance** and choose **Capture environment** to compare the two recordings.
+
+In **Hyperparameter Optimization**, select Random Forest, change the X-axis to `n_estimators`, and view the F1 and false-positive tradeoff before opening the heatmap. Explain that blank cells are untested and that fold selection precedes holdout evaluation. Point out that the candidate increased false alerts on CIC Monday and still missed all 30 FTP-Patator flows. The release remains the scan default. If showing candidate scan settings, restore the recommended defaults before the next demonstration.
+
+Describe the Slammer result with the two engines separately. The ML vote did not flag it, and Suricata produced two alerts for one connection. On set6 the candidate added nine ML-only flagged flows. There is no independent per-flow truth for those nine. Open the report downloads and show how an investigator can review those leads alongside the signature evidence.

@@ -76,6 +76,8 @@ def render(source, destination):
                 weights = [2.1, 0.8, 1.15, 1.55]
             elif cells[0][0] == "Capture-group development":
                 weights = [2.3, 0.8, 0.75, 1.2]
+            elif cells[0][0] == "Evaluation" and cells[0][1] == "True positive":
+                weights = [2.8, 1, 1, 1, 1]
             table = Table(body, colWidths=[490 * w / sum(weights) for w in weights], repeatRows=1, hAlign="LEFT")
             table.setStyle(TableStyle([
                 ("BACKGROUND", (0, 0), (-1, 0), INK),
@@ -86,7 +88,8 @@ def render(source, destination):
             story.extend((table, Spacer(1, 9)))
         elif image := re.fullmatch(r"!\[(.+?)\]\((.+?)\)", line):
             caption, path = image.groups()
-            picture = Image(source.parent / path, width=430, height=234, kind="proportional")
+            maximum_height = 150 if path == "figures/optimization/independent-confusion.png" else 234
+            picture = Image(source.parent / path, width=430, height=maximum_height, kind="proportional")
             picture.hAlign = "CENTER"
             story.extend((picture, Paragraph(inline(caption), styles["Caption"])))
         else:

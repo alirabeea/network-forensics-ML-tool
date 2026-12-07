@@ -1,0 +1,159 @@
+"""Verify the research dashboard and default scanner in a running Chromium browser."""
+
+import argparse
+import json
+from pathlib import Path
+
+from playwright.sync_api import expect, sync_playwright
+
+from record_demo import download, navigate, upload, valid_report, verify_empty
+
+
+def option(page, label, name):
+    field = page.get_by_role("combobox", name=label, exact=True)
+    if field.input_value() == name:
+        return
+    field.evaluate("element => element.scrollIntoView({block: 'center'})")
+    field.click()
+    field.fill(name)
+    choice = page.get_by_role("option", name=name, exact=True)
+    expect(choice).to_be_visible()
+    choice.click()
+    expect(field).to_have_value(name)
+    expect(page.get_by_role("listbox")).to_have_count(0)
+
+
+def screenshot(page, output, filename):
+    expect(page.get_by_test_id("stException")).to_have_count(0)
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+    if filename in {"hyperparameter-xy", "hyperparameter-heatmap", "thresholds", "attack-performance"}:
+        page.locator(".js-plotly-plot").first.scroll_into_view_if_needed()
+    page.screenshot(path=str(output / (filename + ".png")))
+
+
+def show(page, label, charts=1):
+    page.get_by_text(label, exact=True).click()
+    expect(page.get_by_role("radio", name=label, exact=True)).to_be_checked()
+    if charts:
+        expect(page.locator(".js-plotly-plot").nth(charts - 1)).to_be_visible()
+    expect(page.get_by_test_id("stException")).to_have_count(0)
+
+
+def verify(url, capture, second, output):
+    output.mkdir(parents=True, exist_ok=True)
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        desktop = browser.new_page(accept_downloads=True, viewport={"width": 1440, "height": 1024})
+        desktop.set_default_timeout(35_000)
+        errors = []
+        desktop.on("pageerror", lambda error: errors.append(str(error)))
+        desktop.goto(url)
+        expect(desktop.get_by_role("heading", name="Scan network traffic")).to_be_visible()
+        assert desktop.get_by_text("Advanced Settings", exact=True).locator("..").get_attribute("open") is None
+        screenshot(desktop, output, "scan")
+        upload(desktop, capture)
+        screenshot(desktop, output, "results")
+        first = valid_report(desktop, output, capture.name)
+        navigate(desktop, "Model Performance")
+        expect(desktop.get_by_role("heading", name="Model Performance")).to_be_visible()
+        expect(desktop.get_by_text("Accuracy", exact=True).first).to_be_visible()
+        expect(desktop.locator(".js-plotly-plot").nth(2)).to_be_visible()
+        screenshot(desktop, output, "overview")
+        show(desktop, "Model Comparison")
+        screenshot(desktop, output, "comparison")
+        assert "coverage" in download(desktop, "Download model comparison CSV", output).read_text().splitlines()[0]
+        show(desktop, "Confusion Matrices", charts=2)
+        assert "Actual benign" in desktop.locator(".js-plotly-plot").first.inner_text()
+        assert "Predicted malicious" in desktop.locator(".js-plotly-plot").first.inner_text()
+        desktop.get_by_text("Row percentages", exact=True).click()
+        screenshot(desktop, output, "confusion")
+        show(desktop, "Detection Curves")
+        screenshot(desktop, output, "precision-recall")
+        option(desktop, "Detection chart", "ROC")
+        screenshot(desktop, output, "roc")
+        option(desktop, "Detection chart", "Threshold tradeoffs")
+        screenshot(desktop, output, "thresholds")
+        show(desktop, "Attack Performance", charts=2)
+        screenshot(desktop, output, "attack-performance")
+        show(desktop, "Hyperparameter Optimization")
+        screenshot(desktop, output, "optimization")
+        option(desktop, "Optimization model", "Random Forest")
+        expect(desktop.get_by_text("grouped-forest-04 · Recall", exact=False)).to_be_visible()
+        option(desktop, "X-axis hyperparameter", "n_estimators")
+        expect(desktop.locator(".xtitle").first).to_have_text("n_estimators")
+        option(desktop, "Y-axis metric", "Recall")
+        expect(desktop.locator(".ytitle").first).to_have_text("Recall")
+        screenshot(desktop, output, "hyperparameter-xy")
+        show(desktop, "Two-parameter heatmap")
+        option(desktop, "Horizontal parameter", "n_estimators")
+        expect(desktop.locator(".xtitle").first).to_have_text("n_estimators")
+        option(desktop, "Vertical parameter", "max_depth")
+        expect(desktop.locator(".ytitle").first).to_have_text("max_depth")
+        screenshot(desktop, output, "hyperparameter-heatmap")
+        cells = json.loads(download(desktop, "Download heatmap cell data", output).read_text())
+        assert any(row["count"] > 0 for row in cells)
+        assert any(row["count"] == 0 and row["mean"] is None for row in cells)
+        desktop.get_by_text("Filter tested configurations", exact=True).click()
+        parameters = desktop.get_by_role("radiogroup", name="Filter by hyperparameter")
+        parameters.get_by_text("n_estimators", exact=True).click()
+        filter_value = desktop.get_by_role("radiogroup", name="Filter value")
+        filter_value.get_by_text("60", exact=True).click()
+        expect(filter_value.get_by_role("radio", name="60", exact=True)).to_be_checked()
+        expect(desktop.locator(".xtick").first).to_have_text("60")
+        desktop.get_by_text("Filter tested configurations", exact=True).click()
+        filtered = json.loads(download(desktop, "Download heatmap cell data", output).read_text())
+        assert {row["x"] for row in filtered} == {"60"}
+        show(desktop, "Validation tradeoffs")
+        expect(desktop.locator(".xtitle").first).to_have_text("False-positive rate")
+        show(desktop, "Parallel coordinates")
+        expect(desktop.locator(".parcoords")).to_be_visible()
+        show(desktop, "Training vs validation")
+        show(desktop, "Search history")
+        show(desktop, "Trial table", charts=0)
+        expect(desktop.locator('[data-testid="stDataFrame"]:visible').first).to_be_visible()
+        trials = json.loads(download(desktop, "Full trials and folds JSON", output).read_text())
+        assert len(trials) > 1 and sum(row["selected"] for row in trials) == 1
+        assert all(len(row["folds"]) == 5 for row in trials if row["status"] == "complete")
+        desktop.get_by_text("Evaluation Details", exact=True).click()
+        option(desktop, "Evaluation dataset and protocol", "Tuesday-bounded.pcapng · Previously examined cross-dataset diagnostic replay")
+        expect(desktop.get_by_text("Tuesday-bounded.pcapng · Previously examined cross-dataset diagnostic replay · 119 labeled flows",
+                                   exact=True)).to_be_visible()
+        option(desktop, "Primary model", "Optimized Histogram Gradient Boosting")
+        assert json.loads(download(desktop, "Download evaluation JSON", output).read_text())["rows"] == 119
+        desktop.get_by_text("Evaluation Details", exact=True).click()
+        show(desktop, "Training and Generalization")
+        show(desktop, "Efficiency and Explainability")
+        show(desktop, "Dataset Analysis")
+        navigate(desktop, "Scan")
+        desktop.get_by_text("Advanced Settings", exact=True).click()
+        option(desktop, "Ensemble configuration", "Optimization research candidate")
+        expect(desktop.get_by_role("combobox", name="Operating profile")).to_have_value("Balanced")
+        upload(desktop, second)
+        replay = valid_report(desktop, output, second.name)
+        assert replay["capture_sha256"] != first["capture_sha256"]
+        assert replay["ensemble"]["name"] == "weighted_vote" and replay["ensemble"]["profile"] == "Balanced"
+        assert replay["ml_assessed_flows"] > 0
+        navigate(desktop, "Scan")
+        verify_empty(desktop)
+        mobile = browser.new_page(viewport={"width": 430, "height": 932}, is_mobile=True, has_touch=True)
+        mobile.goto(url)
+        expect(mobile.get_by_role("heading", name="Scan network traffic")).to_be_visible()
+        show_sidebar = mobile.get_by_test_id("stExpandSidebarButton")
+        if show_sidebar.is_visible():
+            show_sidebar.click()
+        navigate(mobile, "Model Performance")
+        expect(mobile.locator(".js-plotly-plot").first).to_be_visible()
+        screenshot(mobile, output, "mobile-performance")
+        assert not errors, errors
+        browser.close()
+    print(f"Verified research sections, exports and repeated uploads using {capture.name} and {second.name}.")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--url", default="http://127.0.0.1:8501")
+    parser.add_argument("--capture", type=Path, required=True)
+    parser.add_argument("--second", type=Path, required=True)
+    parser.add_argument("--output", type=Path, default=Path(".runtime/performance-browser"))
+    args = parser.parse_args()
+    verify(args.url, args.capture, args.second, args.output)

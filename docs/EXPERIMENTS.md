@@ -49,3 +49,7 @@ The IoT-23v2 study has a conventional row-stratified 80/20 comparison and a sepa
 ## Default ensemble comparison
 
 The unified scanner's policy was selected with nested capture-group development scores and then evaluated on two untouched IoT-23v2 recordings. The study compares hard and weighted voting, calibrated soft voting, stacking, singleton routing and anomaly input. The weighted vote slightly improved development F1 over the strongest comparable individual classifier. The independent cohort yielded a tie between the ensemble and two individuals, with limited benign support. [Protocol, observed results and tradeoffs](ENSEMBLE.md)
+
+## Final optimization run
+
+The new run compares seventy-four actual grouped, stratified and fusion configurations. Models and thresholds are selected before untouched evaluation. The candidate's apparent gain in high-recall grouped validation did not hold across environments. On the new IoT-23 holdout, both ensembles made the same decisions, with 98.09% FPR. The candidate raised Monday FPR and still missed all 30 FTP-Patator flows. The release stays recommended. [Protocol, comparisons and commands](FINAL_OPTIMIZATION.md) [Frozen evidence and curves](../reports/paper/FINAL_EVALUATION.json)

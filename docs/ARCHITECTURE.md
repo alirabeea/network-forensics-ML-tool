@@ -46,3 +46,9 @@ The optional singleton classifier emits a packet score only when a flow consists
 ## Unified scan
 
 Scan navigation consists of **Scan**, **Results**, **Investigate** and **Reports**. Recommended mode loads the checksum-pinned JSON ensemble policy and uses the same packet pass for all applicable ML features. A separate Suricata scan supplies signature evidence. The forensic layer correlates and deduplicates both streams and exposes component abstentions, per-flow source, separate unmatched-packet findings, and denominator coverage consistently across UI and exports. Manual combinations and benchmarking are secondary views. [Policy and validation](ENSEMBLE.md)
+
+## Model Performance
+
+The dashboard reads versioned `FINAL_EVALUATION.json` and `FINAL_TRIALS.json` through the evaluation loader. It checks cohort orientation and counts, coverage, trial identities, selected ranks and policy provenance. A mismatched local model directory retains historical results with a visible warning. Streamlit caches by file revision. Saved precision–recall and ROC coordinates derive from labeled predictions. The trial views render measured scatter points and leave unobserved heatmap cells blank.
+
+The optimized policy specifies digest-pinned aliases, component voting thresholds and validation profiles. Scan can explicitly load that research policy without replacing the release policy. The singleton and anomaly models provide supporting scores and abstain outside their scope. Signature output remains independent. [Optimization methods and outcomes](FINAL_OPTIMIZATION.md)

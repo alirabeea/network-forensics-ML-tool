@@ -1,0 +1,773 @@
+{
+  "slammer.pcap": {
+    "sha256": "8cfffbc7799d9ac9c3d93e194e246ca539e0a26790bebde82290aec413e51dd7",
+    "flows": 1,
+    "scope": "All extracted flows",
+    "rows_in_scope": 1,
+    "models": {
+      "release/lr": {
+        "covered": 1,
+        "min": 4.142541091255628e-06,
+        "median": 4.142541091255628e-06,
+        "max": 4.142541091255628e-06,
+        "threshold": 0.3134635571812659,
+        "flags": 0,
+        "artifact": "d63988ed23f37dcd39c5b46467456d958c1a43a94ea80fc3190b706097ddee44",
+        "schema": "raw-pcap-v2",
+        "score_kind": "supervised"
+      },
+      "release/forest": {
+        "covered": 1,
+        "min": 1.7358448881940934e-05,
+        "median": 1.7358448881940934e-05,
+        "max": 1.7358448881940934e-05,
+        "threshold": 0.3270213293650794,
+        "flags": 0,
+        "artifact": "bf86b601dada2c8f2f900ce49d5f58c763124750823fded794c3ef6b17b0ea3e",
+        "schema": "raw-pcap-v2",
+        "score_kind": "supervised"
+      },
+      "release/boost": {
+        "covered": 1,
+        "min": 0.0004336185446229432,
+        "median": 0.0004336185446229432,
+        "max": 0.0004336185446229432,
+        "threshold": 0.05203857197759844,
+        "flags": 0,
+        "artifact": "770587f3f4196b7e4d8c03d2ae259bc7b01dac3808fed26f42045dd0b8245918",
+        "schema": "raw-pcap-v2",
+        "score_kind": "supervised"
+      },
+      "release/packet": {
+        "covered": 1,
+        "min": 0.00021846464061225435,
+        "median": 0.00021846464061225435,
+        "max": 0.00021846464061225435,
+        "threshold": 0.43085335172808636,
+        "flags": 0,
+        "artifact": "f0173bf759b86e971e584d9b41ce6cf60d41fb7da3440e252096e86ea7d67ee1",
+        "schema": "singleton-packet",
+        "score_kind": "supervised"
+      },
+      "release/anomaly": {
+        "covered": 1,
+        "min": 0.8847635726795097,
+        "median": 0.8847635726795097,
+        "max": 0.8847635726795097,
+        "threshold": 0.99,
+        "flags": 0,
+        "artifact": "7d58c8ae206e3776a86119459c9b567c9d2617aa895a85f47c97931f5a862ddf",
+        "schema": "raw-pcap-v2",
+        "score_kind": "anomaly"
+      },
+      "optimized/lr": {
+        "covered": 1,
+        "min": 8.170020397277583e-06,
+        "median": 8.170020397277583e-06,
+        "max": 8.170020397277583e-06,
+        "threshold": 0.0033424116452194976,
+        "flags": 0,
+        "artifact": "36bda15e7236f307fc99253ead9a632b6eb26f64b4259661fa64a82e696caed8",
+        "schema": "raw-pcap-v2",
+        "score_kind": "supervised"
+      },
+      "optimized/forest": {
+        "covered": 1,
+        "min": 1.9620239886636497e-05,
+        "median": 1.9620239886636497e-05,
+        "max": 1.9620239886636497e-05,
+        "threshold": 0.28987567987567986,
+        "flags": 0,
+        "artifact": "835ce627ab16d61ae75f5a51a2e5ce345138aaf362cef0cad6179ebed5338f0c",
+        "schema": "raw-pcap-v2",
+        "score_kind": "supervised"
+      },
+      "optimized/boost": {
+        "covered": 1,
+        "min": 6.944879136309287e-05,
+        "median": 6.944879136309287e-05,
+        "max": 6.944879136309287e-05,
+        "threshold": 0.00033386297066544134,
+        "flags": 0,
+        "artifact": "5125e3df3faebab6c351628d6fd41c907396853ee231fbb031f05bb9ba288e3b",
+        "schema": "raw-pcap-v2",
+        "score_kind": "supervised"
+      },
+      "optimized/packet": {
+        "covered": 1,
+        "min": 0.00021846464061225435,
+        "median": 0.00021846464061225435,
+        "max": 0.00021846464061225435,
+        "threshold": 0.43085335172808636,
+        "flags": 0,
+        "artifact": "f2917f3b40b7da2eb53801a7ea9b64f9d20615bf18b63593a455f0ef87067108",
+        "schema": "singleton-packet",
+        "score_kind": "supervised"
+      },
+      "optimized/anomaly": {
+        "covered": 1,
+        "min": 0.9238029066064501,
+        "median": 0.9238029066064501,
+        "max": 0.9238029066064501,
+        "threshold": 0.92915398660986,
+        "flags": 0,
+        "artifact": "717d29bb91d0a8ba636e211a87c8cf7156b43ae6c763b1237fd392d12cfad305",
+        "schema": "raw-pcap-v2",
+        "score_kind": "anomaly"
+      },
+      "original/hist_gradient_boosting": {
+        "covered": 1,
+        "min": 0.5637186167772191,
+        "median": 0.5637186167772191,
+        "max": 0.5637186167772191,
+        "threshold": 0.7541940762601671,
+        "flags": 0,
+        "artifact": "53c77b9371e78a62a8111778d354a697cf42c445495da2b83a22fbed47e84481",
+        "schema": "legacy",
+        "score_kind": "supervised"
+      },
+      "original/logistic_regression": {
+        "covered": 1,
+        "min": 2.408955010627747e-07,
+        "median": 2.408955010627747e-07,
+        "max": 2.408955010627747e-07,
+        "threshold": 0.6260131272801858,
+        "flags": 0,
+        "artifact": "62bc9f498f642d4cd2461c0b2c0b1efb9fdc9ec15b2aec619c43c38e46a9532c",
+        "schema": "legacy",
+        "score_kind": "supervised"
+      },
+      "original/random_forest": {
+        "covered": 1,
+        "min": 0.308952380952381,
+        "median": 0.308952380952381,
+        "max": 0.308952380952381,
+        "threshold": 0.5683957087113722,
+        "flags": 0,
+        "artifact": "7a8e0aa18757634d6c0dd42553425af5b5b12238479a321d5468e3dce90b0588",
+        "schema": "legacy",
+        "score_kind": "supervised"
+      }
+    },
+    "ensembles": {
+      "release": {
+        "covered": 1,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.0,
+        "threshold": 0.9975813643190736,
+        "flags": 0
+      },
+      "optimized": {
+        "covered": 1,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.0,
+        "threshold": 0.6335774642833236,
+        "flags": 0
+      }
+    },
+    "features": {
+      "legacy": {
+        "columns": 21,
+        "rows": 1,
+        "nonfinite": {
+          "flow_bytes_per_second": 1,
+          "flow_packets_per_second": 1
+        },
+        "outside_development_range": {}
+      },
+      "raw-pcap-v2": {
+        "columns": 45,
+        "rows": 1,
+        "nonfinite": {
+          "flow_bytes_per_second": 1,
+          "flow_packets_per_second": 1
+        },
+        "outside_development_range": {}
+      },
+      "singleton-packet": {
+        "columns": 9,
+        "rows": 1,
+        "nonfinite": {},
+        "outside_development_range": {
+          "first_payload_bytes": 1
+        }
+      }
+    }
+  },
+  "set6.pcap": {
+    "sha256": "bffb320de4361fafae783d7d01145cb3d9ee6b2ef4b3c957c2cbe8826df55d8d",
+    "flows": 38,
+    "scope": "All extracted flows",
+    "rows_in_scope": 38,
+    "models": {
+      "release/lr": {
+        "covered": 38,
+        "min": 1.4758398313318511e-08,
+        "median": 4.027992361032397e-06,
+        "max": 0.9979085000185296,
+        "threshold": 0.3134635571812659,
+        "flags": 9,
+        "artifact": "d63988ed23f37dcd39c5b46467456d958c1a43a94ea80fc3190b706097ddee44",
+        "schema": "raw-pcap-v2",
+        "score_kind": "supervised"
+      },
+      "release/forest": {
+        "covered": 38,
+        "min": 0.0,
+        "median": 0.03090277777777778,
+        "max": 0.450354335877919,
+        "threshold": 0.3270213293650794,
+        "flags": 8,
+        "artifact": "bf86b601dada2c8f2f900ce49d5f58c763124750823fded794c3ef6b17b0ea3e",
+        "schema": "raw-pcap-v2",
+        "score_kind": "supervised"
+      },
+      "release/boost": {
+        "covered": 38,
+        "min": 0.0004336185446229432,
+        "median": 0.3605223959757573,
+        "max": 0.9949610298375204,
+        "threshold": 0.05203857197759844,
+        "flags": 28,
+        "artifact": "770587f3f4196b7e4d8c03d2ae259bc7b01dac3808fed26f42045dd0b8245918",
+        "schema": "raw-pcap-v2",
+        "score_kind": "supervised"
+      },
+      "release/packet": {
+        "covered": 9,
+        "min": 0.9968370586461424,
+        "median": 0.9968370586461424,
+        "max": 0.9968370586461424,
+        "threshold": 0.43085335172808636,
+        "flags": 9,
+        "artifact": "f0173bf759b86e971e584d9b41ce6cf60d41fb7da3440e252096e86ea7d67ee1",
+        "schema": "singleton-packet",
+        "score_kind": "supervised"
+      },
+      "release/anomaly": {
+        "covered": 38,
+        "min": 0.9543257443082311,
+        "median": 0.9938704028021016,
+        "max": 0.9998598949211909,
+        "threshold": 0.99,
+        "flags": 28,
+        "artifact": "7d58c8ae206e3776a86119459c9b567c9d2617aa895a85f47c97931f5a862ddf",
+        "schema": "raw-pcap-v2",
+        "score_kind": "anomaly"
+      },
+      "optimized/lr": {
+        "covered": 38,
+        "min": 5.171656544160607e-06,
+        "median": 6.111187791942209e-05,
+        "max": 0.007429497822119268,
+        "threshold": 0.0033424116452194976,
+        "flags": 9,
+        "artifact": "36bda15e7236f307fc99253ead9a632b6eb26f64b4259661fa64a82e696caed8",
+        "schema": "raw-pcap-v2",
+        "score_kind": "supervised"
+      },
+      "optimized/forest": {
+        "covered": 38,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.3374075638717021,
+        "threshold": 0.28987567987567986,
+        "flags": 7,
+        "artifact": "835ce627ab16d61ae75f5a51a2e5ce345138aaf362cef0cad6179ebed5338f0c",
+        "schema": "raw-pcap-v2",
+        "score_kind": "supervised"
+      },
+      "optimized/boost": {
+        "covered": 38,
+        "min": 4.430012315104027e-05,
+        "median": 0.00030772127714792966,
+        "max": 0.00819156056310745,
+        "threshold": 0.00033386297066544134,
+        "flags": 18,
+        "artifact": "5125e3df3faebab6c351628d6fd41c907396853ee231fbb031f05bb9ba288e3b",
+        "schema": "raw-pcap-v2",
+        "score_kind": "supervised"
+      },
+      "optimized/packet": {
+        "covered": 9,
+        "min": 0.9968370586461424,
+        "median": 0.9968370586461424,
+        "max": 0.9968370586461424,
+        "threshold": 0.43085335172808636,
+        "flags": 9,
+        "artifact": "f2917f3b40b7da2eb53801a7ea9b64f9d20615bf18b63593a455f0ef87067108",
+        "schema": "singleton-packet",
+        "score_kind": "supervised"
+      },
+      "optimized/anomaly": {
+        "covered": 38,
+        "min": 0.8303514561982515,
+        "median": 0.924150309767819,
+        "max": 0.9961206646980487,
+        "threshold": 0.92915398660986,
+        "flags": 14,
+        "artifact": "717d29bb91d0a8ba636e211a87c8cf7156b43ae6c763b1237fd392d12cfad305",
+        "schema": "raw-pcap-v2",
+        "score_kind": "anomaly"
+      },
+      "original/hist_gradient_boosting": {
+        "covered": 38,
+        "min": 5.956377123490566e-06,
+        "median": 0.0033374368284621626,
+        "max": 0.2019136450423099,
+        "threshold": 0.7541940762601671,
+        "flags": 0,
+        "artifact": "53c77b9371e78a62a8111778d354a697cf42c445495da2b83a22fbed47e84481",
+        "schema": "legacy",
+        "score_kind": "supervised"
+      },
+      "original/logistic_regression": {
+        "covered": 38,
+        "min": 4.1437127447217725e-20,
+        "median": 0.0043954588712863864,
+        "max": 0.2606973684858646,
+        "threshold": 0.6260131272801858,
+        "flags": 0,
+        "artifact": "62bc9f498f642d4cd2461c0b2c0b1efb9fdc9ec15b2aec619c43c38e46a9532c",
+        "schema": "legacy",
+        "score_kind": "supervised"
+      },
+      "original/random_forest": {
+        "covered": 38,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.01500917989889581,
+        "threshold": 0.5683957087113722,
+        "flags": 0,
+        "artifact": "7a8e0aa18757634d6c0dd42553425af5b5b12238479a321d5468e3dce90b0588",
+        "schema": "legacy",
+        "score_kind": "supervised"
+      }
+    },
+    "ensembles": {
+      "release": {
+        "covered": 38,
+        "min": 0.0,
+        "median": 0.25778320802080457,
+        "max": 0.6299101154362441,
+        "threshold": 0.9975813643190736,
+        "flags": 0
+      },
+      "optimized": {
+        "covered": 38,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.9999999999999999,
+        "threshold": 0.6335774642833236,
+        "flags": 9
+      }
+    },
+    "features": {
+      "legacy": {
+        "columns": 21,
+        "rows": 38,
+        "nonfinite": {
+          "flow_bytes_per_second": 9,
+          "flow_packets_per_second": 9
+        },
+        "outside_development_range": {}
+      },
+      "raw-pcap-v2": {
+        "columns": 45,
+        "rows": 38,
+        "nonfinite": {
+          "flow_bytes_per_second": 9,
+          "flow_packets_per_second": 9
+        },
+        "outside_development_range": {}
+      },
+      "singleton-packet": {
+        "columns": 9,
+        "rows": 9,
+        "nonfinite": {},
+        "outside_development_range": {
+          "first_tcp_ack": 9
+        }
+      }
+    }
+  },
+  "Tuesday-bounded.pcapng": {
+    "sha256": "78b37f6c29880a260c9423399865cf43bc8b65c341567f42cace3a62fc064db2",
+    "flows": 119,
+    "scope": "Paired malicious flows",
+    "rows_in_scope": 14,
+    "models": {
+      "release/lr": {
+        "covered": 14,
+        "min": 1.3725238359477996e-09,
+        "median": 3.586974587904352e-09,
+        "max": 0.9394588702043306,
+        "threshold": 0.3134635571812659,
+        "flags": 3,
+        "artifact": "d63988ed23f37dcd39c5b46467456d958c1a43a94ea80fc3190b706097ddee44",
+        "schema": "raw-pcap-v2",
+        "score_kind": "supervised"
+      },
+      "release/forest": {
+        "covered": 14,
+        "min": 0.042814663606511004,
+        "median": 0.042814663606511004,
+        "max": 0.13416666666666668,
+        "threshold": 0.3270213293650794,
+        "flags": 0,
+        "artifact": "bf86b601dada2c8f2f900ce49d5f58c763124750823fded794c3ef6b17b0ea3e",
+        "schema": "raw-pcap-v2",
+        "score_kind": "supervised"
+      },
+      "release/boost": {
+        "covered": 14,
+        "min": 0.986652085653417,
+        "median": 0.986652085653417,
+        "max": 0.9949610298375204,
+        "threshold": 0.05203857197759844,
+        "flags": 14,
+        "artifact": "770587f3f4196b7e4d8c03d2ae259bc7b01dac3808fed26f42045dd0b8245918",
+        "schema": "raw-pcap-v2",
+        "score_kind": "supervised"
+      },
+      "release/packet": {
+        "covered": 0,
+        "min": null,
+        "median": null,
+        "max": null,
+        "threshold": 0.43085335172808636,
+        "flags": 0,
+        "artifact": "f0173bf759b86e971e584d9b41ce6cf60d41fb7da3440e252096e86ea7d67ee1",
+        "schema": "singleton-packet",
+        "score_kind": "supervised"
+      },
+      "release/anomaly": {
+        "covered": 14,
+        "min": 0.9843782837127846,
+        "median": 0.9850087565674256,
+        "max": 0.9985288966725043,
+        "threshold": 0.99,
+        "flags": 3,
+        "artifact": "7d58c8ae206e3776a86119459c9b567c9d2617aa895a85f47c97931f5a862ddf",
+        "schema": "raw-pcap-v2",
+        "score_kind": "anomaly"
+      },
+      "optimized/lr": {
+        "covered": 14,
+        "min": 1.6278166043668997e-07,
+        "median": 4.1264909167664366e-07,
+        "max": 3.62774620898542e-05,
+        "threshold": 0.0033424116452194976,
+        "flags": 0,
+        "artifact": "36bda15e7236f307fc99253ead9a632b6eb26f64b4259661fa64a82e696caed8",
+        "schema": "raw-pcap-v2",
+        "score_kind": "supervised"
+      },
+      "optimized/forest": {
+        "covered": 14,
+        "min": 0.022910516491598608,
+        "median": 0.022910516491598608,
+        "max": 0.06805555555555555,
+        "threshold": 0.28987567987567986,
+        "flags": 0,
+        "artifact": "835ce627ab16d61ae75f5a51a2e5ce345138aaf362cef0cad6179ebed5338f0c",
+        "schema": "raw-pcap-v2",
+        "score_kind": "supervised"
+      },
+      "optimized/boost": {
+        "covered": 14,
+        "min": 0.00023357517761867956,
+        "median": 0.00025292217242412645,
+        "max": 0.12550052215589355,
+        "threshold": 0.00033386297066544134,
+        "flags": 3,
+        "artifact": "5125e3df3faebab6c351628d6fd41c907396853ee231fbb031f05bb9ba288e3b",
+        "schema": "raw-pcap-v2",
+        "score_kind": "supervised"
+      },
+      "optimized/packet": {
+        "covered": 0,
+        "min": null,
+        "median": null,
+        "max": null,
+        "threshold": 0.43085335172808636,
+        "flags": 0,
+        "artifact": "f2917f3b40b7da2eb53801a7ea9b64f9d20615bf18b63593a455f0ef87067108",
+        "schema": "singleton-packet",
+        "score_kind": "supervised"
+      },
+      "optimized/anomaly": {
+        "covered": 14,
+        "min": 0.9392044467604655,
+        "median": 0.9515662092525041,
+        "max": 0.9704128307567599,
+        "threshold": 0.92915398660986,
+        "flags": 14,
+        "artifact": "717d29bb91d0a8ba636e211a87c8cf7156b43ae6c763b1237fd392d12cfad305",
+        "schema": "raw-pcap-v2",
+        "score_kind": "anomaly"
+      },
+      "original/hist_gradient_boosting": {
+        "covered": 14,
+        "min": 5.4371222457855954e-05,
+        "median": 0.0024204831003752357,
+        "max": 0.017307691720942008,
+        "threshold": 0.7541940762601671,
+        "flags": 0,
+        "artifact": "53c77b9371e78a62a8111778d354a697cf42c445495da2b83a22fbed47e84481",
+        "schema": "legacy",
+        "score_kind": "supervised"
+      },
+      "original/logistic_regression": {
+        "covered": 14,
+        "min": 1.9951003558264186e-06,
+        "median": 0.10516042306048065,
+        "max": 0.20353805967292674,
+        "threshold": 0.6260131272801858,
+        "flags": 0,
+        "artifact": "62bc9f498f642d4cd2461c0b2c0b1efb9fdc9ec15b2aec619c43c38e46a9532c",
+        "schema": "legacy",
+        "score_kind": "supervised"
+      },
+      "original/random_forest": {
+        "covered": 14,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.006678360074332609,
+        "threshold": 0.5683957087113722,
+        "flags": 0,
+        "artifact": "7a8e0aa18757634d6c0dd42553425af5b5b12238479a321d5468e3dce90b0588",
+        "schema": "legacy",
+        "score_kind": "supervised"
+      }
+    },
+    "ensembles": {
+      "release": {
+        "covered": 14,
+        "min": 0.25778320802080457,
+        "median": 0.25778320802080457,
+        "max": 0.6299101154362441,
+        "threshold": 0.9975813643190736,
+        "flags": 0
+      },
+      "optimized": {
+        "covered": 14,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.256402930311903,
+        "threshold": 0.6335774642833236,
+        "flags": 0
+      }
+    },
+    "features": {
+      "legacy": {
+        "columns": 21,
+        "rows": 119,
+        "nonfinite": {},
+        "outside_development_range": {
+          "flow_bytes_per_second": 2
+        }
+      },
+      "raw-pcap-v2": {
+        "columns": 45,
+        "rows": 119,
+        "nonfinite": {},
+        "outside_development_range": {
+          "flow_bytes_per_second": 2
+        }
+      }
+    }
+  },
+  "Tuesday-late-bounded.pcapng": {
+    "sha256": "79651b6235c124f0ad47ca484d96dcaf871eb41ca58a891b4b280594011c6fa4",
+    "flows": 155,
+    "scope": "Paired malicious flows",
+    "rows_in_scope": 16,
+    "models": {
+      "release/lr": {
+        "covered": 16,
+        "min": 1.097043979178198e-09,
+        "median": 3.850780295645578e-09,
+        "max": 0.9434977219014875,
+        "threshold": 0.3134635571812659,
+        "flags": 4,
+        "artifact": "d63988ed23f37dcd39c5b46467456d958c1a43a94ea80fc3190b706097ddee44",
+        "schema": "raw-pcap-v2",
+        "score_kind": "supervised"
+      },
+      "release/forest": {
+        "covered": 16,
+        "min": 0.042814663606511004,
+        "median": 0.042814663606511004,
+        "max": 0.1383333333333333,
+        "threshold": 0.3270213293650794,
+        "flags": 0,
+        "artifact": "bf86b601dada2c8f2f900ce49d5f58c763124750823fded794c3ef6b17b0ea3e",
+        "schema": "raw-pcap-v2",
+        "score_kind": "supervised"
+      },
+      "release/boost": {
+        "covered": 16,
+        "min": 0.986652085653417,
+        "median": 0.986652085653417,
+        "max": 0.9949610298375204,
+        "threshold": 0.05203857197759844,
+        "flags": 16,
+        "artifact": "770587f3f4196b7e4d8c03d2ae259bc7b01dac3808fed26f42045dd0b8245918",
+        "schema": "raw-pcap-v2",
+        "score_kind": "supervised"
+      },
+      "release/packet": {
+        "covered": 0,
+        "min": null,
+        "median": null,
+        "max": null,
+        "threshold": 0.43085335172808636,
+        "flags": 0,
+        "artifact": "f0173bf759b86e971e584d9b41ce6cf60d41fb7da3440e252096e86ea7d67ee1",
+        "schema": "singleton-packet",
+        "score_kind": "supervised"
+      },
+      "release/anomaly": {
+        "covered": 16,
+        "min": 0.9844483362521892,
+        "median": 0.9850087565674256,
+        "max": 0.9985288966725043,
+        "threshold": 0.99,
+        "flags": 4,
+        "artifact": "7d58c8ae206e3776a86119459c9b567c9d2617aa895a85f47c97931f5a862ddf",
+        "schema": "raw-pcap-v2",
+        "score_kind": "anomaly"
+      },
+      "optimized/lr": {
+        "covered": 16,
+        "min": 1.0471993507405158e-07,
+        "median": 4.4271419349079666e-07,
+        "max": 4.037891954191502e-05,
+        "threshold": 0.0033424116452194976,
+        "flags": 0,
+        "artifact": "36bda15e7236f307fc99253ead9a632b6eb26f64b4259661fa64a82e696caed8",
+        "schema": "raw-pcap-v2",
+        "score_kind": "supervised"
+      },
+      "optimized/forest": {
+        "covered": 16,
+        "min": 0.022910516491598608,
+        "median": 0.022910516491598608,
+        "max": 0.06805555555555555,
+        "threshold": 0.28987567987567986,
+        "flags": 0,
+        "artifact": "835ce627ab16d61ae75f5a51a2e5ce345138aaf362cef0cad6179ebed5338f0c",
+        "schema": "raw-pcap-v2",
+        "score_kind": "supervised"
+      },
+      "optimized/boost": {
+        "covered": 16,
+        "min": 0.00023357517761867956,
+        "median": 0.00025292217242412645,
+        "max": 0.12550052215589355,
+        "threshold": 0.00033386297066544134,
+        "flags": 4,
+        "artifact": "5125e3df3faebab6c351628d6fd41c907396853ee231fbb031f05bb9ba288e3b",
+        "schema": "raw-pcap-v2",
+        "score_kind": "supervised"
+      },
+      "optimized/packet": {
+        "covered": 0,
+        "min": null,
+        "median": null,
+        "max": null,
+        "threshold": 0.43085335172808636,
+        "flags": 0,
+        "artifact": "f2917f3b40b7da2eb53801a7ea9b64f9d20615bf18b63593a455f0ef87067108",
+        "schema": "singleton-packet",
+        "score_kind": "supervised"
+      },
+      "optimized/anomaly": {
+        "covered": 16,
+        "min": 0.940188755717677,
+        "median": 0.9521452145214522,
+        "max": 0.9706444328643391,
+        "threshold": 0.92915398660986,
+        "flags": 16,
+        "artifact": "717d29bb91d0a8ba636e211a87c8cf7156b43ae6c763b1237fd392d12cfad305",
+        "schema": "raw-pcap-v2",
+        "score_kind": "anomaly"
+      },
+      "original/hist_gradient_boosting": {
+        "covered": 16,
+        "min": 6.266089226344835e-05,
+        "median": 0.0024204831003752357,
+        "max": 0.017307691720942008,
+        "threshold": 0.7541940762601671,
+        "flags": 0,
+        "artifact": "53c77b9371e78a62a8111778d354a697cf42c445495da2b83a22fbed47e84481",
+        "schema": "legacy",
+        "score_kind": "supervised"
+      },
+      "original/logistic_regression": {
+        "covered": 16,
+        "min": 2.38095239038585e-06,
+        "median": 0.12940914734462713,
+        "max": 0.20353805967292907,
+        "threshold": 0.6260131272801858,
+        "flags": 0,
+        "artifact": "62bc9f498f642d4cd2461c0b2c0b1efb9fdc9ec15b2aec619c43c38e46a9532c",
+        "schema": "legacy",
+        "score_kind": "supervised"
+      },
+      "original/random_forest": {
+        "covered": 16,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.006678360074332609,
+        "threshold": 0.5683957087113722,
+        "flags": 0,
+        "artifact": "7a8e0aa18757634d6c0dd42553425af5b5b12238479a321d5468e3dce90b0588",
+        "schema": "legacy",
+        "score_kind": "supervised"
+      }
+    },
+    "ensembles": {
+      "release": {
+        "covered": 16,
+        "min": 0.25778320802080457,
+        "median": 0.25778320802080457,
+        "max": 0.6299101154362441,
+        "threshold": 0.9975813643190736,
+        "flags": 0
+      },
+      "optimized": {
+        "covered": 16,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.256402930311903,
+        "threshold": 0.6335774642833236,
+        "flags": 0
+      }
+    },
+    "features": {
+      "legacy": {
+        "columns": 21,
+        "rows": 155,
+        "nonfinite": {},
+        "outside_development_range": {
+          "bwd_packet_length_min": 1,
+          "flow_bytes_per_second": 1
+        }
+      },
+      "raw-pcap-v2": {
+        "columns": 45,
+        "rows": 155,
+        "nonfinite": {},
+        "outside_development_range": {
+          "bwd_packet_length_min": 1,
+          "flow_bytes_per_second": 1,
+          "first_payload_printable_fraction": 1
+        }
+      }
+    }
+  }
+}

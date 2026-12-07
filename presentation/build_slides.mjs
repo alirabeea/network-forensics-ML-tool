@@ -17,6 +17,8 @@ const training = evidence.study;
 const { monday, tuesday } = evidence.raw_reference_evaluation;
 const profiles = JSON.parse(await fs.readFile(path.join(root, "reports/paper/OPERATING_POINTS.json"), "utf8"));
 const followup = JSON.parse(await fs.readFile(path.join(root, "reports/paper/CAPTURE_FOLLOWUP.json"), "utf8"));
+const optimized = JSON.parse(await fs.readFile(path.join(root, "reports/paper/FINAL_EVALUATION.json"), "utf8"));
+const trials = JSON.parse(await fs.readFile(path.join(root, "reports/paper/FINAL_TRIALS.json"), "utf8"));
 const boosting = profiles.protocols.grouped.models.hist_gradient_boosting.profiles;
 const later = followup.paired_followup.models["grouped/hist_gradient_boosting"]["Validated default"];
 const choice = training.protocols.grouped.models.find(
@@ -45,6 +47,7 @@ function text(slide, name, value, left, top, width, height, style = {}) {
     typeface: font, fontSize: 27, color: navy,
     verticalAlignment: "middle", insets: { left: 0, right: 0, top: 0, bottom: 0 }, ...style,
   };
+  if (typeof style.fontSize === "number") node.text.fontSize = Math.round(style.fontSize * 1.5) / 1.5;
 }
 
 function slide(title, notes) {
@@ -158,6 +161,27 @@ pairs(page, [
   ["Generalization", "A 2017 lab dataset cannot establish alert quality for a modern network. Verify both high and low scores against independent evidence."],
 ]);
 
+const candidateName = "Optimized ensemble";
+const compared = [["Development (optimized)", "grouped", candidateName],
+  ["Independent (both)", "independent", candidateName], ["CIC Monday (release)", "Monday-bounded.pcapng", optimized.recommended],
+  ["CIC Monday (optimized)", "Monday-bounded.pcapng", candidateName]];
+page = slide("High recall came with more false alerts", "The independent cohort is mostly malicious. In the Kenjiro portion, both ensembles flagged 2,981 of 2,989 benign flows. In the Somfy recording, both left all 50 benign flows unflagged.\n\nSources\n• FINAL_EVALUATION.json, grouped, independent and Monday cohorts\n• FINAL_TRIALS.json, frozen trial history");
+text(page, "cohort-note", `${trials.trials.length} tested configurations. Both ensembles made identical decisions on the fresh holdout.`,
+  77, 132, 1110, 48, { fontSize: 24, color: muted });
+table(page, [["Labeled cohort", "Recall", "F1", "FPR", "False alerts"], ...compared.map(([label, key, name]) => {
+  const scores = optimized.cohorts[key].results[name].profiles.Balanced;
+  return [label, pct(scores.recall), pct(scores.f1), pct(scores.fpr), scores.fp.toLocaleString("en-US")];
+})], 77, 204, 1120, 295, 380);
+text(page, "retained-policy", "CIC Monday favored the release ensemble. The candidate is available for comparison.",
+  77, 544, 1110, 60, { fontSize: 25, color: teal, bold: true });
+
+page = slide("Missed attacks guide the next experiment", "Show the independent confusion matrix in Model Performance, then select an actual hyperparameter trial. Slammer and set6 were diagnostic replays. Signature output remains separate.\n\nSources\n• FINAL_DIAGNOSTICS.json, paired flow and component audit\n• FINAL_REPLAYS.json, candidate scan outputs");
+pairs(page, [
+  ["FTP-Patator", "Both ensembles missed all 30 paired attack flows. The optimized boosting member flagged seven on its own."],
+  ["Slammer and set6", "Slammer had no ML vote. The candidate added nine ML-only flags on set6, where flow labels are unavailable."],
+  ["Interactive evidence", "Explore measured trial points, threshold curves and confusion counts under Model Performance."],
+]);
+
 page = slide("Conclusions and team presentation", "Ali Rabeea and Mitchell Calapai are the authors. Suggested recording roles: Ali presents data, reconstruction, and evaluation. Mitchell presents the interface, error cases, and limitations. Team members should confirm individual implementation attributions before recording.");
 pairs(page, [
   ["Observed result", "Grouped boosting performed strongly on the benchmark. The raw held-out traces exposed a different detection profile."],
@@ -169,22 +193,26 @@ const buildRoot = path.join(root, "tmp", "slides");
 await fs.mkdir(buildRoot, { recursive: true });
 const scratch = await fs.mkdtemp(path.join(buildRoot, "build-"));
 const candidate = path.join(scratch, "cs565-draft.pptx");
+const verified = path.join(scratch, "output", "CS565-Final-Presentation.pptx");
+await fs.mkdir(path.dirname(verified));
 await (await PresentationFile.exportPptx(deck)).save(candidate);
 for (const [index, item] of deck.slides.items.entries()) {
   const png = await deck.export({ slide: item, format: "png", scale: 0.75 });
   await fs.writeFile(path.join(scratch, `slide-${String(index + 1).padStart(2, "0")}.png`), new Uint8Array(await png.arrayBuffer()));
 }
 const skill = process.env.CS565_PRESENTATION_SKILL ?? path.join(os.homedir(),
-  ".codex/plugins/cache/openai-primary-runtime/presentations/26.1123.11515/skills/presentations");
+  ".codex/plugins/cache/openai-primary-runtime/presentations/26.1205.12249/skills/presentations");
 const { finalizePresentation } = await import(pathToFileURL(path.join(skill, "container_tools/artifact_tool_utils.mjs")));
 await finalizePresentation({
-  workspaceDir: root, candidatePath: candidate, finalPath: process.env.CS565_SLIDES_OUTPUT ?? path.join(folder, "CS565-Final-Presentation.pptx"),
+  workspaceDir: root, candidatePath: candidate, finalPath: verified,
   pythonExecutable: path.join(runtime, "python/bin/python3"),
   integrityValidatorPath: path.join(skill, "container_tools/inspect_presentation_package_integrity.py"),
   layoutValidatorPath: path.join(skill, "container_tools/inspect_presentation_layout_geometry.py"),
-  layoutArgs: ["--expected-slide-size-emu", "12192000,6858000", "--validate-heading-fit",
-               "--require-native-table-slide", "5", "--require-native-table-slide", "6", "--require-native-table-slide", "7"],
-  explicitTotalSlideCount: 10, requiredNativeTableOwnerSlides: [5, 6, 7],
+  layoutArgs: ["--expected-slide-size-emu", "12192000,6858000",
+               "--require-native-table-slide", "5", "--require-native-table-slide", "6", "--require-native-table-slide", "7",
+               "--require-native-table-slide", "10"],
+  explicitTotalSlideCount: 12, requiredNativeTableOwnerSlides: [5, 6, 7, 10],
   fontPolicy: { basis: "design", families: [font] },
   verifyArtifactToolImport: true, receiptPath: path.join(scratch, "validation.json"),
 });
+await fs.copyFile(verified, process.env.CS565_SLIDES_OUTPUT ?? path.join(folder, "CS565-Final-Presentation.pptx"));

@@ -15,7 +15,8 @@ import yaml
 
 from network_forensics.data.cicids import file_sha256
 from network_forensics.forensics import suricata_config as sc
-from network_forensics.inference.ensemble import COMPONENTS, load_policy
+from network_forensics.evaluation.performance import load_evaluation
+from network_forensics.inference.ensemble import load_policy, policy_components
 from network_forensics.models.artifacts import load_model
 
 RULESET = "Emerging Threats Open"
@@ -50,9 +51,17 @@ def check_models():
                          "and JSON sidecars or set CS565_MODELS to a trusted bundle directory.")
     if directory == RELEASE or (directory / "ensemble.json").is_file():
         policy = load_policy(directory)
-        if any(digests.get(path) != policy["artifacts"][key] for key, path in COMPONENTS.items()):
+        if any(digests.get(path) != policy["artifacts"][key] for key, path in policy_components(policy).items()):
             raise ValueError("Ensemble artifact digests do not match. Restore the validated release bundles.")
         print(f"Recommended ensemble ready · {len(bundles)} validated model bundles · Streamlit {streamlit.__version__}")
+        if directory == RELEASE:
+            evaluation, trials = load_evaluation(sc.ROOT / "reports/paper")
+            if evaluation["policy_sha256"] != file_sha256(directory / "ensemble.json"):
+                raise ValueError("Evaluation results do not match the bundled ensemble policy.")
+            candidate = load_policy(directory, filename="ensemble-optimized.json")
+            if any(digests.get(path) != candidate["artifacts"][key] for key, path in policy_components(candidate).items()):
+                raise ValueError("Optimization research bundle digests do not match their policy.")
+            print(f"Research results ready · {len(trials['trials'])} optimization trials")
     else:
         print(f"Manual model set · {len(bundles)} validated bundles · Streamlit {streamlit.__version__}")
 

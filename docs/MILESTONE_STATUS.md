@@ -58,3 +58,15 @@ The README gives exact commands with data and artifact paths. Both captures are 
 | Evaluate held-out ML | The new Okiru cohort showed full recall with 55 matched benign flows. Both named malicious diagnostic captures still had zero ML flags. |
 
 [Reproducibility and limitations](ENSEMBLE.md)
+
+### Final optimization follow-up
+
+| Goal | Observed verification | Status |
+| --- | --- | --- |
+| Work with other PCAPs | Real HTTP, DNS, harmless UDP, PCAPNG redirects and the 120,000-record Okiru replay completed. | Verified for the documented formats and limits. |
+| User interface | Model Performance now reads versioned metrics and trial artifacts without retraining. | Implemented. |
+| Minimize false-positive rates | Candidate grouped FPR was 3.50%. Independent FPR was 98.09% for both ensembles, and candidate Monday FPR rose from 0.73% to 3.76%. | Unresolved across environments. |
+| Evaluate model accuracy | Same-cohort comparison, five-fold searches, independent labels, and capture-level results are archived. | Verified as measured research, with significant generalization limitations. |
+| Record final video | Updated slides and narration are available. | Final team recording and submission remain open. |
+
+[Final experiment and reproduction details](FINAL_OPTIMIZATION.md)

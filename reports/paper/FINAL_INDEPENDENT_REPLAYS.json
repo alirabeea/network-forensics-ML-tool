@@ -1,0 +1,55 @@
+{
+  "diagnostics": [
+    {
+      "filename": "kenjiro.pcap",
+      "capture_sha256": "00439efb282929b943c24f022fe73a8d9da4ab2bea3bf1df5b70c925610eb459",
+      "packets": 120000,
+      "supported_packets": 119934,
+      "flows": 119054,
+      "ml_assessed_flows": 119054,
+      "ml_flagged_flows": 119035,
+      "flagged_flows": 119035,
+      "ml_only": 119035,
+      "signature_only": 0,
+      "both": 0,
+      "unmatched": 0,
+      "signature_alerts": 0,
+      "signatures": {
+        "status": "disabled"
+      },
+      "analysis_seconds": 4.387683124979958,
+      "score_max": 0.9999999999999999,
+      "components": {
+        "optimized/logistic_regression": 119041,
+        "optimized/random_forest": 119035,
+        "optimized/hist_gradient_boosting": 119035
+      }
+    },
+    {
+      "filename": "somfy.pcap",
+      "capture_sha256": "c2ff3ec3b1c6865b225479de3aeb6017af273ce65160664bcd61a149c301534c",
+      "packets": 119158,
+      "supported_packets": 110000,
+      "flows": 745,
+      "ml_assessed_flows": 745,
+      "ml_flagged_flows": 0,
+      "flagged_flows": 0,
+      "ml_only": 0,
+      "signature_only": 0,
+      "both": 0,
+      "unmatched": 0,
+      "signature_alerts": 0,
+      "signatures": {
+        "status": "disabled"
+      },
+      "analysis_seconds": 0.7610750410240144,
+      "score_max": 0.256402930311903,
+      "components": {
+        "optimized/logistic_regression": 0,
+        "optimized/random_forest": 0,
+        "optimized/hist_gradient_boosting": 1
+      }
+    }
+  ],
+  "paired_cic": {}
+}

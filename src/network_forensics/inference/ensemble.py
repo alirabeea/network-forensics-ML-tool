@@ -26,8 +26,12 @@ def required_components(policy):
     return set().union(*(branch["inputs"] for branch in policy["branches"]))
 
 
-def load_policy(directory):
-    path = Path(directory) / "ensemble.json"
+def policy_components(policy):
+    return (policy or {}).get("components", COMPONENTS)
+
+
+def load_policy(directory, *, filename="ensemble.json"):
+    path = Path(directory) / filename
     try:
         policy = json.loads(path.read_text())
         if policy["schema"] != SCHEMA or not 0 <= policy["threshold"] <= 1:
@@ -59,9 +63,21 @@ def load_policy(directory):
                 raise ValueError("Unknown ensemble scoring method.")
         if len(required_components(policy)) < 2:
             raise ValueError("The recommended policy requires multiple detection components.")
-        for key in set(COMPONENTS):
+        components = policy_components(policy)
+        if (not isinstance(components, dict) or set(components) - set(COMPONENTS)
+                or not required_components(policy) <= components.keys()
+                or not all(re.fullmatch(r"[a-z0-9_-]+/[a-z0-9_-]+", value) for value in components.values())
+                or len(set(components.values())) != len(components)):
+            raise ValueError("Invalid ensemble bundle paths.")
+        for key in components:
             if not re.fullmatch(r"[0-9a-f]{64}", policy["artifacts"][key]):
                 raise ValueError(f"Invalid bundle digest for {key}.")
+        if "profiles" in policy:
+            profiles = policy["profiles"]
+            if (set(profiles) != {"Balanced", "High Sensitivity", "Low False Positives"}
+                    or any(not 0 <= item["threshold"] <= 1 for item in profiles.values())
+                    or profiles["Balanced"]["threshold"] != policy["threshold"]):
+                raise ValueError("Invalid operating profiles.")
         return policy
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
         raise ValueError(f"Cannot load the recommended ensemble policy ({path.name}): {error}") from error
@@ -93,5 +109,5 @@ def score_policy(policy, inputs, singletons):
             else:
                 votes = expit(score_logit(rows) * parameters[:, 0] + parameters[:, 1])
             values = votes @ branch["weights"]
-        output[np.flatnonzero(selected)[valid]] = values
+        output[np.flatnonzero(selected)[valid]] = np.clip(values, 0, 1)
     return output
