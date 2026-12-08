@@ -79,4 +79,4 @@ def test_ui_restore_defaults(monkeypatch):
     assert not app.exception
     assert app.radio(key="setting_mode").value == "Recommended automatic ensemble"
     assert app.checkbox(key="setting_packet").value
-    assert app.toggle(key="signature_toggle").value
+    assert app.toggle(key="signature_toggle").value is False

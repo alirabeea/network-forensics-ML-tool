@@ -43,7 +43,7 @@ def show(page, label, charts=1):
     expect(page.get_by_test_id("stException")).to_have_count(0)
 
 
-def verify(url, capture, second, output):
+def verify(url, capture, second, output, extras=()):
     expect.set_options(timeout=20_000)
     report = Path(__file__).resolve().parents[1] / "reports/paper/DATASET_EXPANSION.json"
     expanded = json.loads(report.read_text())
@@ -60,8 +60,6 @@ def verify(url, capture, second, output):
         assert desktop.get_by_text("Advanced Settings", exact=True).locator("..").get_attribute("open") is None
         screenshot(desktop, output, "scan")
         signatures = desktop.get_by_role("switch", name="Check known threat signatures")
-        if signatures.is_checked():
-            signatures.press("Space")
         expect(signatures).not_to_be_checked()
         expect(desktop.get_by_text("Suricata disabled.", exact=False)).to_be_visible()
         upload(desktop, capture)
@@ -100,6 +98,11 @@ def verify(url, capture, second, output):
         screenshot(desktop, output, "thresholds")
         show(desktop, "Attack Performance", charts=2)
         screenshot(desktop, output, "attack-performance")
+        show(desktop, "Adaptive Ensemble", charts=2)
+        expect(desktop.get_by_text("Adaptive ensemble research", exact=True)).to_be_visible()
+        screenshot(desktop, output, "adaptive-evaluation")
+        adaptive = json.loads(download(desktop, "Download adaptive evaluation", output).read_text())
+        assert adaptive["selected_policy"]["schema"] == 2
         show(desktop, "Hyperparameter Optimization")
         option(desktop, "Search protocol", "Grouped")
         screenshot(desktop, output, "optimization")
@@ -158,6 +161,9 @@ def verify(url, capture, second, output):
         screenshot(desktop, output, "training-learning-curves")
         sizes = json.loads(download(desktop, "Download all learning measurements", output).read_text())
         assert len(sizes) == len(expanded["learning"]) and max(row["training_rows"] for row in sizes) == expanded["cic_fit"]["training"]
+        expect(desktop.get_by_role("heading", name="Size-specific threshold selection")).to_be_visible()
+        measured = json.loads(download(desktop, "Download threshold recalibration measurements", output).read_text())
+        assert len(measured["points"]) == 4
         show(desktop, "Files and exclusions", charts=0)
         expect(desktop.get_by_text("Quarantined Somfy 7-1.", exact=False)).to_be_visible()
         screenshot(desktop, output, "training-files")
@@ -175,7 +181,35 @@ def verify(url, capture, second, output):
         assert replay["ensemble"]["name"] == "weighted_vote"
         assert replay["ensemble"]["threshold"] == first["ensemble"]["threshold"]
         assert replay["ml_assessed_flows"] > 0
+        navigate(desktop, "Results")
+        expect(desktop.get_by_role("button", name="Inspect model disagreement")).to_be_visible()
+        desktop.get_by_role("button", name="Inspect model disagreement").click()
+        expect(desktop.get_by_text("The score is the sum of positive vote weights.")).to_be_visible()
+        screenshot(desktop, output, "disagreement")
         navigate(desktop, "Scan")
+        if not desktop.get_by_role("combobox", name="Ensemble configuration").is_visible():
+            desktop.get_by_text("Advanced Settings", exact=True).click()
+        option(desktop, "Ensemble configuration", "Adaptive research candidate")
+        upload(desktop, second)
+        candidate = valid_report(desktop, output, second.name)
+        assert candidate["ensemble"]["version"] == adaptive["selected_policy"]["version"]
+        assert {key: value["model_sha256"] for key, value in candidate["models"].items()} == {
+            key: item["sha256"] for key, item in candidate["ensemble"]["registry"].items() if item["role"] == "decision"
+        }
+        assert candidate["signatures"]["status"] == "disabled"
+        navigate(desktop, "Scan")
+        if extras:
+            if not desktop.get_by_role("button", name="Restore Recommended Defaults").is_visible():
+                desktop.get_by_text("Advanced Settings", exact=True).click()
+            desktop.get_by_role("button", name="Restore Recommended Defaults").click()
+            expect(desktop.get_by_role("combobox", name="Ensemble configuration")).to_have_value("Release ensemble")
+            for path in extras:
+                upload(desktop, path)
+                observed = valid_report(desktop, output, path.name)
+                assert observed["ensemble"]["name"] == "weighted_vote"
+                assert observed["signatures"]["status"] == "disabled"
+                print(path.name, observed["packets"], observed["flows"], observed["ml_flagged_flows"])
+                navigate(desktop, "Scan")
         verify_empty(desktop)
         mobile = browser.new_page(viewport={"width": 430, "height": 932}, is_mobile=True, has_touch=True)
         mobile.goto(url)
@@ -201,5 +235,6 @@ if __name__ == "__main__":
     parser.add_argument("--capture", type=Path, required=True)
     parser.add_argument("--second", type=Path, required=True)
     parser.add_argument("--output", type=Path, default=Path(".runtime/performance-browser"))
+    parser.add_argument("--extra-capture", type=Path, default=[], action="append")
     args = parser.parse_args()
-    verify(args.url, args.capture, args.second, args.output)
+    verify(args.url, args.capture, args.second, args.output, args.extra_capture)

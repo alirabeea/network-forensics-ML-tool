@@ -15,7 +15,9 @@ from network_forensics.extraction.flows import Limits, MAX_BYTES, MAX_FLOWS, MAX
 from network_forensics.forensics.scan import scan_capture
 from network_forensics.forensics import suricata_config as signatures
 from network_forensics.inference.analysis import ModelRequest
-from network_forensics.inference.ensemble import load_policy, policy_components, required_components
+from network_forensics.inference.ensemble import (
+    component_path, load_policy, policy_components, required_components, validate_component,
+)
 from network_forensics.models.artifacts import load_model, read_metadata
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -84,10 +86,11 @@ def navigate(page):
     st.session_state["page"] = page
 
 
-def open_finding(identifier):
+def open_finding(identifier, disputed=False):
     st.session_state["finding"] = identifier
     revision = st.session_state["scan_revision"]
-    st.session_state[f"investigation_mode_{revision}"] = "Findings"
+    st.session_state[f"investigation_mode_{revision}"] = "All flows" if disputed else "Findings"
+    st.session_state[f"filter_disagreement_{revision}"] = disputed
     navigate("Investigate")
 
 
@@ -96,8 +99,8 @@ def reset_settings():
         if key.startswith("setting_"):
             del st.session_state[key]
     st.session_state["saved_settings"] = {}
-    st.session_state["scan_mode_preference"] = True
-    st.session_state["signature_toggle"] = True
+    st.session_state["scan_mode_preference"] = False
+    st.session_state["signature_toggle"] = False
     # Explicit widget values also reset the current browser form.
     st.session_state.update({
         "setting_mode": "Recommended automatic ensemble",
@@ -129,7 +132,7 @@ def sidebar():
         st.divider()
         readiness = st.session_state.get("engine_readiness")
         st.caption("LOCAL PROCESSING")
-        if readiness:
+        if st.session_state.get("scan_mode_preference") and readiness:
             st.caption("Suricata ready" if readiness.ready else "Suricata unavailable")
         if "ml_ready" in st.session_state:
             st.caption("ML ready" if st.session_state["ml_ready"] else "ML coverage limited")
@@ -177,16 +180,19 @@ def options(policy, policy_error, catalog, unavailable, detection, requested, pa
         use_anomaly = st.checkbox("Anomaly ranking", key="setting_anomaly",
                                   help="Rare behavior appears as supporting evidence.")
         if mode == "Recommended automatic ensemble":
-            if (MODELS / "ensemble-optimized.json").is_file():
-                selected_policy = st.selectbox("Ensemble configuration", ("Release ensemble", "Optimization research candidate"),
-                                               key="setting_policy")
-                if selected_policy == "Optimization research candidate":
-                    try:
-                        policy = load_policy(MODELS, filename="ensemble-optimized.json")
-                        applied_policy = policy
-                    except ValueError as error:
-                        policy, applied_policy, policy_error = None, None, str(error)
-                    st.warning("This candidate produced more false alerts on the CIC Monday replay. Use it for comparison.")
+            candidates = {"Release ensemble": "ensemble.json"}
+            candidates.update({label: file for label, file in (
+                ("Optimization research candidate", "ensemble-optimized.json"),
+                ("Adaptive research candidate", "ensemble-adaptive.json"),
+            ) if (MODELS / file).is_file()})
+            selected_policy = st.selectbox("Ensemble configuration", candidates, key="setting_policy")
+            if selected_policy != "Release ensemble":
+                try:
+                    policy = load_policy(MODELS, filename=candidates[selected_policy])
+                    applied_policy = policy
+                except ValueError as error:
+                    policy, applied_policy, policy_error = None, None, str(error)
+                st.warning("Research configuration. Use it to compare findings with the release.")
             components = policy_components(policy)
             if policy:
                 st.caption(f"Validated policy · {policy['name'].replace('_', ' ')}")
@@ -222,20 +228,24 @@ def options(policy, policy_error, catalog, unavailable, detection, requested, pa
                          0.5 if preset == "Default 0.5" else None)
             st.caption("Manual combinations are exploratory.")
         st.markdown("**Signature engine**")
+        paths = detection.paths if detection else signatures.Paths()
         if st.checkbox("Override local signature paths", key="setting_override"):
             locations = []
             for name in signatures.ENV:
-                current = getattr(detection.paths, name)
+                current = getattr(paths, name)
                 key = f"setting_path_{name}"
                 st.session_state.setdefault(key, str(current or ""))
                 value = st.text_input(f"Suricata {name}", key=key)
                 locations.append(Path(value).expanduser().resolve() if value else None)
-            if requested and signatures.Paths(*locations) != detection.paths:
+            if requested and signatures.Paths(*locations) != paths:
                 detection = signatures.check(signatures.Paths(*locations), "Scan override")
-        st.caption(f"Signature engine · {'Ready' if detection.ready else 'Unavailable'}")
-        st.json({name: str(getattr(detection.paths, name) or "") for name in signatures.ENV}, expanded=False)
-        if not detection.ready:
-            st.caption(detection.detail)
+        if detection:
+            st.caption(f"Signature engine · {'Ready' if detection.ready else 'Unavailable'}")
+            st.json({name: str(getattr(detection.paths, name) or "") for name in signatures.ENV}, expanded=False)
+            if not detection.ready:
+                st.caption(detection.detail)
+        else:
+            st.caption("Signature engine · Disabled")
         if unavailable:
             st.markdown("**Unavailable model bundles**")
             st.json(unavailable, expanded=False)
@@ -251,7 +261,7 @@ def options(policy, policy_error, catalog, unavailable, detection, requested, pa
             limits = Limits()
         diagnostics = st.checkbox("Expand processing diagnostics during the scan", key="setting_logs")
         custom = (manual_mode != "recommended" or applied_policy is None or not use_packet or not use_anomaly
-                  or st.session_state.get("setting_policy") == "Optimization research candidate"
+                  or st.session_state.get("setting_policy") not in {None, "Release ensemble"}
                   or st.session_state.get("setting_profile") not in {None, "Balanced"}
                   or st.session_state.get("setting_override") or customize or diagnostics)
         if custom:
@@ -264,7 +274,31 @@ def options(policy, policy_error, catalog, unavailable, detection, requested, pa
         for key, enabled in (("packet", use_packet), ("anomaly", use_anomaly))
         if enabled and key in components and (manual_mode == "recommended" or components[key] in catalog)
     ]
+    if manual_mode == "recommended" and applied_policy and applied_policy["schema"] == 2:
+        registry = applied_policy["registry"]
+        requests = [ModelRequest(key, component_path(MODELS, item["bundle"]), item["threshold"])
+                    for key, item in registry.items() if item["kind"] == "flow"]
+        auxiliary = [ModelRequest(key, component_path(MODELS, item["bundle"]))
+                     for key, item in registry.items() if (item["kind"] == "singleton" and
+                                                          (use_packet or item["role"] == "decision"))
+                     or (item["kind"] == "anomaly" and use_anomaly)]
     return requests, auxiliary, detection, limits, manual_mode, diagnostics, applied_policy
+
+
+def models_ready(policy, requests, catalog):
+    configured = {request.key: request.path for request in requests}
+    for key in required_components(policy):
+        bundle = policy_components(policy)[key]
+        identity = key if policy["schema"] == 2 else bundle
+        if identity not in configured:
+            return False
+        try:
+            metadata = (read_metadata(configured[identity]) if policy["schema"] == 2
+                        else catalog[identity])
+            validate_component(policy, key, metadata)
+        except (ValueError, OSError, KeyError):
+            return False
+    return True
 
 
 def update_capture(key):
@@ -299,11 +333,11 @@ def scan_page():
     available, unavailable = discover(MODELS)
     catalog = {name: metadata for name, (_, metadata) in available.items()}
     policy, policy_error = recommended_state()
-    requested = st.session_state.setdefault("scan_mode_preference", True)
+    requested = st.session_state.setdefault("scan_mode_preference", False)
     st.session_state.setdefault("signature_toggle", requested)
-    if requested or "engine_readiness" not in st.session_state:
+    if requested:
         st.session_state["engine_readiness"] = signatures.resolve()
-    detection = st.session_state["engine_readiness"]
+    detection = st.session_state.get("engine_readiness") if requested else None
     upload, engines = st.columns([1.45, 1], gap="medium")
     with upload, st.container(border=True, key="upload_panel"):
         st.subheader("Packet capture")
@@ -325,14 +359,11 @@ def scan_page():
     requests, auxiliary, detection, limits, mode, diagnostics, policy = options(
         policy, policy_error, catalog, unavailable, detection, requested, panel)
     if mode == "recommended":
-        configured = {request.key for request in (*requests, *auxiliary)}
-        has_ml = bool(policy and all(
-            identity in configured and catalog.get(identity, {}).get("sha256") == policy["artifacts"][key]
-            for key, identity in policy_components(policy).items() if key in required_components(policy)))
+        has_ml = bool(policy and models_ready(policy, (*requests, *auxiliary), catalog))
     else:
         has_ml = bool(requests)
     st.session_state["ml_ready"] = has_ml
-    hybrid = requested and detection.ready
+    hybrid = bool(detection and detection.ready)
     ready = False
     with file_status.container():
         if capture is None:
@@ -467,7 +498,7 @@ def main():
         if feedback is not None:
             st.toast("Signature detection failed. Review the available evidence." if feedback else "Scan results are ready.",
                      icon=":material/warning:" if feedback else ":material/check_circle:")
-        scan_views.results(active, open_finding, PAPER)
+        scan_views.results(active, open_finding)
     elif page == "Investigate":
         scan_views.investigate(active, st.session_state["finding"], st.session_state["scan_revision"])
     sidebar()

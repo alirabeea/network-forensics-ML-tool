@@ -45,3 +45,5 @@ Grouped development uses the original IoT-23 development selection plus 2,996 st
 ## Full labeled corpus and capture audit
 
 The full CIC labeled archive and additional raw-capture preparation are documented with exact file, eligibility and fit counts in [Dataset expansion](DATASET_EXPANSION.md). The audit found a publisher packet-prefix identity collision under the two IoT-23 `7-1` names. The purported honeypot prefix is quarantined, and the earlier pooled evaluation is excluded from active dashboard comparisons.
+
+The additional reserved evaluation used a bounded IoT-23v2 Mirai 52-1 prefix and two CTU normal-traffic scenarios. The inputs have pinned packet and label hashes. Malicious labels use unique flow matches. The normal scenarios use publisher capture-level labels. The new cohort contributes no malicious UDP coverage. The quarantined Somfy 7-1 alias remains excluded. [Source manifests and selection boundaries](ADAPTIVE_ENSEMBLE.md)

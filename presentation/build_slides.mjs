@@ -19,6 +19,7 @@ const profiles = JSON.parse(await fs.readFile(path.join(root, "reports/paper/OPE
 const followup = JSON.parse(await fs.readFile(path.join(root, "reports/paper/CAPTURE_FOLLOWUP.json"), "utf8"));
 const correction = JSON.parse(await fs.readFile(path.join(root, "reports/paper/GENERALIZATION_CORRECTION.json"), "utf8"));
 const expansion = JSON.parse(await fs.readFile(path.join(root, "reports/paper/DATASET_EXPANSION.json"), "utf8"));
+const adaptive = JSON.parse(await fs.readFile(path.join(root, "reports/paper/ADAPTIVE_ENSEMBLE.json"), "utf8"));
 const boosting = profiles.protocols.grouped.models.hist_gradient_boosting.profiles;
 const later = followup.paired_followup.models["grouped/hist_gradient_boosting"]["Validated default"];
 const choice = training.protocols.grouped.models.find(
@@ -146,13 +147,13 @@ text(page, "tuesday-detail", `Boosting missed all ${tue.fn} paired attacks in th
 text(page, "paired-only", "Metrics apply to uniquely paired original reference rows. Unmatched flows remain outside the evaluation.",
      77, 518, 1090, 68, { fontSize: 23, color: muted });
 
-page = slide("Live forensic workflow", "Open the local workspace and upload the genuine Slammer capture. Run with signatures, then turn Suricata off and rescan the same capture. Review coverage, the ML vote, the signature-only finding and the Wireshark filter before exporting.");
+page = slide("Live forensic workflow", "Open the local workspace and upload the genuine Slammer capture. Scan with the ML-only default. Then enable known threat signatures and rescan the same capture. Review coverage, the ML vote, the signature-only finding and the Wireshark filter before exporting.");
 const screenshot = await fs.readFile(path.join(root, "docs", "screenshots", "results.png"));
 page.images.add({
   blob: screenshot, contentType: "image/png", alt: "Hybrid results for the genuine one-packet Slammer capture",
   position: { left: 442, top: 145, width: 760, height: 538 },
 });
-text(page, "demo-steps", "Run a hybrid scan\n\nInspect a finding\n\nCompare ML-only results\n\nDownload evidence", 77, 185, 365, 350, { fontSize: 29 });
+text(page, "demo-steps", "Start with ML-only\n\nEnable signatures\n\nInspect a finding\n\nDownload evidence", 77, 185, 365, 350, { fontSize: 29 });
 
 page = slide("Why alerts still need investigation", "Source results/figures/course/grouped_error_examples.csv and original CIC-IDS2017 reference labels. Explain candidate interpretations as hypotheses. Flow features and timing alone do not establish cause.");
 pairs(page, [
@@ -191,6 +192,15 @@ pairs(page, [
   ["Measured learning curves", "Boosting balanced accuracy fell from 87.96% at 10,000 rows to 78.16% at full size on the same CIC holdout."],
 ]);
 
+const released = adaptive.independent.results[adaptive.historical.release_name].profiles.Balanced;
+const evaluated = adaptive.independent.results["Adaptive ensemble"].profiles.Balanced;
+page = slide("A new capture test kept the release in place", "Show Model Performance and select Adaptive Ensemble. The pooled test contains one unseen Mirai recording prefix and two CTU normal scenarios. The port-scan behavior dominates the malicious cohort and both policies missed the single labeled command-and-control flow.\n\nSources\n• ADAPTIVE_ENSEMBLE.json, reserved evaluation\n• ADAPTIVE_TRIALS.json, group selection and trial history");
+pairs(page, [
+  ["Release", `${released.tp.toLocaleString()} detected attacks, ${released.fn} missed, ${released.fp} false alert.`],
+  ["Adaptive trial", `${evaluated.tp.toLocaleString()} detected attacks, ${evaluated.fn} missed, ${evaluated.fp} false alerts.`],
+  ["Deployment decision", "The capture-balanced vote removed one false alert and missed four extra scan flows. The scanner kept the release as the default."],
+]);
+
 page = slide("Conclusions and team presentation", "Ali Rabeea and Mitchell Calapai are the authors. Suggested recording roles: Ali presents data, reconstruction, and evaluation. Mitchell presents the interface, error cases, and limitations. Team members should confirm individual implementation attributions before recording.");
 pairs(page, [
   ["Observed result", "Expanded raw training reduced false alerts on a verified holdout and lost recall on an entire attack cohort."],
@@ -220,7 +230,7 @@ await finalizePresentation({
   layoutArgs: ["--expected-slide-size-emu", "12192000,6858000",
                "--require-native-table-slide", "5", "--require-native-table-slide", "6", "--require-native-table-slide", "7",
                "--require-native-table-slide", "10"],
-  explicitTotalSlideCount: 13, requiredNativeTableOwnerSlides: [5, 6, 7, 10],
+  explicitTotalSlideCount: 14, requiredNativeTableOwnerSlides: [5, 6, 7, 10],
   fontPolicy: { basis: "design", families: [font] },
   verifyArtifactToolImport: true, receiptPath: path.join(scratch, "validation.json"),
 });

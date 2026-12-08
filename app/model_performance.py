@@ -18,7 +18,8 @@ from network_forensics.evaluation.performance import (
 
 SECTIONS = (
     "Overview", "Model Comparison", "Confusion Matrices", "Detection Curves", "Attack Performance",
-    "Hyperparameter Optimization", "Training and Generalization", "Efficiency and Explainability", "Dataset Analysis", "Training Data",
+    "Hyperparameter Optimization", "Adaptive Ensemble", "Training and Generalization", "Efficiency and Explainability",
+    "Dataset Analysis", "Training Data",
 )
 LABEL = {
     "accuracy": "Accuracy", "precision": "Precision", "recall": "Recall", "f1": "F1-score", "f2": "F2-score",
@@ -72,7 +73,15 @@ def cache_results(folder, revisions):
         trials["trials"].extend(expansion["raw_trials"])
         data["expansion"] = {key: value for key, value in expansion.items() if key not in {"cohorts", "models"}}
         data["expansion"]["fresh_sources"] = expansion["cohorts"]["expansion_fresh"]["provenance"]["sources"]
+        learning = read_optional(Path(folder) / "ADAPTIVE_LEARNING.json")
+        if learning and learning.get("schema") == 1:
+            data["expansion"]["adaptive_learning"] = learning
         data["default_cohort"] = "expansion_fresh"
+    adaptive = read_optional(Path(folder) / "ADAPTIVE_TRIALS.json")
+    if adaptive and adaptive.get("schema") == 1:
+        trials["trials"].extend({**row, "model": "adaptive-ensemble",
+                                 "id": f"adaptive · {row['id']}"}
+                                for row in adaptive["trials"])
     validate(data, trials)
     return add_baselines(data), trials
 
@@ -85,7 +94,17 @@ def source_status(data, model_root):
 
 
 def percent(value, digits=2):
-    return f"{100 * value:.{digits}f}%" if value is not None and not pd.isna(value) else "Unavailable"
+    if value is None or pd.isna(value):
+        return "Unavailable"
+    rounded = round(100 * value, digits)
+    if 0 < value < 1 and rounded in (0, 100):
+        rounded = round(100 * value, max(6, digits))
+        if rounded == 0:
+            return "<0.000001%"
+        if rounded == 100:
+            return ">99.999999%"
+        return f"{rounded:.{max(6, digits)}f}%"
+    return f"{rounded:.{digits}f}%"
 
 
 def number(value, digits=4):
@@ -419,7 +438,8 @@ def generalization(data, trials, selected, cohort):
                               format_func=lambda key: f"{index[key]['estimator']} · {key}")
         trial = index[chosen]
         scored = [{"Fold": f"Fold {fold['fold']}", "Partition": label, "F1": fold[label.lower()]["f1"],
-                   "Rows": fold[label.lower()]["n"]} for fold in trial["folds"] for label in ("Training", "Validation")]
+                   "Rows": fold[label.lower()]["n"]} for fold in trial["folds"]
+                  for label in ("Training", "Validation") if label.lower() in fold]
         fig = px.bar(scored, x="Fold", y="F1", color="Partition", barmode="group", hover_data=["Rows"],
                      color_discrete_map={"Training": COLORS[1], "Validation": COLORS[0]})
         fig.update_yaxes(tickformat=".0%", range=[0, 1.03])
@@ -552,7 +572,8 @@ def render(folder, model_root):
     heading("Model Performance", "Explore how the scanner performed on labeled network traffic.")
     try:
         paths = [folder / name for name in ("FINAL_EVALUATION.json", "FINAL_TRIALS.json")]
-        paths.extend(folder / name for name in ("GENERALIZATION_CORRECTION.json", "DATASET_EXPANSION.json")
+        paths.extend(folder / name for name in ("GENERALIZATION_CORRECTION.json", "DATASET_EXPANSION.json",
+                                                "ADAPTIVE_TRIALS.json", "ADAPTIVE_LEARNING.json")
                      if (folder / name).is_file())
         data, trials = cache_results(str(folder), tuple(path.stat().st_mtime_ns for path in paths))
     except (OSError, ValueError):
@@ -585,8 +606,9 @@ def render(folder, model_root):
         st.caption("Models without the selected profile retain their recorded Balanced threshold. Table rows identify the point used.")
         download("Download evaluation JSON", cohort, "evaluation-" + key)
     with st.container(border=True, key="performance_toolbar"):
-        st.caption(f"{cohort['label']} · {cohort_protocol(key, cohort)} · {cohort['rows']:,} labeled flows")
         view = st.radio("Performance view", SECTIONS, horizontal=True, key="performance_section")
+        if view != "Adaptive Ensemble":
+            st.caption(f"{cohort['label']} · {cohort_protocol(key, cohort)} · {cohort['rows']:,} labeled flows")
     if key in {"independent", "diagnostic_rerun"}:
         st.caption("Kenjiro and Somfy were inspected during the prior release evaluation. This cohort is diagnostic data.")
     names = list(dict.fromkeys([selected, *comparison_names]))
@@ -604,6 +626,8 @@ def render(folder, model_root):
         attack_performance(data, cohort, selected, names, colors)
     elif view == "Hyperparameter Optimization":
         performance_search.render(trials, sys.modules[__name__], read_optional(model_root / "ensemble.json"))
+    elif view == "Adaptive Ensemble":
+        adaptive_view(folder, model_root)
     elif view == "Training and Generalization":
         generalization(data, trials, selected, cohort)
     elif view == "Efficiency and Explainability":
@@ -619,3 +643,99 @@ def render(folder, model_root):
         fig.update_yaxes(title="Labeled flows")
         with st.expander("Actual class distribution"):
             plot(fig, "actual-class-distribution", height=270)
+
+
+@st.cache_data(show_spinner=False)
+def adaptive_results(path, revision):
+    return read_optional(Path(path))
+
+
+def adaptive_view(folder, model_root):
+    artifact = folder / "ADAPTIVE_ENSEMBLE.json"
+    try:
+        run = adaptive_results(str(artifact), artifact.stat().st_mtime_ns)
+        if run.get("schema") != 1:
+            raise ValueError("Unknown experiment version.")
+        frozen = run["frozen"]
+        selected = run["selected_policy"]
+        candidate = model_root / "ensemble-adaptive.json"
+        if sha256(candidate.read_bytes()).hexdigest() != frozen["policy_sha256"]:
+            raise ValueError("Candidate digest does not match the experiment.")
+        evaluation = run["independent"]
+    except (OSError, ValueError, AttributeError, KeyError):
+        st.warning("Adaptive ensemble results are unavailable. Restore the matching experiment and policy files.")
+        return
+    st.subheader("Adaptive ensemble research")
+    st.caption(f"{selected['version']} · Research candidate · {run['deployment']}.")
+    st.caption(frozen["selection_rule"])
+    st.caption(frozen["promotion_rule"])
+    st.info(evaluation["qualification"])
+    history = st.radio("Adaptive evaluation set", ["Reserved evaluation", "Historical diagnostic"], horizontal=True)
+    cohort = evaluation if history == "Reserved evaluation" else run["historical"]
+    results = cohort["results"]
+    release = run["historical"]["release_name"]
+    names = st.multiselect("Show measured configurations", list(results),
+                           default=[release, "Adaptive ensemble", "Capture-balanced Histogram Gradient Boosting"])
+    summary = []
+    for key in names:
+        entry = results[key]
+        summary.append({"Model": key, **entry["profiles"]["Balanced"],
+                        "Macro family recall": entry["macro_family_recall"], "Capture-average FPR": entry["capture_fpr"],
+                        "Capture-average recall": entry["capture_recall"]})
+    if summary:
+        columns = ["Model", "balanced_accuracy", "mcc", "recall", "fpr", "tp", "fp", "tn", "fn",
+                   "Macro family recall", "Capture-average FPR"]
+        displayed = pd.DataFrame(summary, columns=columns).rename(columns=LABEL)
+        rates = [LABEL[key] for key in ("balanced_accuracy", "recall", "fpr")] + [
+            "Macro family recall", "Capture-average FPR",
+        ]
+        displayed[rates] = displayed[rates] * 100
+        st.dataframe(displayed, hide_index=True, width="stretch", column_config={
+            key: st.column_config.NumberColumn(key, format="%.4f%%") for key in rates
+        })
+        frame = pd.DataFrame(summary).rename(columns=LABEL)
+        fig = px.bar(frame, x="Model", y=["Balanced accuracy", "Recall", "Specificity"], barmode="group",
+                     labels={"variable": "Metric", "value": "Rate"}, color_discrete_sequence=COLORS)
+        fig.update_yaxes(range=[0, 1.04], tickformat=".0%")
+        plot(fig, "adaptive-metrics")
+    families = [{"Model": key, "Behavior": family, "Recall": value["recall"], "Support": value["malicious"],
+                 "Detected": value["tp"], "Missed": value["fn"]} for key in names
+                for family, value in results[key]["by_attack"].items()]
+    if families:
+        fig = px.bar(families, x="Behavior", y="Recall", color="Model", barmode="group",
+                     hover_data=["Support", "Detected", "Missed"], color_discrete_sequence=COLORS)
+        fig.update_yaxes(range=[0, 1.04], tickformat=".0%")
+        plot(fig, "adaptive-family-recall")
+        with st.expander("Attack-family support and exact outcomes"):
+            table(families)
+    with st.expander("Measured threshold tradeoffs"):
+        st.caption("These thresholds describe the selected evaluation cohort. Policy selection used development folds.")
+        model = st.selectbox("Threshold curve model", list(results), index=list(results).index("Adaptive ensemble"))
+        rows = results[model]["curve"].get("thresholds", [])
+        if rows:
+            values = pd.DataFrame(rows)
+            benign = values["tn"] + values["fp"]
+            values["Balanced accuracy"] = (values["recall"] + values["tn"].div(benign.where(benign > 0))) / 2
+            fig = px.line(values.rename(columns=LABEL), x="Threshold",
+                          y=["F1-score", "Balanced accuracy", "False-positive rate"],
+                          line_shape="hv", labels={"variable": "Metric", "value": "Rate"},
+                          color_discrete_sequence=COLORS)
+            fig.add_vline(x=results[model]["profiles"]["Balanced"]["threshold"], line_dash="dot")
+            fig.update_yaxes(tickformat=".0%", range=[0, 1.04])
+            plot(fig, "adaptive-thresholds")
+    with st.expander("Policy components and capture-level results"):
+        table([{"Component": key, "Role": item["role"], "Base threshold": item["threshold"],
+                "Feature schema": item["feature_schema"], "Artifact SHA-256": item["sha256"]}
+               for key, item in selected["registry"].items()])
+        by_capture = [{"Model": key, "Capture": label, **row} for key in names
+                      for label, row in results[key]["by_capture"].items()]
+        table(by_capture, ["Model", "Capture", "recall", "fpr", "balanced_accuracy", "tp", "fp", "tn", "fn"])
+    if history == "Historical diagnostic":
+        with st.expander("Component complementarity"):
+            pairs = cohort["complementarity"]
+            slice_type = st.selectbox("Compare by", list(dict.fromkeys(row["slice"] for row in pairs)))
+            st.dataframe([row for row in pairs if row["slice"] == slice_type], hide_index=True)
+    with st.expander("Source provenance and model inventory"):
+        st.json(evaluation["sources"], expanded=False)
+        st.caption(f"{len(run['inventory'])} unique serialized artifacts. Copied artifacts share an entry.")
+    download("Download adaptive evaluation", run, "adaptive-ensemble-evaluation")

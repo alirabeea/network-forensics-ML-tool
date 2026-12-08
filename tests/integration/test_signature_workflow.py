@@ -49,6 +49,8 @@ def test_dashboard_shows_packet_evidence_and_export():
 
     capture_path = Path(path)
     app = AppTest.from_file(Path(__file__).resolve().parents[2] / "app/main.py", default_timeout=120).run()
+    assert not app.toggle(key="signature_toggle").value
+    app.toggle(key="signature_toggle").set_value(True).run()
     assert any("Suricata ready" in row.value for row in app.caption)
     assert app.radio(key="setting_mode").value == "Recommended automatic ensemble"
     uploader = app.get("file_uploader")[0]

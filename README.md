@@ -15,7 +15,7 @@ git switch fix/ml-generalization
 
 The branch switch selects the pre-merge release for review.
 
-Setup requires Python 3.11 or newer and internet access for initial dependencies and rules. The research release was tested on Apple Silicon macOS with Python 3.11.17. The refreshed workspace was also verified on ARM64 Ubuntu with Python 3.12. On macOS, install [Homebrew](https://brew.sh/) and put `brew` on your PATH. Setup finds the prefix with `brew --prefix` and installs Suricata when needed. For hybrid scans on Debian or Ubuntu, install system packages before setup using `sudo apt update && sudo apt install suricata suricata-update`. Platform package installation may require administrative permission. Setup can finish in ML-only mode if Suricata is missing or its rules fail validation. Subsequent setup runs reuse the virtual environment and validated rules. The pinned scikit-learn release matches the shipped model sidecars.
+Setup requires Python 3.11 or newer and internet access for the initial Python dependencies. The pinned scikit-learn version matches the shipped model bundles. Standard setup checks the ML release and does not require Suricata. For optional hybrid scans on macOS, install [Homebrew](https://brew.sh/) and run `./scripts/setup.sh --with-signatures`. Setup discovers the prefix with `brew --prefix`. On Debian or Ubuntu, install `suricata` and `suricata-update` with the system package manager before the optional setup step.
 
 ## Start application
 
@@ -40,7 +40,7 @@ The latest completed scan stays available across pages. Use **Advanced Settings*
 
 Setup uses the official updater to download Emerging Threats Open and merge Suricata's bundled event rules. It validates the YAML, required metadata, EVE alert output and loaded rule count before saving the active paths in the ignored `.runtime/suricata/config.json`. It keeps a validated bundle during a rule refresh and replaces the active configuration only after the new bundle passes validation. The managed policy covers public and private unicast traffic, with `HOME_NET` excluding multicast and `EXTERNAL_NET=any`. [Suricata rule management](https://docs.suricata.io/en/latest/rule-management/suricata-update.html)
 
-Start checks the saved configuration without downloading rules. When ready, signature detection is enabled by default. The advanced panel shows local signature paths and status. Turn off **Check known threat signatures** directly on Scan to run the ensemble without executing Suricata. A new scan of the same capture with unchanged ML settings makes the previous mode available for comparison. Missing or invalid Suricata configuration also allows ML-only analysis and produces an explicit warning.
+Every fresh session starts in ML-only mode. Turn on **Check known threat signatures** directly on Scan to resolve and validate the optional local Suricata configuration. Advanced Settings shows its paths and status after opt-in. **Restore Recommended Defaults** disables signature detection. A new scan of the same capture with unchanged ML settings makes the previous mode available for comparison. Missing or invalid Suricata configuration also allows ML-only analysis and produces an explicit warning.
 
 ```bash
 # Refresh the managed rules on demand
@@ -158,3 +158,7 @@ The mid-project deadline is November 30, 2026 at 11:59 PM EST. The final deadlin
 ## Expanded training research
 
 Open **Model Performance → Training Data** for exact trained sample counts, source files, exclusions, and measured learning curves. The full-data benchmark and raw-capture transfer results are reproducible from the pinned inputs. The release ensemble remains the scan default. [Dataset expansion and verification](docs/DATASET_EXPANSION.md)
+
+## Adaptive ensemble results
+
+Open **Model Performance → Adaptive Ensemble** for the 59,673-flow reserved evaluation, the historical component complementarity analysis, and exact recall and false-positive counts. The selected LR/RF research candidate removed one false positive and added four missed positives on the reserved cohort. The release remains the default. Training Data includes the fixed versus recalibrated threshold study. [Adaptive experiment and reproduction](docs/ADAPTIVE_ENSEMBLE.md)

@@ -1,0 +1,6328 @@
+{
+  "schema": 1,
+  "selected": "vote balanced_lr/balanced_rf 0.500/0.500",
+  "policy_sha256": "c599362b46ccc6917700bff39f3c62998a5df988ad31ab1ca5d8f4775d9b6e1b",
+  "dataset_sha256": "1b3e3dbfe151bcee76ddbb0712e50347740468c6639ea597c10bedd26a06cd79",
+  "scores_sha256": "539ff0d5efda79ca14e9491775d673bf8eca6050b33b5ef6424751b4069dda97",
+  "selection_rule": "Prefer \u22641% FPR and \u226595% recall; maximize capture-balanced accuracy, MCC, then F1.",
+  "promotion_rule": "Require \u22641% FPR, \u226595% recall, and no loss of recall versus release in families with \u226510 positives.",
+  "groups": [
+    {
+      "train": 73559,
+      "validation": 50035,
+      "validation_groups": [
+        "ircbot"
+      ]
+    },
+    {
+      "train": 74955,
+      "validation": 48639,
+      "validation_groups": [
+        "kenjiro"
+      ]
+    },
+    {
+      "train": 108846,
+      "validation": 14748,
+      "validation_groups": [
+        "mirai"
+      ]
+    },
+    {
+      "train": 118456,
+      "validation": 5138,
+      "validation_groups": [
+        "hakai",
+        "philips",
+        "torii"
+      ]
+    },
+    {
+      "train": 118560,
+      "validation": 5034,
+      "validation_groups": [
+        "CIC laboratory",
+        "hide-and-seek"
+      ]
+    }
+  ],
+  "capture_rows": {
+    "CIC-IDS2017-Thursday": {
+      "rows": 2268,
+      "malicious": 0
+    },
+    "CIC-IDS2017-Wednesday": {
+      "rows": 701,
+      "malicious": 0
+    },
+    "CTU-Honeypot-Capture-4-1": {
+      "rows": 283,
+      "malicious": 0
+    },
+    "CTU-IoT-Malware-Capture-1-1": {
+      "rows": 2065,
+      "malicious": 682
+    },
+    "CTU-IoT-Malware-Capture-17-1": {
+      "rows": 48639,
+      "malicious": 48625
+    },
+    "CTU-IoT-Malware-Capture-20-1": {
+      "rows": 1385,
+      "malicious": 0
+    },
+    "CTU-IoT-Malware-Capture-21-1": {
+      "rows": 2614,
+      "malicious": 1
+    },
+    "CTU-IoT-Malware-Capture-34-1": {
+      "rows": 798,
+      "malicious": 107
+    },
+    "CTU-IoT-Malware-Capture-39-1": {
+      "rows": 50035,
+      "malicious": 50000
+    },
+    "CTU-IoT-Malware-Capture-44-1": {
+      "rows": 180,
+      "malicious": 0
+    },
+    "CTU-IoT-Malware-Capture-48-1": {
+      "rows": 514,
+      "malicious": 511
+    },
+    "CTU-IoT-Malware-Capture-7-1": {
+      "rows": 13256,
+      "malicious": 13237
+    },
+    "CTU-IoT-Malware-Capture-8-1": {
+      "rows": 856,
+      "malicious": 0
+    }
+  },
+  "protocol_target": {
+    "TCP": {
+      "0": 1229,
+      "1": 113158
+    },
+    "UDP": {
+      "0": 9202,
+      "1": 5
+    }
+  },
+  "models": {
+    "balanced_lr": {
+      "threshold": 0.5297003998497591,
+      "n": 123594,
+      "total": 123594,
+      "abstained": 0,
+      "coverage": 1.0,
+      "tn": 10327,
+      "fp": 104,
+      "fn": 871,
+      "tp": 112292,
+      "accuracy": 0.9921112675372591,
+      "precision": 0.9990747001672657,
+      "recall": 0.9923031379514505,
+      "f1": 0.9956774059115353,
+      "f2": 0.9936500969829112,
+      "fpr": 0.009970280893490557,
+      "fnr": 0.0076968620485494375,
+      "specificity": 0.9900297191065095,
+      "balanced_accuracy": 0.9911664285289801,
+      "mcc": 0.9513234671378035,
+      "average_precision": 0.9993369600220455,
+      "roc_auc": 0.9978948050221953
+    },
+    "balanced_rf": {
+      "threshold": 0.43163004809350836,
+      "n": 123594,
+      "total": 123594,
+      "abstained": 0,
+      "coverage": 1.0,
+      "tn": 10200,
+      "fp": 231,
+      "fn": 152,
+      "tp": 113011,
+      "accuracy": 0.9969011440684823,
+      "precision": 0.9979601208032356,
+      "recall": 0.9986568047860166,
+      "f1": 0.9983083412468806,
+      "f2": 0.9985173901826137,
+      "fpr": 0.022145527753810755,
+      "fnr": 0.0013431952139833692,
+      "specificity": 0.9778544722461893,
+      "balanced_accuracy": 0.988255638516103,
+      "mcc": 0.9798882831692136,
+      "average_precision": 0.9987680095261231,
+      "roc_auc": 0.9893769587061617
+    },
+    "balanced_hgb": {
+      "threshold": 0.5228505508565685,
+      "n": 123594,
+      "total": 123594,
+      "abstained": 0,
+      "coverage": 1.0,
+      "tn": 10060,
+      "fp": 371,
+      "fn": 228,
+      "tp": 112935,
+      "accuracy": 0.9951534864151982,
+      "precision": 0.9967256808995111,
+      "recall": 0.997985207179025,
+      "f1": 0.9973550463860396,
+      "f2": 0.9977330473286004,
+      "fpr": 0.03556705972581727,
+      "fnr": 0.0020147928209750536,
+      "specificity": 0.9644329402741827,
+      "balanced_accuracy": 0.9812090737266038,
+      "mcc": 0.9684720031105831,
+      "average_precision": 0.9973529134870116,
+      "roc_auc": 0.9832877015122898
+    }
+  },
+  "trials": [
+    {
+      "id": "vote balanced_lr/balanced_rf 0.500/0.500",
+      "order": 4,
+      "estimator": "Adaptive ensemble",
+      "protocol": "Adaptive ensemble \u00b7 grouped development",
+      "seed": 565,
+      "schema": "raw-pcap-v2",
+      "status": "complete",
+      "parameters": {
+        "strategy": "vote",
+        "routing": "all",
+        "components": "balanced_lr+balanced_rf",
+        "threshold": 1.0,
+        "weight balanced_lr": 0.5,
+        "weight balanced_rf": 0.5
+      },
+      "validation": {
+        "threshold": 1.0,
+        "n": 123594,
+        "total": 123594,
+        "abstained": 0,
+        "coverage": 1.0,
+        "tn": 10350,
+        "fp": 81,
+        "fn": 996,
+        "tp": 112167,
+        "accuracy": 0.9912859847565416,
+        "precision": 0.9992783835792175,
+        "recall": 0.9911985366241616,
+        "f1": 0.9952220610351757,
+        "f2": 0.9928040361125863,
+        "fpr": 0.007765314926660914,
+        "fnr": 0.008801463375838392,
+        "specificity": 0.9922346850733391,
+        "balanced_accuracy": 0.9917166108487503,
+        "mcc": 0.9467806615342251,
+        "average_precision": 0.9992454168687183,
+        "roc_auc": 0.9958918119823243
+      },
+      "selection": {
+        "threshold": 1.0,
+        "constraints_met": true,
+        "capture_balanced_accuracy": 0.8218001347400995,
+        "capture_recall": 0.6607640862670976,
+        "capture_fpr": 0.0171638167868986,
+        "metrics": {
+          "threshold": 1.0,
+          "n": 123594,
+          "total": 123594,
+          "abstained": 0,
+          "coverage": 1.0,
+          "tn": 10350,
+          "fp": 81,
+          "fn": 996,
+          "tp": 112167,
+          "accuracy": 0.9912859847565416,
+          "precision": 0.9992783835792175,
+          "recall": 0.9911985366241616,
+          "f1": 0.9952220610351757,
+          "f2": 0.9928040361125863,
+          "fpr": 0.007765314926660914,
+          "fnr": 0.008801463375838392,
+          "specificity": 0.9922346850733391,
+          "balanced_accuracy": 0.9917166108487503,
+          "mcc": 0.9467806615342251,
+          "average_precision": 0.9992454168687183,
+          "roc_auc": 0.9958918119823243
+        }
+      },
+      "folds": [
+        {
+          "fold": 1,
+          "groups": [
+            "ircbot"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 50035,
+            "total": 50035,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 30,
+            "fp": 5,
+            "fn": 1,
+            "tp": 49999,
+            "accuracy": 0.9998800839412412,
+            "precision": 0.9999000079993601,
+            "recall": 0.99998,
+            "f1": 0.999940002399904,
+            "f2": 0.9999640005759908,
+            "fpr": 0.14285714285714285,
+            "fnr": 2e-05,
+            "specificity": 0.8571428571428571,
+            "balanced_accuracy": 0.9285614285714285,
+            "mcc": 0.9107074323236931,
+            "average_precision": 0.999900007599488,
+            "roc_auc": 0.9285697142857142
+          }
+        },
+        {
+          "fold": 2,
+          "groups": [
+            "kenjiro"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 48639,
+            "total": 48639,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 14,
+            "fp": 0,
+            "fn": 43,
+            "tp": 48582,
+            "accuracy": 0.9991159357717059,
+            "precision": 1.0,
+            "recall": 0.9991156812339331,
+            "f1": 0.999557645025564,
+            "f2": 0.999292419841864,
+            "fpr": 0.0,
+            "fnr": 0.000884318766066838,
+            "specificity": 1.0,
+            "balanced_accuracy": 0.9995578406169665,
+            "mcc": 0.4953754475014702,
+            "average_precision": 0.9999997818157947,
+            "roc_auc": 0.9996210062431141
+          }
+        },
+        {
+          "fold": 3,
+          "groups": [
+            "mirai"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 14748,
+            "total": 14748,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 859,
+            "fp": 34,
+            "fn": 722,
+            "tp": 13133,
+            "accuracy": 0.9487388120423108,
+            "precision": 0.9974177868914711,
+            "recall": 0.9478888487910502,
+            "f1": 0.9720227962401007,
+            "f2": 0.9573971743916485,
+            "fpr": 0.03807390817469205,
+            "fnr": 0.05211115120894984,
+            "specificity": 0.961926091825308,
+            "balanced_accuracy": 0.954907470308179,
+            "mcc": 0.7014112158037917,
+            "average_precision": 0.9973197193480776,
+            "roc_auc": 0.979103157280472
+          }
+        },
+        {
+          "fold": 4,
+          "groups": [
+            "hakai",
+            "philips",
+            "torii"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 5138,
+            "total": 5138,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 5137,
+            "fp": 0,
+            "fn": 1,
+            "tp": 0,
+            "accuracy": 0.9998053717399766,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "f2": 0.0,
+            "fpr": 0.0,
+            "fnr": 1.0,
+            "specificity": 1.0,
+            "balanced_accuracy": 0.5,
+            "mcc": 0.0,
+            "average_precision": 1.0,
+            "roc_auc": 1.0
+          }
+        },
+        {
+          "fold": 5,
+          "groups": [
+            "CIC laboratory",
+            "hide-and-seek"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 5034,
+            "total": 5034,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 4310,
+            "fp": 42,
+            "fn": 229,
+            "tp": 453,
+            "accuracy": 0.9461660707191101,
+            "precision": 0.9151515151515152,
+            "recall": 0.6642228739002932,
+            "f1": 0.7697536108751062,
+            "f2": 0.7027614024201055,
+            "fpr": 0.009650735294117647,
+            "fnr": 0.3357771260997067,
+            "specificity": 0.9903492647058824,
+            "balanced_accuracy": 0.8272860693030878,
+            "mcc": 0.7523353279352153,
+            "average_precision": 0.8648767327290197,
+            "roc_auc": 0.9859298856089357
+          }
+        }
+      ],
+      "selected": true,
+      "eligible": true,
+      "inference_seconds": null,
+      "elapsed_seconds": 0.027515708934515715,
+      "nested_fold_seconds": [],
+      "branches": [
+        {
+          "scope": "all",
+          "method": "vote",
+          "inputs": [
+            "balanced_lr",
+            "balanced_rf"
+          ],
+          "weights": [
+            0.5,
+            0.5
+          ],
+          "parameters": [
+            [
+              0.5297003998497591
+            ],
+            [
+              0.43163004809350836
+            ]
+          ]
+        }
+      ],
+      "decision_fingerprint": "c49cb52b331f2810147d2c94491434c52af2b2d437ed2d449ee0fc312eb10bff",
+      "component_hashes": {
+        "balanced_lr": "d1ff7bab286fedccbd2430010ffacffcd158d7b4a95f85c012903048b2ea7287",
+        "balanced_rf": "412b7c6333783ca2c541eb5b2297f40636d0b96a7468a0d3267ec8036c083ab9"
+      },
+      "rank": 1
+    },
+    {
+      "id": "vote balanced_lr/balanced_rf 0.400/0.600",
+      "order": 5,
+      "estimator": "Adaptive ensemble",
+      "protocol": "Adaptive ensemble \u00b7 grouped development",
+      "seed": 565,
+      "schema": "raw-pcap-v2",
+      "status": "complete",
+      "parameters": {
+        "strategy": "vote",
+        "routing": "all",
+        "components": "balanced_lr+balanced_rf",
+        "threshold": 1.0,
+        "weight balanced_lr": 0.4,
+        "weight balanced_rf": 0.6
+      },
+      "validation": {
+        "threshold": 1.0,
+        "n": 123594,
+        "total": 123594,
+        "abstained": 0,
+        "coverage": 1.0,
+        "tn": 10350,
+        "fp": 81,
+        "fn": 996,
+        "tp": 112167,
+        "accuracy": 0.9912859847565416,
+        "precision": 0.9992783835792175,
+        "recall": 0.9911985366241616,
+        "f1": 0.9952220610351757,
+        "f2": 0.9928040361125863,
+        "fpr": 0.007765314926660914,
+        "fnr": 0.008801463375838392,
+        "specificity": 0.9922346850733391,
+        "balanced_accuracy": 0.9917166108487503,
+        "mcc": 0.9467806615342251,
+        "average_precision": 0.9992469098442959,
+        "roc_auc": 0.9958920923949708
+      },
+      "selection": {
+        "threshold": 1.0,
+        "constraints_met": true,
+        "capture_balanced_accuracy": 0.8218001347400995,
+        "capture_recall": 0.6607640862670976,
+        "capture_fpr": 0.0171638167868986,
+        "metrics": {
+          "threshold": 1.0,
+          "n": 123594,
+          "total": 123594,
+          "abstained": 0,
+          "coverage": 1.0,
+          "tn": 10350,
+          "fp": 81,
+          "fn": 996,
+          "tp": 112167,
+          "accuracy": 0.9912859847565416,
+          "precision": 0.9992783835792175,
+          "recall": 0.9911985366241616,
+          "f1": 0.9952220610351757,
+          "f2": 0.9928040361125863,
+          "fpr": 0.007765314926660914,
+          "fnr": 0.008801463375838392,
+          "specificity": 0.9922346850733391,
+          "balanced_accuracy": 0.9917166108487503,
+          "mcc": 0.9467806615342251,
+          "average_precision": 0.9992469098442959,
+          "roc_auc": 0.9958920923949708
+        }
+      },
+      "folds": [
+        {
+          "fold": 1,
+          "groups": [
+            "ircbot"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 50035,
+            "total": 50035,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 30,
+            "fp": 5,
+            "fn": 1,
+            "tp": 49999,
+            "accuracy": 0.9998800839412412,
+            "precision": 0.9999000079993601,
+            "recall": 0.99998,
+            "f1": 0.999940002399904,
+            "f2": 0.9999640005759908,
+            "fpr": 0.14285714285714285,
+            "fnr": 2e-05,
+            "specificity": 0.8571428571428571,
+            "balanced_accuracy": 0.9285614285714285,
+            "mcc": 0.9107074323236931,
+            "average_precision": 0.9999000079994,
+            "roc_auc": 0.9285699999999999
+          }
+        },
+        {
+          "fold": 2,
+          "groups": [
+            "kenjiro"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 48639,
+            "total": 48639,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 14,
+            "fp": 0,
+            "fn": 43,
+            "tp": 48582,
+            "accuracy": 0.9991159357717059,
+            "precision": 1.0,
+            "recall": 0.9991156812339331,
+            "f1": 0.999557645025564,
+            "f2": 0.999292419841864,
+            "fpr": 0.0,
+            "fnr": 0.000884318766066838,
+            "specificity": 1.0,
+            "balanced_accuracy": 0.9995578406169665,
+            "mcc": 0.4953754475014702,
+            "average_precision": 0.999999964481641,
+            "roc_auc": 0.9999383033419024
+          }
+        },
+        {
+          "fold": 3,
+          "groups": [
+            "mirai"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 14748,
+            "total": 14748,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 859,
+            "fp": 34,
+            "fn": 722,
+            "tp": 13133,
+            "accuracy": 0.9487388120423108,
+            "precision": 0.9974177868914711,
+            "recall": 0.9478888487910502,
+            "f1": 0.9720227962401007,
+            "f2": 0.9573971743916485,
+            "fpr": 0.03807390817469205,
+            "fnr": 0.05211115120894984,
+            "specificity": 0.961926091825308,
+            "balanced_accuracy": 0.954907470308179,
+            "mcc": 0.7014112158037917,
+            "average_precision": 0.9973188576928043,
+            "roc_auc": 0.979103157280472
+          }
+        },
+        {
+          "fold": 4,
+          "groups": [
+            "hakai",
+            "philips",
+            "torii"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 5138,
+            "total": 5138,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 5137,
+            "fp": 0,
+            "fn": 1,
+            "tp": 0,
+            "accuracy": 0.9998053717399766,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "f2": 0.0,
+            "fpr": 0.0,
+            "fnr": 1.0,
+            "specificity": 1.0,
+            "balanced_accuracy": 0.5,
+            "mcc": 0.0,
+            "average_precision": 1.0,
+            "roc_auc": 1.0
+          }
+        },
+        {
+          "fold": 5,
+          "groups": [
+            "CIC laboratory",
+            "hide-and-seek"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 5034,
+            "total": 5034,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 4310,
+            "fp": 42,
+            "fn": 229,
+            "tp": 453,
+            "accuracy": 0.9461660707191101,
+            "precision": 0.9151515151515152,
+            "recall": 0.6642228739002932,
+            "f1": 0.7697536108751062,
+            "f2": 0.7027614024201055,
+            "fpr": 0.009650735294117647,
+            "fnr": 0.3357771260997067,
+            "specificity": 0.9903492647058824,
+            "balanced_accuracy": 0.8272860693030878,
+            "mcc": 0.7523353279352153,
+            "average_precision": 0.8675310111916057,
+            "roc_auc": 0.9862314289718821
+          }
+        }
+      ],
+      "selected": false,
+      "eligible": true,
+      "inference_seconds": null,
+      "elapsed_seconds": 0.027148749912157655,
+      "nested_fold_seconds": [],
+      "branches": [
+        {
+          "scope": "all",
+          "method": "vote",
+          "inputs": [
+            "balanced_lr",
+            "balanced_rf"
+          ],
+          "weights": [
+            0.4,
+            0.6
+          ],
+          "parameters": [
+            [
+              0.5297003998497591
+            ],
+            [
+              0.43163004809350836
+            ]
+          ]
+        }
+      ],
+      "decision_fingerprint": "c49cb52b331f2810147d2c94491434c52af2b2d437ed2d449ee0fc312eb10bff",
+      "component_hashes": {
+        "balanced_lr": "d1ff7bab286fedccbd2430010ffacffcd158d7b4a95f85c012903048b2ea7287",
+        "balanced_rf": "412b7c6333783ca2c541eb5b2297f40636d0b96a7468a0d3267ec8036c083ab9"
+      },
+      "rank": 2
+    },
+    {
+      "id": "vote balanced_lr/balanced_rf 0.600/0.400",
+      "order": 6,
+      "estimator": "Adaptive ensemble",
+      "protocol": "Adaptive ensemble \u00b7 grouped development",
+      "seed": 565,
+      "schema": "raw-pcap-v2",
+      "status": "complete",
+      "parameters": {
+        "strategy": "vote",
+        "routing": "all",
+        "components": "balanced_lr+balanced_rf",
+        "threshold": 1.0,
+        "weight balanced_lr": 0.6,
+        "weight balanced_rf": 0.4
+      },
+      "validation": {
+        "threshold": 1.0,
+        "n": 123594,
+        "total": 123594,
+        "abstained": 0,
+        "coverage": 1.0,
+        "tn": 10350,
+        "fp": 81,
+        "fn": 996,
+        "tp": 112167,
+        "accuracy": 0.9912859847565416,
+        "precision": 0.9992783835792175,
+        "recall": 0.9911985366241616,
+        "f1": 0.9952220610351757,
+        "f2": 0.9928040361125863,
+        "fpr": 0.007765314926660914,
+        "fnr": 0.008801463375838392,
+        "specificity": 0.9922346850733391,
+        "balanced_accuracy": 0.9917166108487503,
+        "mcc": 0.9467806615342251,
+        "average_precision": 0.9992468691506143,
+        "roc_auc": 0.9958915315696779
+      },
+      "selection": {
+        "threshold": 1.0,
+        "constraints_met": true,
+        "capture_balanced_accuracy": 0.8218001347400995,
+        "capture_recall": 0.6607640862670976,
+        "capture_fpr": 0.0171638167868986,
+        "metrics": {
+          "threshold": 1.0,
+          "n": 123594,
+          "total": 123594,
+          "abstained": 0,
+          "coverage": 1.0,
+          "tn": 10350,
+          "fp": 81,
+          "fn": 996,
+          "tp": 112167,
+          "accuracy": 0.9912859847565416,
+          "precision": 0.9992783835792175,
+          "recall": 0.9911985366241616,
+          "f1": 0.9952220610351757,
+          "f2": 0.9928040361125863,
+          "fpr": 0.007765314926660914,
+          "fnr": 0.008801463375838392,
+          "specificity": 0.9922346850733391,
+          "balanced_accuracy": 0.9917166108487503,
+          "mcc": 0.9467806615342251,
+          "average_precision": 0.9992468691506143,
+          "roc_auc": 0.9958915315696779
+        }
+      },
+      "folds": [
+        {
+          "fold": 1,
+          "groups": [
+            "ircbot"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 50035,
+            "total": 50035,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 30,
+            "fp": 5,
+            "fn": 1,
+            "tp": 49999,
+            "accuracy": 0.9998800839412412,
+            "precision": 0.9999000079993601,
+            "recall": 0.99998,
+            "f1": 0.999940002399904,
+            "f2": 0.9999640005759908,
+            "fpr": 0.14285714285714285,
+            "fnr": 2e-05,
+            "specificity": 0.8571428571428571,
+            "balanced_accuracy": 0.9285614285714285,
+            "mcc": 0.9107074323236931,
+            "average_precision": 0.999900007599488,
+            "roc_auc": 0.9285694285714285
+          }
+        },
+        {
+          "fold": 2,
+          "groups": [
+            "kenjiro"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 48639,
+            "total": 48639,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 14,
+            "fp": 0,
+            "fn": 43,
+            "tp": 48582,
+            "accuracy": 0.9991159357717059,
+            "precision": 1.0,
+            "recall": 0.9991156812339331,
+            "f1": 0.999557645025564,
+            "f2": 0.999292419841864,
+            "fpr": 0.0,
+            "fnr": 0.000884318766066838,
+            "specificity": 1.0,
+            "balanced_accuracy": 0.9995578406169665,
+            "mcc": 0.4953754475014702,
+            "average_precision": 0.9999997817894853,
+            "roc_auc": 0.9993037091443261
+          }
+        },
+        {
+          "fold": 3,
+          "groups": [
+            "mirai"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 14748,
+            "total": 14748,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 859,
+            "fp": 34,
+            "fn": 722,
+            "tp": 13133,
+            "accuracy": 0.9487388120423108,
+            "precision": 0.9974177868914711,
+            "recall": 0.9478888487910502,
+            "f1": 0.9720227962401007,
+            "f2": 0.9573971743916485,
+            "fpr": 0.03807390817469205,
+            "fnr": 0.05211115120894984,
+            "specificity": 0.961926091825308,
+            "balanced_accuracy": 0.954907470308179,
+            "mcc": 0.7014112158037917,
+            "average_precision": 0.9973188273966882,
+            "roc_auc": 0.979103157280472
+          }
+        },
+        {
+          "fold": 4,
+          "groups": [
+            "hakai",
+            "philips",
+            "torii"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 5138,
+            "total": 5138,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 5137,
+            "fp": 0,
+            "fn": 1,
+            "tp": 0,
+            "accuracy": 0.9998053717399766,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "f2": 0.0,
+            "fpr": 0.0,
+            "fnr": 1.0,
+            "specificity": 1.0,
+            "balanced_accuracy": 0.5,
+            "mcc": 0.0,
+            "average_precision": 1.0,
+            "roc_auc": 1.0
+          }
+        },
+        {
+          "fold": 5,
+          "groups": [
+            "CIC laboratory",
+            "hide-and-seek"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 5034,
+            "total": 5034,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 4310,
+            "fp": 42,
+            "fn": 229,
+            "tp": 453,
+            "accuracy": 0.9461660707191101,
+            "precision": 0.9151515151515152,
+            "recall": 0.6642228739002932,
+            "f1": 0.7697536108751062,
+            "f2": 0.7027614024201055,
+            "fpr": 0.009650735294117647,
+            "fnr": 0.3357771260997067,
+            "specificity": 0.9903492647058824,
+            "balanced_accuracy": 0.8272860693030878,
+            "mcc": 0.7523353279352153,
+            "average_precision": 0.8654339002008067,
+            "roc_auc": 0.9856283422459894
+          }
+        }
+      ],
+      "selected": false,
+      "eligible": true,
+      "inference_seconds": null,
+      "elapsed_seconds": 0.027007624972611666,
+      "nested_fold_seconds": [],
+      "branches": [
+        {
+          "scope": "all",
+          "method": "vote",
+          "inputs": [
+            "balanced_lr",
+            "balanced_rf"
+          ],
+          "weights": [
+            0.6,
+            0.4
+          ],
+          "parameters": [
+            [
+              0.5297003998497591
+            ],
+            [
+              0.43163004809350836
+            ]
+          ]
+        }
+      ],
+      "decision_fingerprint": "c49cb52b331f2810147d2c94491434c52af2b2d437ed2d449ee0fc312eb10bff",
+      "component_hashes": {
+        "balanced_lr": "d1ff7bab286fedccbd2430010ffacffcd158d7b4a95f85c012903048b2ea7287",
+        "balanced_rf": "412b7c6333783ca2c541eb5b2297f40636d0b96a7468a0d3267ec8036c083ab9"
+      },
+      "rank": 3
+    },
+    {
+      "id": "vote balanced_lr/balanced_rf/balanced_hgb 0.333/0.333/0.333",
+      "order": 13,
+      "estimator": "Adaptive ensemble",
+      "protocol": "Adaptive ensemble \u00b7 grouped development",
+      "seed": 565,
+      "schema": "raw-pcap-v2",
+      "status": "complete",
+      "parameters": {
+        "strategy": "vote",
+        "routing": "all",
+        "components": "balanced_lr+balanced_rf+balanced_hgb",
+        "threshold": 1.0,
+        "weight balanced_lr": 0.3333333333333333,
+        "weight balanced_rf": 0.3333333333333333,
+        "weight balanced_hgb": 0.3333333333333333
+      },
+      "validation": {
+        "threshold": 1.0,
+        "n": 123594,
+        "total": 123594,
+        "abstained": 0,
+        "coverage": 1.0,
+        "tn": 10352,
+        "fp": 79,
+        "fn": 1058,
+        "tp": 112105,
+        "accuracy": 0.990800524297296,
+        "precision": 0.9992957997575412,
+        "recall": 0.9906506543658263,
+        "f1": 0.9949544480290397,
+        "f2": 0.9923676961100213,
+        "fpr": 0.00757357875563225,
+        "fnr": 0.009349345634173714,
+        "specificity": 0.9924264212443678,
+        "balanced_accuracy": 0.991538537805097,
+        "mcc": 0.9440488879952289,
+        "average_precision": 0.9992739848370784,
+        "roc_auc": 0.9960443729817474
+      },
+      "selection": {
+        "threshold": 1.0,
+        "constraints_met": true,
+        "capture_balanced_accuracy": 0.821765399840003,
+        "capture_recall": 0.6604719736972285,
+        "capture_fpr": 0.016941174017222616,
+        "metrics": {
+          "threshold": 1.0,
+          "n": 123594,
+          "total": 123594,
+          "abstained": 0,
+          "coverage": 1.0,
+          "tn": 10352,
+          "fp": 79,
+          "fn": 1058,
+          "tp": 112105,
+          "accuracy": 0.990800524297296,
+          "precision": 0.9992957997575412,
+          "recall": 0.9906506543658263,
+          "f1": 0.9949544480290397,
+          "f2": 0.9923676961100213,
+          "fpr": 0.00757357875563225,
+          "fnr": 0.009349345634173714,
+          "specificity": 0.9924264212443678,
+          "balanced_accuracy": 0.991538537805097,
+          "mcc": 0.9440488879952289,
+          "average_precision": 0.9992739848370784,
+          "roc_auc": 0.9960443729817474
+        }
+      },
+      "folds": [
+        {
+          "fold": 1,
+          "groups": [
+            "ircbot"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 50035,
+            "total": 50035,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 30,
+            "fp": 5,
+            "fn": 1,
+            "tp": 49999,
+            "accuracy": 0.9998800839412412,
+            "precision": 0.9999000079993601,
+            "recall": 0.99998,
+            "f1": 0.999940002399904,
+            "f2": 0.9999640005759908,
+            "fpr": 0.14285714285714285,
+            "fnr": 2e-05,
+            "specificity": 0.8571428571428571,
+            "balanced_accuracy": 0.9285614285714285,
+            "mcc": 0.9107074323236931,
+            "average_precision": 0.9999000079994,
+            "roc_auc": 0.9285699999999999
+          }
+        },
+        {
+          "fold": 2,
+          "groups": [
+            "kenjiro"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 48639,
+            "total": 48639,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 14,
+            "fp": 0,
+            "fn": 91,
+            "tp": 48534,
+            "accuracy": 0.9981290733773309,
+            "precision": 1.0,
+            "recall": 0.9981285347043701,
+            "f1": 0.9990633909365061,
+            "f2": 0.9985022671724944,
+            "fpr": 0.0,
+            "fnr": 0.00187146529562982,
+            "specificity": 1.0,
+            "balanced_accuracy": 0.999064267352185,
+            "mcc": 0.36480653040652844,
+            "average_precision": 0.9999997911225167,
+            "roc_auc": 0.9996371648916635
+          }
+        },
+        {
+          "fold": 3,
+          "groups": [
+            "mirai"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 14748,
+            "total": 14748,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 861,
+            "fp": 32,
+            "fn": 736,
+            "tp": 13119,
+            "accuracy": 0.9479251423921887,
+            "precision": 0.9975667249638811,
+            "recall": 0.9468783832551425,
+            "f1": 0.971561875138858,
+            "f2": 0.9565997287483047,
+            "fpr": 0.03583426651735722,
+            "fnr": 0.05312161674485745,
+            "specificity": 0.9641657334826428,
+            "balanced_accuracy": 0.9555220583688926,
+            "mcc": 0.6992565698545975,
+            "average_precision": 0.9975145285245406,
+            "roc_auc": 0.9806437090599608
+          }
+        },
+        {
+          "fold": 4,
+          "groups": [
+            "hakai",
+            "philips",
+            "torii"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 5138,
+            "total": 5138,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 5137,
+            "fp": 0,
+            "fn": 1,
+            "tp": 0,
+            "accuracy": 0.9998053717399766,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "f2": 0.0,
+            "fpr": 0.0,
+            "fnr": 1.0,
+            "specificity": 1.0,
+            "balanced_accuracy": 0.5,
+            "mcc": 0.0,
+            "average_precision": 1.0,
+            "roc_auc": 1.0
+          }
+        },
+        {
+          "fold": 5,
+          "groups": [
+            "CIC laboratory",
+            "hide-and-seek"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 5034,
+            "total": 5034,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 4310,
+            "fp": 42,
+            "fn": 229,
+            "tp": 453,
+            "accuracy": 0.9461660707191101,
+            "precision": 0.9151515151515152,
+            "recall": 0.6642228739002932,
+            "f1": 0.7697536108751062,
+            "f2": 0.7027614024201055,
+            "fpr": 0.009650735294117647,
+            "fnr": 0.3357771260997067,
+            "specificity": 0.9903492647058824,
+            "balanced_accuracy": 0.8272860693030878,
+            "mcc": 0.7523353279352153,
+            "average_precision": 0.8813646006222904,
+            "roc_auc": 0.9885265277298603
+          }
+        }
+      ],
+      "selected": false,
+      "eligible": true,
+      "inference_seconds": null,
+      "elapsed_seconds": 0.02809520810842514,
+      "nested_fold_seconds": [],
+      "branches": [
+        {
+          "scope": "all",
+          "method": "vote",
+          "inputs": [
+            "balanced_lr",
+            "balanced_rf",
+            "balanced_hgb"
+          ],
+          "weights": [
+            0.3333333333333333,
+            0.3333333333333333,
+            0.3333333333333333
+          ],
+          "parameters": [
+            [
+              0.5297003998497591
+            ],
+            [
+              0.43163004809350836
+            ],
+            [
+              0.5228505508565685
+            ]
+          ]
+        }
+      ],
+      "decision_fingerprint": "6eea2c1110e3e0ba4cebbbd6113a5051ab54fb05203a2014d17e80b3bf13e55c",
+      "component_hashes": {
+        "balanced_lr": "d1ff7bab286fedccbd2430010ffacffcd158d7b4a95f85c012903048b2ea7287",
+        "balanced_rf": "412b7c6333783ca2c541eb5b2297f40636d0b96a7468a0d3267ec8036c083ab9",
+        "balanced_hgb": "a770338a52da8b776cd8552dd81ddde78120198ad436e289a9225ddf5b7886bd"
+      },
+      "rank": 4
+    },
+    {
+      "id": "vote balanced_lr/balanced_rf/balanced_hgb 0.200/0.400/0.400",
+      "order": 14,
+      "estimator": "Adaptive ensemble",
+      "protocol": "Adaptive ensemble \u00b7 grouped development",
+      "seed": 565,
+      "schema": "raw-pcap-v2",
+      "status": "complete",
+      "parameters": {
+        "strategy": "vote",
+        "routing": "all",
+        "components": "balanced_lr+balanced_rf+balanced_hgb",
+        "threshold": 1.0,
+        "weight balanced_lr": 0.2,
+        "weight balanced_rf": 0.4,
+        "weight balanced_hgb": 0.4
+      },
+      "validation": {
+        "threshold": 1.0,
+        "n": 123594,
+        "total": 123594,
+        "abstained": 0,
+        "coverage": 1.0,
+        "tn": 10352,
+        "fp": 79,
+        "fn": 1058,
+        "tp": 112105,
+        "accuracy": 0.990800524297296,
+        "precision": 0.9992957997575412,
+        "recall": 0.9906506543658263,
+        "f1": 0.9949544480290397,
+        "f2": 0.9923676961100213,
+        "fpr": 0.00757357875563225,
+        "fnr": 0.009349345634173714,
+        "specificity": 0.9924264212443678,
+        "balanced_accuracy": 0.991538537805097,
+        "mcc": 0.9440488879952289,
+        "average_precision": 0.9992747826603774,
+        "roc_auc": 0.9960339350233898
+      },
+      "selection": {
+        "threshold": 1.0,
+        "constraints_met": true,
+        "capture_balanced_accuracy": 0.821765399840003,
+        "capture_recall": 0.6604719736972284,
+        "capture_fpr": 0.016941174017222616,
+        "metrics": {
+          "threshold": 1.0,
+          "n": 123594,
+          "total": 123594,
+          "abstained": 0,
+          "coverage": 1.0,
+          "tn": 10352,
+          "fp": 79,
+          "fn": 1058,
+          "tp": 112105,
+          "accuracy": 0.990800524297296,
+          "precision": 0.9992957997575412,
+          "recall": 0.9906506543658263,
+          "f1": 0.9949544480290397,
+          "f2": 0.9923676961100213,
+          "fpr": 0.00757357875563225,
+          "fnr": 0.009349345634173714,
+          "specificity": 0.9924264212443678,
+          "balanced_accuracy": 0.991538537805097,
+          "mcc": 0.9440488879952289,
+          "average_precision": 0.9992747826603774,
+          "roc_auc": 0.9960339350233898
+        }
+      },
+      "folds": [
+        {
+          "fold": 1,
+          "groups": [
+            "ircbot"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 50035,
+            "total": 50035,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 30,
+            "fp": 5,
+            "fn": 1,
+            "tp": 49999,
+            "accuracy": 0.9998800839412412,
+            "precision": 0.9999000079993601,
+            "recall": 0.99998,
+            "f1": 0.999940002399904,
+            "f2": 0.9999640005759908,
+            "fpr": 0.14285714285714285,
+            "fnr": 2e-05,
+            "specificity": 0.8571428571428571,
+            "balanced_accuracy": 0.9285614285714285,
+            "mcc": 0.9107074323236931,
+            "average_precision": 0.9999000079994,
+            "roc_auc": 0.9285699999999999
+          }
+        },
+        {
+          "fold": 2,
+          "groups": [
+            "kenjiro"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 48639,
+            "total": 48639,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 14,
+            "fp": 0,
+            "fn": 91,
+            "tp": 48534,
+            "accuracy": 0.9981290733773309,
+            "precision": 1.0,
+            "recall": 0.9981285347043701,
+            "f1": 0.9990633909365061,
+            "f2": 0.9985022671724944,
+            "fpr": 0.0,
+            "fnr": 0.00187146529562982,
+            "specificity": 1.0,
+            "balanced_accuracy": 0.999064267352185,
+            "mcc": 0.36480653040652844,
+            "average_precision": 0.9999999484097502,
+            "roc_auc": 0.9999052515607786
+          }
+        },
+        {
+          "fold": 3,
+          "groups": [
+            "mirai"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 14748,
+            "total": 14748,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 861,
+            "fp": 32,
+            "fn": 736,
+            "tp": 13119,
+            "accuracy": 0.9479251423921887,
+            "precision": 0.9975667249638811,
+            "recall": 0.9468783832551425,
+            "f1": 0.971561875138858,
+            "f2": 0.9565997287483047,
+            "fpr": 0.03583426651735722,
+            "fnr": 0.05312161674485745,
+            "specificity": 0.9641657334826428,
+            "balanced_accuracy": 0.9555220583688926,
+            "mcc": 0.6992565698545975,
+            "average_precision": 0.9975205058874369,
+            "roc_auc": 0.9806907488089528
+          }
+        },
+        {
+          "fold": 4,
+          "groups": [
+            "hakai",
+            "philips",
+            "torii"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 5138,
+            "total": 5138,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 5137,
+            "fp": 0,
+            "fn": 1,
+            "tp": 0,
+            "accuracy": 0.9998053717399766,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "f2": 0.0,
+            "fpr": 0.0,
+            "fnr": 1.0,
+            "specificity": 1.0,
+            "balanced_accuracy": 0.5,
+            "mcc": 0.0,
+            "average_precision": 1.0,
+            "roc_auc": 1.0
+          }
+        },
+        {
+          "fold": 5,
+          "groups": [
+            "CIC laboratory",
+            "hide-and-seek"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 5034,
+            "total": 5034,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 4310,
+            "fp": 42,
+            "fn": 229,
+            "tp": 453,
+            "accuracy": 0.9461660707191101,
+            "precision": 0.9151515151515152,
+            "recall": 0.6642228739002932,
+            "f1": 0.7697536108751062,
+            "f2": 0.7027614024201055,
+            "fpr": 0.009650735294117647,
+            "fnr": 0.3357771260997067,
+            "specificity": 0.9903492647058824,
+            "balanced_accuracy": 0.8272860693030878,
+            "mcc": 0.7523353279352153,
+            "average_precision": 0.8844313466720468,
+            "roc_auc": 0.9888538454696395
+          }
+        }
+      ],
+      "selected": false,
+      "eligible": true,
+      "inference_seconds": null,
+      "elapsed_seconds": 0.027706624940037727,
+      "nested_fold_seconds": [],
+      "branches": [
+        {
+          "scope": "all",
+          "method": "vote",
+          "inputs": [
+            "balanced_lr",
+            "balanced_rf",
+            "balanced_hgb"
+          ],
+          "weights": [
+            0.2,
+            0.4,
+            0.4
+          ],
+          "parameters": [
+            [
+              0.5297003998497591
+            ],
+            [
+              0.43163004809350836
+            ],
+            [
+              0.5228505508565685
+            ]
+          ]
+        }
+      ],
+      "decision_fingerprint": "6eea2c1110e3e0ba4cebbbd6113a5051ab54fb05203a2014d17e80b3bf13e55c",
+      "component_hashes": {
+        "balanced_lr": "d1ff7bab286fedccbd2430010ffacffcd158d7b4a95f85c012903048b2ea7287",
+        "balanced_rf": "412b7c6333783ca2c541eb5b2297f40636d0b96a7468a0d3267ec8036c083ab9",
+        "balanced_hgb": "a770338a52da8b776cd8552dd81ddde78120198ad436e289a9225ddf5b7886bd"
+      },
+      "rank": 5
+    },
+    {
+      "id": "vote balanced_lr/balanced_rf/balanced_hgb 0.200/0.200/0.600",
+      "order": 15,
+      "estimator": "Adaptive ensemble",
+      "protocol": "Adaptive ensemble \u00b7 grouped development",
+      "seed": 565,
+      "schema": "raw-pcap-v2",
+      "status": "complete",
+      "parameters": {
+        "strategy": "vote",
+        "routing": "all",
+        "components": "balanced_lr+balanced_rf+balanced_hgb",
+        "threshold": 1.0,
+        "weight balanced_lr": 0.2,
+        "weight balanced_rf": 0.2,
+        "weight balanced_hgb": 0.6
+      },
+      "validation": {
+        "threshold": 1.0,
+        "n": 123594,
+        "total": 123594,
+        "abstained": 0,
+        "coverage": 1.0,
+        "tn": 10352,
+        "fp": 79,
+        "fn": 1058,
+        "tp": 112105,
+        "accuracy": 0.990800524297296,
+        "precision": 0.9992957997575412,
+        "recall": 0.9906506543658263,
+        "f1": 0.9949544480290397,
+        "f2": 0.9923676961100213,
+        "fpr": 0.00757357875563225,
+        "fnr": 0.009349345634173714,
+        "specificity": 0.9924264212443678,
+        "balanced_accuracy": 0.991538537805097,
+        "mcc": 0.9440488879952289,
+        "average_precision": 0.9992732935884318,
+        "roc_auc": 0.9960211330424044
+      },
+      "selection": {
+        "threshold": 1.0,
+        "constraints_met": true,
+        "capture_balanced_accuracy": 0.821765399840003,
+        "capture_recall": 0.6604719736972285,
+        "capture_fpr": 0.016941174017222616,
+        "metrics": {
+          "threshold": 1.0,
+          "n": 123594,
+          "total": 123594,
+          "abstained": 0,
+          "coverage": 1.0,
+          "tn": 10352,
+          "fp": 79,
+          "fn": 1058,
+          "tp": 112105,
+          "accuracy": 0.990800524297296,
+          "precision": 0.9992957997575412,
+          "recall": 0.9906506543658263,
+          "f1": 0.9949544480290397,
+          "f2": 0.9923676961100213,
+          "fpr": 0.00757357875563225,
+          "fnr": 0.009349345634173714,
+          "specificity": 0.9924264212443678,
+          "balanced_accuracy": 0.991538537805097,
+          "mcc": 0.9440488879952289,
+          "average_precision": 0.9992732935884318,
+          "roc_auc": 0.9960211330424044
+        }
+      },
+      "folds": [
+        {
+          "fold": 1,
+          "groups": [
+            "ircbot"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 50035,
+            "total": 50035,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 30,
+            "fp": 5,
+            "fn": 1,
+            "tp": 49999,
+            "accuracy": 0.9998800839412412,
+            "precision": 0.9999000079993601,
+            "recall": 0.99998,
+            "f1": 0.999940002399904,
+            "f2": 0.9999640005759908,
+            "fpr": 0.14285714285714285,
+            "fnr": 2e-05,
+            "specificity": 0.8571428571428571,
+            "balanced_accuracy": 0.9285614285714285,
+            "mcc": 0.9107074323236931,
+            "average_precision": 0.9999000079994,
+            "roc_auc": 0.9285699999999999
+          }
+        },
+        {
+          "fold": 2,
+          "groups": [
+            "kenjiro"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 48639,
+            "total": 48639,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 14,
+            "fp": 0,
+            "fn": 91,
+            "tp": 48534,
+            "accuracy": 0.9981290733773309,
+            "precision": 1.0,
+            "recall": 0.9981285347043701,
+            "f1": 0.9990633909365061,
+            "f2": 0.9985022671724944,
+            "fpr": 0.0,
+            "fnr": 0.00187146529562982,
+            "specificity": 1.0,
+            "balanced_accuracy": 0.999064267352185,
+            "mcc": 0.36480653040652844,
+            "average_precision": 0.9999997708058432,
+            "roc_auc": 0.9995387440323174
+          }
+        },
+        {
+          "fold": 3,
+          "groups": [
+            "mirai"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 14748,
+            "total": 14748,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 861,
+            "fp": 32,
+            "fn": 736,
+            "tp": 13119,
+            "accuracy": 0.9479251423921887,
+            "precision": 0.9975667249638811,
+            "recall": 0.9468783832551425,
+            "f1": 0.971561875138858,
+            "f2": 0.9565997287483047,
+            "fpr": 0.03583426651735722,
+            "fnr": 0.05312161674485745,
+            "specificity": 0.9641657334826428,
+            "balanced_accuracy": 0.9555220583688926,
+            "mcc": 0.6992565698545975,
+            "average_precision": 0.9975206420678202,
+            "roc_auc": 0.9806928502410384
+          }
+        },
+        {
+          "fold": 4,
+          "groups": [
+            "hakai",
+            "philips",
+            "torii"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 5138,
+            "total": 5138,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 5137,
+            "fp": 0,
+            "fn": 1,
+            "tp": 0,
+            "accuracy": 0.9998053717399766,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "f2": 0.0,
+            "fpr": 0.0,
+            "fnr": 1.0,
+            "specificity": 1.0,
+            "balanced_accuracy": 0.5,
+            "mcc": 0.0,
+            "average_precision": 1.0,
+            "roc_auc": 1.0
+          }
+        },
+        {
+          "fold": 5,
+          "groups": [
+            "CIC laboratory",
+            "hide-and-seek"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 5034,
+            "total": 5034,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 4310,
+            "fp": 42,
+            "fn": 229,
+            "tp": 453,
+            "accuracy": 0.9461660707191101,
+            "precision": 0.9151515151515152,
+            "recall": 0.6642228739002932,
+            "f1": 0.7697536108751062,
+            "f2": 0.7027614024201055,
+            "fpr": 0.009650735294117647,
+            "fnr": 0.3357771260997067,
+            "specificity": 0.9903492647058824,
+            "balanced_accuracy": 0.8272860693030878,
+            "mcc": 0.7523353279352153,
+            "average_precision": 0.8814117575334602,
+            "roc_auc": 0.9885351191888045
+          }
+        }
+      ],
+      "selected": false,
+      "eligible": true,
+      "inference_seconds": null,
+      "elapsed_seconds": 0.02761166705749929,
+      "nested_fold_seconds": [],
+      "branches": [
+        {
+          "scope": "all",
+          "method": "vote",
+          "inputs": [
+            "balanced_lr",
+            "balanced_rf",
+            "balanced_hgb"
+          ],
+          "weights": [
+            0.2,
+            0.2,
+            0.6
+          ],
+          "parameters": [
+            [
+              0.5297003998497591
+            ],
+            [
+              0.43163004809350836
+            ],
+            [
+              0.5228505508565685
+            ]
+          ]
+        }
+      ],
+      "decision_fingerprint": "6eea2c1110e3e0ba4cebbbd6113a5051ab54fb05203a2014d17e80b3bf13e55c",
+      "component_hashes": {
+        "balanced_lr": "d1ff7bab286fedccbd2430010ffacffcd158d7b4a95f85c012903048b2ea7287",
+        "balanced_rf": "412b7c6333783ca2c541eb5b2297f40636d0b96a7468a0d3267ec8036c083ab9",
+        "balanced_hgb": "a770338a52da8b776cd8552dd81ddde78120198ad436e289a9225ddf5b7886bd"
+      },
+      "rank": 6
+    },
+    {
+      "id": "vote balanced_lr/balanced_rf/balanced_hgb 0.400/0.200/0.400",
+      "order": 16,
+      "estimator": "Adaptive ensemble",
+      "protocol": "Adaptive ensemble \u00b7 grouped development",
+      "seed": 565,
+      "schema": "raw-pcap-v2",
+      "status": "complete",
+      "parameters": {
+        "strategy": "vote",
+        "routing": "all",
+        "components": "balanced_lr+balanced_rf+balanced_hgb",
+        "threshold": 1.0,
+        "weight balanced_lr": 0.4,
+        "weight balanced_rf": 0.2,
+        "weight balanced_hgb": 0.4
+      },
+      "validation": {
+        "threshold": 1.0,
+        "n": 123594,
+        "total": 123594,
+        "abstained": 0,
+        "coverage": 1.0,
+        "tn": 10352,
+        "fp": 79,
+        "fn": 1058,
+        "tp": 112105,
+        "accuracy": 0.990800524297296,
+        "precision": 0.9992957997575412,
+        "recall": 0.9906506543658263,
+        "f1": 0.9949544480290397,
+        "f2": 0.9923676961100213,
+        "fpr": 0.00757357875563225,
+        "fnr": 0.009349345634173714,
+        "specificity": 0.9924264212443678,
+        "balanced_accuracy": 0.991538537805097,
+        "mcc": 0.9440488879952289,
+        "average_precision": 0.9992745449692372,
+        "roc_auc": 0.9960411592494992
+      },
+      "selection": {
+        "threshold": 1.0,
+        "constraints_met": true,
+        "capture_balanced_accuracy": 0.821765399840003,
+        "capture_recall": 0.6604719736972284,
+        "capture_fpr": 0.016941174017222616,
+        "metrics": {
+          "threshold": 1.0,
+          "n": 123594,
+          "total": 123594,
+          "abstained": 0,
+          "coverage": 1.0,
+          "tn": 10352,
+          "fp": 79,
+          "fn": 1058,
+          "tp": 112105,
+          "accuracy": 0.990800524297296,
+          "precision": 0.9992957997575412,
+          "recall": 0.9906506543658263,
+          "f1": 0.9949544480290397,
+          "f2": 0.9923676961100213,
+          "fpr": 0.00757357875563225,
+          "fnr": 0.009349345634173714,
+          "specificity": 0.9924264212443678,
+          "balanced_accuracy": 0.991538537805097,
+          "mcc": 0.9440488879952289,
+          "average_precision": 0.9992745449692372,
+          "roc_auc": 0.9960411592494992
+        }
+      },
+      "folds": [
+        {
+          "fold": 1,
+          "groups": [
+            "ircbot"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 50035,
+            "total": 50035,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 30,
+            "fp": 5,
+            "fn": 1,
+            "tp": 49999,
+            "accuracy": 0.9998800839412412,
+            "precision": 0.9999000079993601,
+            "recall": 0.99998,
+            "f1": 0.999940002399904,
+            "f2": 0.9999640005759908,
+            "fpr": 0.14285714285714285,
+            "fnr": 2e-05,
+            "specificity": 0.8571428571428571,
+            "balanced_accuracy": 0.9285614285714285,
+            "mcc": 0.9107074323236931,
+            "average_precision": 0.9999000079994,
+            "roc_auc": 0.9285699999999999
+          }
+        },
+        {
+          "fold": 2,
+          "groups": [
+            "kenjiro"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 48639,
+            "total": 48639,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 14,
+            "fp": 0,
+            "fn": 91,
+            "tp": 48534,
+            "accuracy": 0.9981290733773309,
+            "precision": 1.0,
+            "recall": 0.9981285347043701,
+            "f1": 0.9990633909365061,
+            "f2": 0.9985022671724944,
+            "fpr": 0.0,
+            "fnr": 0.00187146529562982,
+            "specificity": 1.0,
+            "balanced_accuracy": 0.999064267352185,
+            "mcc": 0.36480653040652844,
+            "average_precision": 0.999999791097977,
+            "roc_auc": 0.9993411678295996
+          }
+        },
+        {
+          "fold": 3,
+          "groups": [
+            "mirai"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 14748,
+            "total": 14748,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 861,
+            "fp": 32,
+            "fn": 736,
+            "tp": 13119,
+            "accuracy": 0.9479251423921887,
+            "precision": 0.9975667249638811,
+            "recall": 0.9468783832551425,
+            "f1": 0.971561875138858,
+            "f2": 0.9565997287483047,
+            "fpr": 0.03583426651735722,
+            "fnr": 0.05312161674485745,
+            "specificity": 0.9641657334826428,
+            "balanced_accuracy": 0.9555220583688926,
+            "mcc": 0.6992565698545975,
+            "average_precision": 0.9975145285245406,
+            "roc_auc": 0.9806437090599608
+          }
+        },
+        {
+          "fold": 4,
+          "groups": [
+            "hakai",
+            "philips",
+            "torii"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 5138,
+            "total": 5138,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 5137,
+            "fp": 0,
+            "fn": 1,
+            "tp": 0,
+            "accuracy": 0.9998053717399766,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "f2": 0.0,
+            "fpr": 0.0,
+            "fnr": 1.0,
+            "specificity": 1.0,
+            "balanced_accuracy": 0.5,
+            "mcc": 0.0,
+            "average_precision": 1.0,
+            "roc_auc": 1.0
+          }
+        },
+        {
+          "fold": 5,
+          "groups": [
+            "CIC laboratory",
+            "hide-and-seek"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 5034,
+            "total": 5034,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 4310,
+            "fp": 42,
+            "fn": 229,
+            "tp": 453,
+            "accuracy": 0.9461660707191101,
+            "precision": 0.9151515151515152,
+            "recall": 0.6642228739002932,
+            "f1": 0.7697536108751062,
+            "f2": 0.7027614024201055,
+            "fpr": 0.009650735294117647,
+            "fnr": 0.3357771260997067,
+            "specificity": 0.9903492647058824,
+            "balanced_accuracy": 0.8272860693030878,
+            "mcc": 0.7523353279352153,
+            "average_precision": 0.8817607894097321,
+            "roc_auc": 0.9882078014490254
+          }
+        }
+      ],
+      "selected": false,
+      "eligible": true,
+      "inference_seconds": null,
+      "elapsed_seconds": 0.028069125022739172,
+      "nested_fold_seconds": [],
+      "branches": [
+        {
+          "scope": "all",
+          "method": "vote",
+          "inputs": [
+            "balanced_lr",
+            "balanced_rf",
+            "balanced_hgb"
+          ],
+          "weights": [
+            0.4,
+            0.2,
+            0.4
+          ],
+          "parameters": [
+            [
+              0.5297003998497591
+            ],
+            [
+              0.43163004809350836
+            ],
+            [
+              0.5228505508565685
+            ]
+          ]
+        }
+      ],
+      "decision_fingerprint": "6eea2c1110e3e0ba4cebbbd6113a5051ab54fb05203a2014d17e80b3bf13e55c",
+      "component_hashes": {
+        "balanced_lr": "d1ff7bab286fedccbd2430010ffacffcd158d7b4a95f85c012903048b2ea7287",
+        "balanced_rf": "412b7c6333783ca2c541eb5b2297f40636d0b96a7468a0d3267ec8036c083ab9",
+        "balanced_hgb": "a770338a52da8b776cd8552dd81ddde78120198ad436e289a9225ddf5b7886bd"
+      },
+      "rank": 7
+    },
+    {
+      "id": "vote balanced_lr/balanced_hgb 0.500/0.500",
+      "order": 7,
+      "estimator": "Adaptive ensemble",
+      "protocol": "Adaptive ensemble \u00b7 grouped development",
+      "seed": 565,
+      "schema": "raw-pcap-v2",
+      "status": "complete",
+      "parameters": {
+        "strategy": "vote",
+        "routing": "all",
+        "components": "balanced_lr+balanced_hgb",
+        "threshold": 1.0,
+        "weight balanced_lr": 0.5,
+        "weight balanced_hgb": 0.5
+      },
+      "validation": {
+        "threshold": 1.0,
+        "n": 123594,
+        "total": 123594,
+        "abstained": 0,
+        "coverage": 1.0,
+        "tn": 10342,
+        "fp": 89,
+        "fn": 1055,
+        "tp": 112108,
+        "accuracy": 0.9907438872437173,
+        "precision": 0.9992067524087097,
+        "recall": 0.9906771647976812,
+        "f1": 0.9949236776712815,
+        "f2": 0.9923714125368018,
+        "fpr": 0.008532259610775573,
+        "fnr": 0.00932283520231878,
+        "specificity": 0.9914677403892245,
+        "balanced_accuracy": 0.9910724525934529,
+        "mcc": 0.9436368028744822,
+        "average_precision": 0.9991509502090758,
+        "roc_auc": 0.995368622980235
+      },
+      "selection": {
+        "threshold": 1.0,
+        "constraints_met": true,
+        "capture_balanced_accuracy": 0.8216067516746666,
+        "capture_recall": 0.6611003775514382,
+        "capture_fpr": 0.01788687420210533,
+        "metrics": {
+          "threshold": 1.0,
+          "n": 123594,
+          "total": 123594,
+          "abstained": 0,
+          "coverage": 1.0,
+          "tn": 10342,
+          "fp": 89,
+          "fn": 1055,
+          "tp": 112108,
+          "accuracy": 0.9907438872437173,
+          "precision": 0.9992067524087097,
+          "recall": 0.9906771647976812,
+          "f1": 0.9949236776712815,
+          "f2": 0.9923714125368018,
+          "fpr": 0.008532259610775573,
+          "fnr": 0.00932283520231878,
+          "specificity": 0.9914677403892245,
+          "balanced_accuracy": 0.9910724525934529,
+          "mcc": 0.9436368028744822,
+          "average_precision": 0.9991509502090758,
+          "roc_auc": 0.995368622980235
+        }
+      },
+      "folds": [
+        {
+          "fold": 1,
+          "groups": [
+            "ircbot"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 50035,
+            "total": 50035,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 30,
+            "fp": 5,
+            "fn": 1,
+            "tp": 49999,
+            "accuracy": 0.9998800839412412,
+            "precision": 0.9999000079993601,
+            "recall": 0.99998,
+            "f1": 0.999940002399904,
+            "f2": 0.9999640005759908,
+            "fpr": 0.14285714285714285,
+            "fnr": 2e-05,
+            "specificity": 0.8571428571428571,
+            "balanced_accuracy": 0.9285614285714285,
+            "mcc": 0.9107074323236931,
+            "average_precision": 0.999900007599488,
+            "roc_auc": 0.9285697142857142
+          }
+        },
+        {
+          "fold": 2,
+          "groups": [
+            "kenjiro"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 48639,
+            "total": 48639,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 14,
+            "fp": 0,
+            "fn": 91,
+            "tp": 48534,
+            "accuracy": 0.9981290733773309,
+            "precision": 1.0,
+            "recall": 0.9981285347043701,
+            "f1": 0.9990633909365061,
+            "f2": 0.9985022671724944,
+            "fpr": 0.0,
+            "fnr": 0.00187146529562982,
+            "specificity": 1.0,
+            "balanced_accuracy": 0.999064267352185,
+            "mcc": 0.36480653040652844,
+            "average_precision": 0.9999994864791316,
+            "roc_auc": 0.9988123393316195
+          }
+        },
+        {
+          "fold": 3,
+          "groups": [
+            "mirai"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 14748,
+            "total": 14748,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 861,
+            "fp": 32,
+            "fn": 736,
+            "tp": 13119,
+            "accuracy": 0.9479251423921887,
+            "precision": 0.9975667249638811,
+            "recall": 0.9468783832551425,
+            "f1": 0.971561875138858,
+            "f2": 0.9565997287483047,
+            "fpr": 0.03583426651735722,
+            "fnr": 0.05312161674485745,
+            "specificity": 0.9641657334826428,
+            "balanced_accuracy": 0.9555220583688926,
+            "mcc": 0.6992565698545975,
+            "average_precision": 0.9975155097344285,
+            "roc_auc": 0.9806540545717666
+          }
+        },
+        {
+          "fold": 4,
+          "groups": [
+            "hakai",
+            "philips",
+            "torii"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 5138,
+            "total": 5138,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 5137,
+            "fp": 0,
+            "fn": 1,
+            "tp": 0,
+            "accuracy": 0.9998053717399766,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "f2": 0.0,
+            "fpr": 0.0,
+            "fnr": 1.0,
+            "specificity": 1.0,
+            "balanced_accuracy": 0.5,
+            "mcc": 0.0,
+            "average_precision": 1.0,
+            "roc_auc": 1.0
+          }
+        },
+        {
+          "fold": 5,
+          "groups": [
+            "CIC laboratory",
+            "hide-and-seek"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 5034,
+            "total": 5034,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 4300,
+            "fp": 52,
+            "fn": 226,
+            "tp": 456,
+            "accuracy": 0.9447755264203417,
+            "precision": 0.8976377952755905,
+            "recall": 0.6686217008797654,
+            "f1": 0.7663865546218488,
+            "f2": 0.7045735475896168,
+            "fpr": 0.011948529411764705,
+            "fnr": 0.3313782991202346,
+            "specificity": 0.9880514705882353,
+            "balanced_accuracy": 0.8283365857340004,
+            "mcc": 0.7460995416185834,
+            "average_precision": 0.8219468927358178,
+            "roc_auc": 0.980623396260997
+          }
+        }
+      ],
+      "selected": false,
+      "eligible": true,
+      "inference_seconds": null,
+      "elapsed_seconds": 0.02730229194276035,
+      "nested_fold_seconds": [],
+      "branches": [
+        {
+          "scope": "all",
+          "method": "vote",
+          "inputs": [
+            "balanced_lr",
+            "balanced_hgb"
+          ],
+          "weights": [
+            0.5,
+            0.5
+          ],
+          "parameters": [
+            [
+              0.5297003998497591
+            ],
+            [
+              0.5228505508565685
+            ]
+          ]
+        }
+      ],
+      "decision_fingerprint": "44ef401427ec085ee327bd973e3b6bc71eed350427549080ed15332676798155",
+      "component_hashes": {
+        "balanced_lr": "d1ff7bab286fedccbd2430010ffacffcd158d7b4a95f85c012903048b2ea7287",
+        "balanced_hgb": "a770338a52da8b776cd8552dd81ddde78120198ad436e289a9225ddf5b7886bd"
+      },
+      "rank": 8
+    },
+    {
+      "id": "vote balanced_lr/balanced_hgb 0.400/0.600",
+      "order": 8,
+      "estimator": "Adaptive ensemble",
+      "protocol": "Adaptive ensemble \u00b7 grouped development",
+      "seed": 565,
+      "schema": "raw-pcap-v2",
+      "status": "complete",
+      "parameters": {
+        "strategy": "vote",
+        "routing": "all",
+        "components": "balanced_lr+balanced_hgb",
+        "threshold": 1.0,
+        "weight balanced_lr": 0.4,
+        "weight balanced_hgb": 0.6
+      },
+      "validation": {
+        "threshold": 1.0,
+        "n": 123594,
+        "total": 123594,
+        "abstained": 0,
+        "coverage": 1.0,
+        "tn": 10342,
+        "fp": 89,
+        "fn": 1055,
+        "tp": 112108,
+        "accuracy": 0.9907438872437173,
+        "precision": 0.9992067524087097,
+        "recall": 0.9906771647976812,
+        "f1": 0.9949236776712815,
+        "f2": 0.9923714125368018,
+        "fpr": 0.008532259610775573,
+        "fnr": 0.00932283520231878,
+        "specificity": 0.9914677403892245,
+        "balanced_accuracy": 0.9910724525934529,
+        "mcc": 0.9436368028744822,
+        "average_precision": 0.9991518740343879,
+        "roc_auc": 0.9953518986108724
+      },
+      "selection": {
+        "threshold": 1.0,
+        "constraints_met": true,
+        "capture_balanced_accuracy": 0.8216067516746666,
+        "capture_recall": 0.6611003775514382,
+        "capture_fpr": 0.01788687420210533,
+        "metrics": {
+          "threshold": 1.0,
+          "n": 123594,
+          "total": 123594,
+          "abstained": 0,
+          "coverage": 1.0,
+          "tn": 10342,
+          "fp": 89,
+          "fn": 1055,
+          "tp": 112108,
+          "accuracy": 0.9907438872437173,
+          "precision": 0.9992067524087097,
+          "recall": 0.9906771647976812,
+          "f1": 0.9949236776712815,
+          "f2": 0.9923714125368018,
+          "fpr": 0.008532259610775573,
+          "fnr": 0.00932283520231878,
+          "specificity": 0.9914677403892245,
+          "balanced_accuracy": 0.9910724525934529,
+          "mcc": 0.9436368028744822,
+          "average_precision": 0.9991518740343879,
+          "roc_auc": 0.9953518986108724
+        }
+      },
+      "folds": [
+        {
+          "fold": 1,
+          "groups": [
+            "ircbot"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 50035,
+            "total": 50035,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 30,
+            "fp": 5,
+            "fn": 1,
+            "tp": 49999,
+            "accuracy": 0.9998800839412412,
+            "precision": 0.9999000079993601,
+            "recall": 0.99998,
+            "f1": 0.999940002399904,
+            "f2": 0.9999640005759908,
+            "fpr": 0.14285714285714285,
+            "fnr": 2e-05,
+            "specificity": 0.8571428571428571,
+            "balanced_accuracy": 0.9285614285714285,
+            "mcc": 0.9107074323236931,
+            "average_precision": 0.9999000079994,
+            "roc_auc": 0.9285699999999999
+          }
+        },
+        {
+          "fold": 2,
+          "groups": [
+            "kenjiro"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 48639,
+            "total": 48639,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 14,
+            "fp": 0,
+            "fn": 91,
+            "tp": 48534,
+            "accuracy": 0.9981290733773309,
+            "precision": 1.0,
+            "recall": 0.9981285347043701,
+            "f1": 0.9990633909365061,
+            "f2": 0.9985022671724944,
+            "fpr": 0.0,
+            "fnr": 0.00187146529562982,
+            "specificity": 1.0,
+            "balanced_accuracy": 0.999064267352185,
+            "mcc": 0.36480653040652844,
+            "average_precision": 0.9999995118621264,
+            "roc_auc": 0.9988160117517444
+          }
+        },
+        {
+          "fold": 3,
+          "groups": [
+            "mirai"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 14748,
+            "total": 14748,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 861,
+            "fp": 32,
+            "fn": 736,
+            "tp": 13119,
+            "accuracy": 0.9479251423921887,
+            "precision": 0.9975667249638811,
+            "recall": 0.9468783832551425,
+            "f1": 0.971561875138858,
+            "f2": 0.9565997287483047,
+            "fpr": 0.03583426651735722,
+            "fnr": 0.05312161674485745,
+            "specificity": 0.9641657334826428,
+            "balanced_accuracy": 0.9555220583688926,
+            "mcc": 0.6992565698545975,
+            "average_precision": 0.9975207553254677,
+            "roc_auc": 0.9807021450368014
+          }
+        },
+        {
+          "fold": 4,
+          "groups": [
+            "hakai",
+            "philips",
+            "torii"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 5138,
+            "total": 5138,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 5137,
+            "fp": 0,
+            "fn": 1,
+            "tp": 0,
+            "accuracy": 0.9998053717399766,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "f2": 0.0,
+            "fpr": 0.0,
+            "fnr": 1.0,
+            "specificity": 1.0,
+            "balanced_accuracy": 0.5,
+            "mcc": 0.0,
+            "average_precision": 1.0,
+            "roc_auc": 1.0
+          }
+        },
+        {
+          "fold": 5,
+          "groups": [
+            "CIC laboratory",
+            "hide-and-seek"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 5034,
+            "total": 5034,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 4300,
+            "fp": 52,
+            "fn": 226,
+            "tp": 456,
+            "accuracy": 0.9447755264203417,
+            "precision": 0.8976377952755905,
+            "recall": 0.6686217008797654,
+            "f1": 0.7663865546218488,
+            "f2": 0.7045735475896168,
+            "fpr": 0.011948529411764705,
+            "fnr": 0.3313782991202346,
+            "specificity": 0.9880514705882353,
+            "balanced_accuracy": 0.8283365857340004,
+            "mcc": 0.7460995416185834,
+            "average_precision": 0.8219468927358178,
+            "roc_auc": 0.980623396260997
+          }
+        }
+      ],
+      "selected": false,
+      "eligible": true,
+      "inference_seconds": null,
+      "elapsed_seconds": 0.027237334055826068,
+      "nested_fold_seconds": [],
+      "branches": [
+        {
+          "scope": "all",
+          "method": "vote",
+          "inputs": [
+            "balanced_lr",
+            "balanced_hgb"
+          ],
+          "weights": [
+            0.4,
+            0.6
+          ],
+          "parameters": [
+            [
+              0.5297003998497591
+            ],
+            [
+              0.5228505508565685
+            ]
+          ]
+        }
+      ],
+      "decision_fingerprint": "44ef401427ec085ee327bd973e3b6bc71eed350427549080ed15332676798155",
+      "component_hashes": {
+        "balanced_lr": "d1ff7bab286fedccbd2430010ffacffcd158d7b4a95f85c012903048b2ea7287",
+        "balanced_hgb": "a770338a52da8b776cd8552dd81ddde78120198ad436e289a9225ddf5b7886bd"
+      },
+      "rank": 9
+    },
+    {
+      "id": "vote balanced_lr/balanced_hgb 0.600/0.400",
+      "order": 9,
+      "estimator": "Adaptive ensemble",
+      "protocol": "Adaptive ensemble \u00b7 grouped development",
+      "seed": 565,
+      "schema": "raw-pcap-v2",
+      "status": "complete",
+      "parameters": {
+        "strategy": "vote",
+        "routing": "all",
+        "components": "balanced_lr+balanced_hgb",
+        "threshold": 1.0,
+        "weight balanced_lr": 0.6,
+        "weight balanced_hgb": 0.4
+      },
+      "validation": {
+        "threshold": 1.0,
+        "n": 123594,
+        "total": 123594,
+        "abstained": 0,
+        "coverage": 1.0,
+        "tn": 10342,
+        "fp": 89,
+        "fn": 1055,
+        "tp": 112108,
+        "accuracy": 0.9907438872437173,
+        "precision": 0.9992067524087097,
+        "recall": 0.9906771647976812,
+        "f1": 0.9949236776712815,
+        "f2": 0.9923714125368018,
+        "fpr": 0.008532259610775573,
+        "fnr": 0.00932283520231878,
+        "specificity": 0.9914677403892245,
+        "balanced_accuracy": 0.9910724525934529,
+        "mcc": 0.9436368028744822,
+        "average_precision": 0.9991549751940968,
+        "roc_auc": 0.9953853473495976
+      },
+      "selection": {
+        "threshold": 1.0,
+        "constraints_met": true,
+        "capture_balanced_accuracy": 0.8216067516746666,
+        "capture_recall": 0.6611003775514384,
+        "capture_fpr": 0.01788687420210533,
+        "metrics": {
+          "threshold": 1.0,
+          "n": 123594,
+          "total": 123594,
+          "abstained": 0,
+          "coverage": 1.0,
+          "tn": 10342,
+          "fp": 89,
+          "fn": 1055,
+          "tp": 112108,
+          "accuracy": 0.9907438872437173,
+          "precision": 0.9992067524087097,
+          "recall": 0.9906771647976812,
+          "f1": 0.9949236776712815,
+          "f2": 0.9923714125368018,
+          "fpr": 0.008532259610775573,
+          "fnr": 0.00932283520231878,
+          "specificity": 0.9914677403892245,
+          "balanced_accuracy": 0.9910724525934529,
+          "mcc": 0.9436368028744822,
+          "average_precision": 0.9991549751940968,
+          "roc_auc": 0.9953853473495976
+        }
+      },
+      "folds": [
+        {
+          "fold": 1,
+          "groups": [
+            "ircbot"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 50035,
+            "total": 50035,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 30,
+            "fp": 5,
+            "fn": 1,
+            "tp": 49999,
+            "accuracy": 0.9998800839412412,
+            "precision": 0.9999000079993601,
+            "recall": 0.99998,
+            "f1": 0.999940002399904,
+            "f2": 0.9999640005759908,
+            "fpr": 0.14285714285714285,
+            "fnr": 2e-05,
+            "specificity": 0.8571428571428571,
+            "balanced_accuracy": 0.9285614285714285,
+            "mcc": 0.9107074323236931,
+            "average_precision": 0.999900007599488,
+            "roc_auc": 0.9285694285714285
+          }
+        },
+        {
+          "fold": 2,
+          "groups": [
+            "kenjiro"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 48639,
+            "total": 48639,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 14,
+            "fp": 0,
+            "fn": 91,
+            "tp": 48534,
+            "accuracy": 0.9981290733773309,
+            "precision": 1.0,
+            "recall": 0.9981285347043701,
+            "f1": 0.9990633909365061,
+            "f2": 0.9985022671724944,
+            "fpr": 0.0,
+            "fnr": 0.00187146529562982,
+            "specificity": 1.0,
+            "balanced_accuracy": 0.999064267352185,
+            "mcc": 0.36480653040652844,
+            "average_precision": 0.9999995097150796,
+            "roc_auc": 0.9988086669114946
+          }
+        },
+        {
+          "fold": 3,
+          "groups": [
+            "mirai"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 14748,
+            "total": 14748,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 861,
+            "fp": 32,
+            "fn": 736,
+            "tp": 13119,
+            "accuracy": 0.9479251423921887,
+            "precision": 0.9975667249638811,
+            "recall": 0.9468783832551425,
+            "f1": 0.971561875138858,
+            "f2": 0.9565997287483047,
+            "fpr": 0.03583426651735722,
+            "fnr": 0.05312161674485745,
+            "specificity": 0.9641657334826428,
+            "balanced_accuracy": 0.9555220583688926,
+            "mcc": 0.6992565698545975,
+            "average_precision": 0.997514487807134,
+            "roc_auc": 0.9806059641067318
+          }
+        },
+        {
+          "fold": 4,
+          "groups": [
+            "hakai",
+            "philips",
+            "torii"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 5138,
+            "total": 5138,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 5137,
+            "fp": 0,
+            "fn": 1,
+            "tp": 0,
+            "accuracy": 0.9998053717399766,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "f2": 0.0,
+            "fpr": 0.0,
+            "fnr": 1.0,
+            "specificity": 1.0,
+            "balanced_accuracy": 0.5,
+            "mcc": 0.0,
+            "average_precision": 1.0,
+            "roc_auc": 1.0
+          }
+        },
+        {
+          "fold": 5,
+          "groups": [
+            "CIC laboratory",
+            "hide-and-seek"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 5034,
+            "total": 5034,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 4300,
+            "fp": 52,
+            "fn": 226,
+            "tp": 456,
+            "accuracy": 0.9447755264203417,
+            "precision": 0.8976377952755905,
+            "recall": 0.6686217008797654,
+            "f1": 0.7663865546218488,
+            "f2": 0.7045735475896168,
+            "fpr": 0.011948529411764705,
+            "fnr": 0.3313782991202346,
+            "specificity": 0.9880514705882353,
+            "balanced_accuracy": 0.8283365857340004,
+            "mcc": 0.7460995416185834,
+            "average_precision": 0.8219468927358178,
+            "roc_auc": 0.980623396260997
+          }
+        }
+      ],
+      "selected": false,
+      "eligible": true,
+      "inference_seconds": null,
+      "elapsed_seconds": 0.027141291880980134,
+      "nested_fold_seconds": [],
+      "branches": [
+        {
+          "scope": "all",
+          "method": "vote",
+          "inputs": [
+            "balanced_lr",
+            "balanced_hgb"
+          ],
+          "weights": [
+            0.6,
+            0.4
+          ],
+          "parameters": [
+            [
+              0.5297003998497591
+            ],
+            [
+              0.5228505508565685
+            ]
+          ]
+        }
+      ],
+      "decision_fingerprint": "44ef401427ec085ee327bd973e3b6bc71eed350427549080ed15332676798155",
+      "component_hashes": {
+        "balanced_lr": "d1ff7bab286fedccbd2430010ffacffcd158d7b4a95f85c012903048b2ea7287",
+        "balanced_hgb": "a770338a52da8b776cd8552dd81ddde78120198ad436e289a9225ddf5b7886bd"
+      },
+      "rank": 10
+    },
+    {
+      "id": "balanced_lr",
+      "order": 1,
+      "estimator": "Adaptive ensemble",
+      "protocol": "Adaptive ensemble \u00b7 grouped development",
+      "seed": 565,
+      "schema": "raw-pcap-v2",
+      "status": "complete",
+      "parameters": {
+        "strategy": "raw",
+        "routing": "all",
+        "components": "balanced_lr",
+        "threshold": 0.5297003998497591,
+        "weight balanced_lr": null
+      },
+      "validation": {
+        "threshold": 0.5297003998497591,
+        "n": 123594,
+        "total": 123594,
+        "abstained": 0,
+        "coverage": 1.0,
+        "tn": 10327,
+        "fp": 104,
+        "fn": 871,
+        "tp": 112292,
+        "accuracy": 0.9921112675372591,
+        "precision": 0.9990747001672657,
+        "recall": 0.9923031379514505,
+        "f1": 0.9956774059115353,
+        "f2": 0.9936500969829112,
+        "fpr": 0.009970280893490557,
+        "fnr": 0.0076968620485494375,
+        "specificity": 0.9900297191065095,
+        "balanced_accuracy": 0.9911664285289801,
+        "mcc": 0.9513234671378035,
+        "average_precision": 0.9993369600220455,
+        "roc_auc": 0.9978948050221953
+      },
+      "selection": {
+        "threshold": 0.5297003998497591,
+        "constraints_met": true,
+        "capture_balanced_accuracy": 0.7882063902240037,
+        "capture_recall": 0.6626541655516567,
+        "capture_fpr": 0.08624138510364909,
+        "metrics": {
+          "threshold": 0.5297003998497591,
+          "n": 123594,
+          "total": 123594,
+          "abstained": 0,
+          "coverage": 1.0,
+          "tn": 10327,
+          "fp": 104,
+          "fn": 871,
+          "tp": 112292,
+          "accuracy": 0.9921112675372591,
+          "precision": 0.9990747001672657,
+          "recall": 0.9923031379514505,
+          "f1": 0.9956774059115353,
+          "f2": 0.9936500969829112,
+          "fpr": 0.009970280893490557,
+          "fnr": 0.0076968620485494375,
+          "specificity": 0.9900297191065095,
+          "balanced_accuracy": 0.9911664285289801,
+          "mcc": 0.9513234671378035,
+          "average_precision": 0.9993369600220455,
+          "roc_auc": 0.9978948050221953
+        }
+      },
+      "folds": [
+        {
+          "fold": 1,
+          "groups": [
+            "ircbot"
+          ],
+          "validation": {
+            "threshold": 0.5297003998497591,
+            "n": 50035,
+            "total": 50035,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 29,
+            "fp": 6,
+            "fn": 1,
+            "tp": 49999,
+            "accuracy": 0.999860097931448,
+            "precision": 0.9998800119988002,
+            "recall": 0.99998,
+            "f1": 0.999930003499825,
+            "f2": 0.999960000799984,
+            "fpr": 0.17142857142857143,
+            "fnr": 2e-05,
+            "specificity": 0.8285714285714286,
+            "balanced_accuracy": 0.9142757142857143,
+            "mcc": 0.89489308377551,
+            "average_precision": 0.9999786572661578,
+            "roc_auc": 0.9751679999999999
+          }
+        },
+        {
+          "fold": 2,
+          "groups": [
+            "kenjiro"
+          ],
+          "validation": {
+            "threshold": 0.5297003998497591,
+            "n": 48639,
+            "total": 48639,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 2,
+            "fp": 12,
+            "fn": 36,
+            "tp": 48589,
+            "accuracy": 0.9990131376056252,
+            "precision": 0.9997530915001749,
+            "recall": 0.9992596401028278,
+            "f1": 0.9995063048978668,
+            "f2": 0.9993582914097433,
+            "fpr": 0.8571428571428571,
+            "fnr": 0.0007403598971722365,
+            "specificity": 0.14285714285714285,
+            "balanced_accuracy": 0.5710583914799853,
+            "mcc": 0.08628291163621624,
+            "average_precision": 0.9991846374043751,
+            "roc_auc": 0.4624766801322071
+          }
+        },
+        {
+          "fold": 3,
+          "groups": [
+            "mirai"
+          ],
+          "validation": {
+            "threshold": 0.5297003998497591,
+            "n": 14748,
+            "total": 14748,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 859,
+            "fp": 34,
+            "fn": 607,
+            "tp": 13248,
+            "accuracy": 0.9565364795226471,
+            "precision": 0.9974401445565427,
+            "recall": 0.9561891014074342,
+            "f1": 0.9763791133876257,
+            "f2": 0.964164070914966,
+            "fpr": 0.03807390817469205,
+            "fnr": 0.04381089859256586,
+            "specificity": 0.961926091825308,
+            "balanced_accuracy": 0.959057596616371,
+            "mcc": 0.731859046787286,
+            "average_precision": 0.9985941077540909,
+            "roc_auc": 0.9952722627533691
+          }
+        },
+        {
+          "fold": 4,
+          "groups": [
+            "hakai",
+            "philips",
+            "torii"
+          ],
+          "validation": {
+            "threshold": 0.5297003998497591,
+            "n": 5138,
+            "total": 5138,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 5137,
+            "fp": 0,
+            "fn": 1,
+            "tp": 0,
+            "accuracy": 0.9998053717399766,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "f2": 0.0,
+            "fpr": 0.0,
+            "fnr": 1.0,
+            "specificity": 1.0,
+            "balanced_accuracy": 0.5,
+            "mcc": 0.0,
+            "average_precision": 1.0,
+            "roc_auc": 1.0
+          }
+        },
+        {
+          "fold": 5,
+          "groups": [
+            "CIC laboratory",
+            "hide-and-seek"
+          ],
+          "validation": {
+            "threshold": 0.5297003998497591,
+            "n": 5034,
+            "total": 5034,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 4300,
+            "fp": 52,
+            "fn": 226,
+            "tp": 456,
+            "accuracy": 0.9447755264203417,
+            "precision": 0.8976377952755905,
+            "recall": 0.6686217008797654,
+            "f1": 0.7663865546218488,
+            "f2": 0.7045735475896168,
+            "fpr": 0.011948529411764705,
+            "fnr": 0.3313782991202346,
+            "specificity": 0.9880514705882353,
+            "balanced_accuracy": 0.8283365857340004,
+            "mcc": 0.7460995416185834,
+            "average_precision": 0.8934978389983035,
+            "roc_auc": 0.9909472976323961
+          }
+        }
+      ],
+      "selected": false,
+      "eligible": false,
+      "inference_seconds": null,
+      "elapsed_seconds": 0.04894987493753433,
+      "nested_fold_seconds": [],
+      "branches": [
+        {
+          "scope": "all",
+          "method": "raw",
+          "inputs": [
+            "balanced_lr"
+          ]
+        }
+      ],
+      "decision_fingerprint": "155945c87488bec669c46835d01cf295b6ccd4c79c02f64ea05cd3b4767bf45e",
+      "component_hashes": {
+        "balanced_lr": "d1ff7bab286fedccbd2430010ffacffcd158d7b4a95f85c012903048b2ea7287"
+      },
+      "rank": 11
+    },
+    {
+      "id": "vote balanced_rf/balanced_hgb 0.500/0.500",
+      "order": 10,
+      "estimator": "Adaptive ensemble",
+      "protocol": "Adaptive ensemble \u00b7 grouped development",
+      "seed": 565,
+      "schema": "raw-pcap-v2",
+      "status": "complete",
+      "parameters": {
+        "strategy": "vote",
+        "routing": "all",
+        "components": "balanced_rf+balanced_hgb",
+        "threshold": 1.0,
+        "weight balanced_rf": 0.5,
+        "weight balanced_hgb": 0.5
+      },
+      "validation": {
+        "threshold": 1.0,
+        "n": 123594,
+        "total": 123594,
+        "abstained": 0,
+        "coverage": 1.0,
+        "tn": 10253,
+        "fp": 178,
+        "fn": 245,
+        "tp": 112918,
+        "accuracy": 0.9965775037623186,
+        "precision": 0.9984261158661668,
+        "recall": 0.9978349813985137,
+        "f1": 0.9981304611087294,
+        "f2": 0.9979531522868839,
+        "fpr": 0.017064519221551146,
+        "fnr": 0.0021650186014863515,
+        "specificity": 0.9829354807784488,
+        "balanced_accuracy": 0.9903852310884813,
+        "mcc": 0.9779252727994484,
+        "average_precision": 0.9983252071507072,
+        "roc_auc": 0.9908374324854559
+      },
+      "selection": {
+        "threshold": 1.0,
+        "constraints_met": false,
+        "capture_balanced_accuracy": 0.9845513774045758,
+        "capture_recall": 0.9908757793355105,
+        "capture_fpr": 0.021773024526358875,
+        "metrics": {
+          "threshold": 1.0,
+          "n": 123594,
+          "total": 123594,
+          "abstained": 0,
+          "coverage": 1.0,
+          "tn": 10253,
+          "fp": 178,
+          "fn": 245,
+          "tp": 112918,
+          "accuracy": 0.9965775037623186,
+          "precision": 0.9984261158661668,
+          "recall": 0.9978349813985137,
+          "f1": 0.9981304611087294,
+          "f2": 0.9979531522868839,
+          "fpr": 0.017064519221551146,
+          "fnr": 0.0021650186014863515,
+          "specificity": 0.9829354807784488,
+          "balanced_accuracy": 0.9903852310884813,
+          "mcc": 0.9779252727994484,
+          "average_precision": 0.9983252071507072,
+          "roc_auc": 0.9908374324854559
+        }
+      },
+      "folds": [
+        {
+          "fold": 1,
+          "groups": [
+            "ircbot"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 50035,
+            "total": 50035,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 30,
+            "fp": 5,
+            "fn": 0,
+            "tp": 50000,
+            "accuracy": 0.9999000699510343,
+            "precision": 0.9999000099990001,
+            "recall": 1.0,
+            "f1": 0.999950002499875,
+            "f2": 0.999980000399992,
+            "fpr": 0.14285714285714285,
+            "fnr": 0.0,
+            "specificity": 0.8571428571428571,
+            "balanced_accuracy": 0.9285714285714286,
+            "mcc": 0.9257738122390988,
+            "average_precision": 0.9999000099990001,
+            "roc_auc": 0.9285714285714286
+          }
+        },
+        {
+          "fold": 2,
+          "groups": [
+            "kenjiro"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 48639,
+            "total": 48639,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 14,
+            "fp": 0,
+            "fn": 86,
+            "tp": 48539,
+            "accuracy": 0.9982318715434116,
+            "precision": 1.0,
+            "recall": 0.9982313624678664,
+            "f1": 0.9991148985220863,
+            "f2": 0.9985845893045973,
+            "fpr": 0.0,
+            "fnr": 0.001768637532133676,
+            "specificity": 1.0,
+            "balanced_accuracy": 0.9991156812339332,
+            "mcc": 0.3738347104610556,
+            "average_precision": 0.9999999251470804,
+            "roc_auc": 0.9998648549394051
+          }
+        },
+        {
+          "fold": 3,
+          "groups": [
+            "mirai"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 14748,
+            "total": 14748,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 861,
+            "fp": 32,
+            "fn": 154,
+            "tp": 13701,
+            "accuracy": 0.9873881204231082,
+            "precision": 0.997669846355494,
+            "recall": 0.9888848791050162,
+            "f1": 0.9932579382340148,
+            "f2": 0.9906294737755412,
+            "fpr": 0.03583426651735722,
+            "fnr": 0.01111512089498376,
+            "specificity": 0.9641657334826428,
+            "balanced_accuracy": 0.9765253062938295,
+            "mcc": 0.8979025980749986,
+            "average_precision": 0.9971359029547745,
+            "roc_auc": 0.9774523207286474
+          }
+        },
+        {
+          "fold": 4,
+          "groups": [
+            "hakai",
+            "philips",
+            "torii"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 5138,
+            "total": 5138,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 5137,
+            "fp": 0,
+            "fn": 0,
+            "tp": 1,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "f2": 1.0,
+            "fpr": 0.0,
+            "fnr": 0.0,
+            "specificity": 1.0,
+            "balanced_accuracy": 1.0,
+            "mcc": 1.0,
+            "average_precision": 1.0,
+            "roc_auc": 1.0
+          }
+        },
+        {
+          "fold": 5,
+          "groups": [
+            "CIC laboratory",
+            "hide-and-seek"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 5034,
+            "total": 5034,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 4211,
+            "fp": 141,
+            "fn": 5,
+            "tp": 677,
+            "accuracy": 0.9709972189114024,
+            "precision": 0.8276283618581907,
+            "recall": 0.9926686217008798,
+            "f1": 0.9026666666666666,
+            "f2": 0.9545967287084038,
+            "fpr": 0.03239889705882353,
+            "fnr": 0.007331378299120235,
+            "specificity": 0.9676011029411765,
+            "balanced_accuracy": 0.9801348623210282,
+            "mcc": 0.8908465745240628,
+            "average_precision": 0.8255097158378379,
+            "roc_auc": 0.9827677233375022
+          }
+        }
+      ],
+      "selected": false,
+      "eligible": true,
+      "inference_seconds": null,
+      "elapsed_seconds": 0.027333291945979,
+      "nested_fold_seconds": [],
+      "branches": [
+        {
+          "scope": "all",
+          "method": "vote",
+          "inputs": [
+            "balanced_rf",
+            "balanced_hgb"
+          ],
+          "weights": [
+            0.5,
+            0.5
+          ],
+          "parameters": [
+            [
+              0.43163004809350836
+            ],
+            [
+              0.5228505508565685
+            ]
+          ]
+        }
+      ],
+      "decision_fingerprint": "f043c5638f3354cd5620a73bd19e710dd0da48abbaaf65ce5f5b1ab4a1c0f2c0",
+      "component_hashes": {
+        "balanced_rf": "412b7c6333783ca2c541eb5b2297f40636d0b96a7468a0d3267ec8036c083ab9",
+        "balanced_hgb": "a770338a52da8b776cd8552dd81ddde78120198ad436e289a9225ddf5b7886bd"
+      },
+      "rank": 12
+    },
+    {
+      "id": "vote balanced_rf/balanced_hgb 0.400/0.600",
+      "order": 11,
+      "estimator": "Adaptive ensemble",
+      "protocol": "Adaptive ensemble \u00b7 grouped development",
+      "seed": 565,
+      "schema": "raw-pcap-v2",
+      "status": "complete",
+      "parameters": {
+        "strategy": "vote",
+        "routing": "all",
+        "components": "balanced_rf+balanced_hgb",
+        "threshold": 1.0,
+        "weight balanced_rf": 0.4,
+        "weight balanced_hgb": 0.6
+      },
+      "validation": {
+        "threshold": 1.0,
+        "n": 123594,
+        "total": 123594,
+        "abstained": 0,
+        "coverage": 1.0,
+        "tn": 10253,
+        "fp": 178,
+        "fn": 245,
+        "tp": 112918,
+        "accuracy": 0.9965775037623186,
+        "precision": 0.9984261158661668,
+        "recall": 0.9978349813985137,
+        "f1": 0.9981304611087294,
+        "f2": 0.9979531522868839,
+        "fpr": 0.017064519221551146,
+        "fnr": 0.0021650186014863515,
+        "specificity": 0.9829354807784488,
+        "balanced_accuracy": 0.9903852310884813,
+        "mcc": 0.9779252727994484,
+        "average_precision": 0.9983252766968663,
+        "roc_auc": 0.9908302112244348
+      },
+      "selection": {
+        "threshold": 1.0,
+        "constraints_met": false,
+        "capture_balanced_accuracy": 0.9845513774045758,
+        "capture_recall": 0.9908757793355105,
+        "capture_fpr": 0.021773024526358875,
+        "metrics": {
+          "threshold": 1.0,
+          "n": 123594,
+          "total": 123594,
+          "abstained": 0,
+          "coverage": 1.0,
+          "tn": 10253,
+          "fp": 178,
+          "fn": 245,
+          "tp": 112918,
+          "accuracy": 0.9965775037623186,
+          "precision": 0.9984261158661668,
+          "recall": 0.9978349813985137,
+          "f1": 0.9981304611087294,
+          "f2": 0.9979531522868839,
+          "fpr": 0.017064519221551146,
+          "fnr": 0.0021650186014863515,
+          "specificity": 0.9829354807784488,
+          "balanced_accuracy": 0.9903852310884813,
+          "mcc": 0.9779252727994484,
+          "average_precision": 0.9983252766968663,
+          "roc_auc": 0.9908302112244348
+        }
+      },
+      "folds": [
+        {
+          "fold": 1,
+          "groups": [
+            "ircbot"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 50035,
+            "total": 50035,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 30,
+            "fp": 5,
+            "fn": 0,
+            "tp": 50000,
+            "accuracy": 0.9999000699510343,
+            "precision": 0.9999000099990001,
+            "recall": 1.0,
+            "f1": 0.999950002499875,
+            "f2": 0.999980000399992,
+            "fpr": 0.14285714285714285,
+            "fnr": 0.0,
+            "specificity": 0.8571428571428571,
+            "balanced_accuracy": 0.9285714285714286,
+            "mcc": 0.9257738122390988,
+            "average_precision": 0.9999000099990001,
+            "roc_auc": 0.9285714285714286
+          }
+        },
+        {
+          "fold": 2,
+          "groups": [
+            "kenjiro"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 48639,
+            "total": 48639,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 14,
+            "fp": 0,
+            "fn": 86,
+            "tp": 48539,
+            "accuracy": 0.9982318715434116,
+            "precision": 1.0,
+            "recall": 0.9982313624678664,
+            "f1": 0.9991148985220863,
+            "f2": 0.9985845893045973,
+            "fpr": 0.0,
+            "fnr": 0.001768637532133676,
+            "specificity": 1.0,
+            "balanced_accuracy": 0.9991156812339332,
+            "mcc": 0.3738347104610556,
+            "average_precision": 0.9999999251470804,
+            "roc_auc": 0.9998068307014323
+          }
+        },
+        {
+          "fold": 3,
+          "groups": [
+            "mirai"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 14748,
+            "total": 14748,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 861,
+            "fp": 32,
+            "fn": 154,
+            "tp": 13701,
+            "accuracy": 0.9873881204231082,
+            "precision": 0.997669846355494,
+            "recall": 0.9888848791050162,
+            "f1": 0.9932579382340148,
+            "f2": 0.9906294737755412,
+            "fpr": 0.03583426651735722,
+            "fnr": 0.01111512089498376,
+            "specificity": 0.9641657334826428,
+            "balanced_accuracy": 0.9765253062938295,
+            "mcc": 0.8979025980749986,
+            "average_precision": 0.997136036774728,
+            "roc_auc": 0.9774533714446901
+          }
+        },
+        {
+          "fold": 4,
+          "groups": [
+            "hakai",
+            "philips",
+            "torii"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 5138,
+            "total": 5138,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 5137,
+            "fp": 0,
+            "fn": 0,
+            "tp": 1,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "f2": 1.0,
+            "fpr": 0.0,
+            "fnr": 0.0,
+            "specificity": 1.0,
+            "balanced_accuracy": 1.0,
+            "mcc": 1.0,
+            "average_precision": 1.0,
+            "roc_auc": 1.0
+          }
+        },
+        {
+          "fold": 5,
+          "groups": [
+            "CIC laboratory",
+            "hide-and-seek"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 5034,
+            "total": 5034,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 4211,
+            "fp": 141,
+            "fn": 5,
+            "tp": 677,
+            "accuracy": 0.9709972189114024,
+            "precision": 0.8276283618581907,
+            "recall": 0.9926686217008798,
+            "f1": 0.9026666666666666,
+            "f2": 0.9545967287084038,
+            "fpr": 0.03239889705882353,
+            "fnr": 0.007331378299120235,
+            "specificity": 0.9676011029411765,
+            "balanced_accuracy": 0.9801348623210282,
+            "mcc": 0.8908465745240628,
+            "average_precision": 0.825698343482517,
+            "roc_auc": 0.9828020891732794
+          }
+        }
+      ],
+      "selected": false,
+      "eligible": true,
+      "inference_seconds": null,
+      "elapsed_seconds": 0.02729612495750189,
+      "nested_fold_seconds": [],
+      "branches": [
+        {
+          "scope": "all",
+          "method": "vote",
+          "inputs": [
+            "balanced_rf",
+            "balanced_hgb"
+          ],
+          "weights": [
+            0.4,
+            0.6
+          ],
+          "parameters": [
+            [
+              0.43163004809350836
+            ],
+            [
+              0.5228505508565685
+            ]
+          ]
+        }
+      ],
+      "decision_fingerprint": "f043c5638f3354cd5620a73bd19e710dd0da48abbaaf65ce5f5b1ab4a1c0f2c0",
+      "component_hashes": {
+        "balanced_rf": "412b7c6333783ca2c541eb5b2297f40636d0b96a7468a0d3267ec8036c083ab9",
+        "balanced_hgb": "a770338a52da8b776cd8552dd81ddde78120198ad436e289a9225ddf5b7886bd"
+      },
+      "rank": 13
+    },
+    {
+      "id": "vote balanced_rf/balanced_hgb 0.600/0.400",
+      "order": 12,
+      "estimator": "Adaptive ensemble",
+      "protocol": "Adaptive ensemble \u00b7 grouped development",
+      "seed": 565,
+      "schema": "raw-pcap-v2",
+      "status": "complete",
+      "parameters": {
+        "strategy": "vote",
+        "routing": "all",
+        "components": "balanced_rf+balanced_hgb",
+        "threshold": 1.0,
+        "weight balanced_rf": 0.6,
+        "weight balanced_hgb": 0.4
+      },
+      "validation": {
+        "threshold": 1.0,
+        "n": 123594,
+        "total": 123594,
+        "abstained": 0,
+        "coverage": 1.0,
+        "tn": 10253,
+        "fp": 178,
+        "fn": 245,
+        "tp": 112918,
+        "accuracy": 0.9965775037623186,
+        "precision": 0.9984261158661668,
+        "recall": 0.9978349813985137,
+        "f1": 0.9981304611087294,
+        "f2": 0.9979531522868839,
+        "fpr": 0.017064519221551146,
+        "fnr": 0.0021650186014863515,
+        "specificity": 0.9829354807784488,
+        "balanced_accuracy": 0.9903852310884813,
+        "mcc": 0.9779252727994484,
+        "average_precision": 0.9983266021006905,
+        "roc_auc": 0.9908446537464769
+      },
+      "selection": {
+        "threshold": 1.0,
+        "constraints_met": false,
+        "capture_balanced_accuracy": 0.9845513774045758,
+        "capture_recall": 0.9908757793355105,
+        "capture_fpr": 0.021773024526358875,
+        "metrics": {
+          "threshold": 1.0,
+          "n": 123594,
+          "total": 123594,
+          "abstained": 0,
+          "coverage": 1.0,
+          "tn": 10253,
+          "fp": 178,
+          "fn": 245,
+          "tp": 112918,
+          "accuracy": 0.9965775037623186,
+          "precision": 0.9984261158661668,
+          "recall": 0.9978349813985137,
+          "f1": 0.9981304611087294,
+          "f2": 0.9979531522868839,
+          "fpr": 0.017064519221551146,
+          "fnr": 0.0021650186014863515,
+          "specificity": 0.9829354807784488,
+          "balanced_accuracy": 0.9903852310884813,
+          "mcc": 0.9779252727994484,
+          "average_precision": 0.9983266021006905,
+          "roc_auc": 0.9908446537464769
+        }
+      },
+      "folds": [
+        {
+          "fold": 1,
+          "groups": [
+            "ircbot"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 50035,
+            "total": 50035,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 30,
+            "fp": 5,
+            "fn": 0,
+            "tp": 50000,
+            "accuracy": 0.9999000699510343,
+            "precision": 0.9999000099990001,
+            "recall": 1.0,
+            "f1": 0.999950002499875,
+            "f2": 0.999980000399992,
+            "fpr": 0.14285714285714285,
+            "fnr": 0.0,
+            "specificity": 0.8571428571428571,
+            "balanced_accuracy": 0.9285714285714286,
+            "mcc": 0.9257738122390988,
+            "average_precision": 0.9999000099990001,
+            "roc_auc": 0.9285714285714286
+          }
+        },
+        {
+          "fold": 2,
+          "groups": [
+            "kenjiro"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 48639,
+            "total": 48639,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 14,
+            "fp": 0,
+            "fn": 86,
+            "tp": 48539,
+            "accuracy": 0.9982318715434116,
+            "precision": 1.0,
+            "recall": 0.9982313624678664,
+            "f1": 0.9991148985220863,
+            "f2": 0.9985845893045973,
+            "fpr": 0.0,
+            "fnr": 0.001768637532133676,
+            "specificity": 1.0,
+            "balanced_accuracy": 0.9991156812339332,
+            "mcc": 0.3738347104610556,
+            "average_precision": 0.9999999585636185,
+            "roc_auc": 0.9999228791773779
+          }
+        },
+        {
+          "fold": 3,
+          "groups": [
+            "mirai"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 14748,
+            "total": 14748,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 861,
+            "fp": 32,
+            "fn": 154,
+            "tp": 13701,
+            "accuracy": 0.9873881204231082,
+            "precision": 0.997669846355494,
+            "recall": 0.9888848791050162,
+            "f1": 0.9932579382340148,
+            "f2": 0.9906294737755412,
+            "fpr": 0.03583426651735722,
+            "fnr": 0.01111512089498376,
+            "specificity": 0.9641657334826428,
+            "balanced_accuracy": 0.9765253062938295,
+            "mcc": 0.8979025980749986,
+            "average_precision": 0.9971359005943445,
+            "roc_auc": 0.9774512700126046
+          }
+        },
+        {
+          "fold": 4,
+          "groups": [
+            "hakai",
+            "philips",
+            "torii"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 5138,
+            "total": 5138,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 5137,
+            "fp": 0,
+            "fn": 0,
+            "tp": 1,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "f2": 1.0,
+            "fpr": 0.0,
+            "fnr": 0.0,
+            "specificity": 1.0,
+            "balanced_accuracy": 1.0,
+            "mcc": 1.0,
+            "average_precision": 1.0,
+            "roc_auc": 1.0
+          }
+        },
+        {
+          "fold": 5,
+          "groups": [
+            "CIC laboratory",
+            "hide-and-seek"
+          ],
+          "validation": {
+            "threshold": 1.0,
+            "n": 5034,
+            "total": 5034,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 4211,
+            "fp": 141,
+            "fn": 5,
+            "tp": 677,
+            "accuracy": 0.9709972189114024,
+            "precision": 0.8276283618581907,
+            "recall": 0.9926686217008798,
+            "f1": 0.9026666666666666,
+            "f2": 0.9545967287084038,
+            "fpr": 0.03239889705882353,
+            "fnr": 0.007331378299120235,
+            "specificity": 0.9676011029411765,
+            "balanced_accuracy": 0.9801348623210282,
+            "mcc": 0.8908465745240628,
+            "average_precision": 0.8255097158378379,
+            "roc_auc": 0.9827333575017251
+          }
+        }
+      ],
+      "selected": false,
+      "eligible": true,
+      "inference_seconds": null,
+      "elapsed_seconds": 0.02836645790375769,
+      "nested_fold_seconds": [],
+      "branches": [
+        {
+          "scope": "all",
+          "method": "vote",
+          "inputs": [
+            "balanced_rf",
+            "balanced_hgb"
+          ],
+          "weights": [
+            0.6,
+            0.4
+          ],
+          "parameters": [
+            [
+              0.43163004809350836
+            ],
+            [
+              0.5228505508565685
+            ]
+          ]
+        }
+      ],
+      "decision_fingerprint": "f043c5638f3354cd5620a73bd19e710dd0da48abbaaf65ce5f5b1ab4a1c0f2c0",
+      "component_hashes": {
+        "balanced_rf": "412b7c6333783ca2c541eb5b2297f40636d0b96a7468a0d3267ec8036c083ab9",
+        "balanced_hgb": "a770338a52da8b776cd8552dd81ddde78120198ad436e289a9225ddf5b7886bd"
+      },
+      "rank": 14
+    },
+    {
+      "id": "balanced_rf",
+      "order": 2,
+      "estimator": "Adaptive ensemble",
+      "protocol": "Adaptive ensemble \u00b7 grouped development",
+      "seed": 565,
+      "schema": "raw-pcap-v2",
+      "status": "complete",
+      "parameters": {
+        "strategy": "raw",
+        "routing": "all",
+        "components": "balanced_rf",
+        "threshold": 0.43163004809350836,
+        "weight balanced_rf": null
+      },
+      "validation": {
+        "threshold": 0.43163004809350836,
+        "n": 123594,
+        "total": 123594,
+        "abstained": 0,
+        "coverage": 1.0,
+        "tn": 10200,
+        "fp": 231,
+        "fn": 152,
+        "tp": 113011,
+        "accuracy": 0.9969011440684823,
+        "precision": 0.9979601208032356,
+        "recall": 0.9986568047860166,
+        "f1": 0.9983083412468806,
+        "f2": 0.9985173901826137,
+        "fpr": 0.022145527753810755,
+        "fnr": 0.0013431952139833692,
+        "specificity": 0.9778544722461893,
+        "balanced_accuracy": 0.988255638516103,
+        "mcc": 0.9798882831692136,
+        "average_precision": 0.9987680095261231,
+        "roc_auc": 0.9893769587061617
+      },
+      "selection": {
+        "threshold": 0.43163004809350836,
+        "constraints_met": false,
+        "capture_balanced_accuracy": 0.9833118745664264,
+        "capture_recall": 0.9912589679272142,
+        "capture_fpr": 0.02463521879436137,
+        "metrics": {
+          "threshold": 0.43163004809350836,
+          "n": 123594,
+          "total": 123594,
+          "abstained": 0,
+          "coverage": 1.0,
+          "tn": 10200,
+          "fp": 231,
+          "fn": 152,
+          "tp": 113011,
+          "accuracy": 0.9969011440684823,
+          "precision": 0.9979601208032356,
+          "recall": 0.9986568047860166,
+          "f1": 0.9983083412468806,
+          "f2": 0.9985173901826137,
+          "fpr": 0.022145527753810755,
+          "fnr": 0.0013431952139833692,
+          "specificity": 0.9778544722461893,
+          "balanced_accuracy": 0.988255638516103,
+          "mcc": 0.9798882831692136,
+          "average_precision": 0.9987680095261231,
+          "roc_auc": 0.9893769587061617
+        }
+      },
+      "folds": [
+        {
+          "fold": 1,
+          "groups": [
+            "ircbot"
+          ],
+          "validation": {
+            "threshold": 0.43163004809350836,
+            "n": 50035,
+            "total": 50035,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 30,
+            "fp": 5,
+            "fn": 0,
+            "tp": 50000,
+            "accuracy": 0.9999000699510343,
+            "precision": 0.9999000099990001,
+            "recall": 1.0,
+            "f1": 0.999950002499875,
+            "f2": 0.999980000399992,
+            "fpr": 0.14285714285714285,
+            "fnr": 0.0,
+            "specificity": 0.8571428571428571,
+            "balanced_accuracy": 0.9285714285714286,
+            "mcc": 0.9257738122390988,
+            "average_precision": 0.9999200063994881,
+            "roc_auc": 0.8857142857142857
+          }
+        },
+        {
+          "fold": 2,
+          "groups": [
+            "kenjiro"
+          ],
+          "validation": {
+            "threshold": 0.43163004809350836,
+            "n": 48639,
+            "total": 48639,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 14,
+            "fp": 0,
+            "fn": 7,
+            "tp": 48618,
+            "accuracy": 0.999856082567487,
+            "precision": 1.0,
+            "recall": 0.9998560411311054,
+            "f1": 0.9999280153841408,
+            "f2": 0.9998848295889239,
+            "fpr": 0.0,
+            "fnr": 0.00014395886889460155,
+            "specificity": 1.0,
+            "balanced_accuracy": 0.9999280205655527,
+            "mcc": 0.8164378078503001,
+            "average_precision": 0.9999999661713653,
+            "roc_auc": 0.9998839515240543
+          }
+        },
+        {
+          "fold": 3,
+          "groups": [
+            "mirai"
+          ],
+          "validation": {
+            "threshold": 0.43163004809350836,
+            "n": 14748,
+            "total": 14748,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 859,
+            "fp": 34,
+            "fn": 140,
+            "tp": 13715,
+            "accuracy": 0.9882017900732303,
+            "precision": 0.9975270928794822,
+            "recall": 0.9898953446409239,
+            "f1": 0.9936965657151138,
+            "f2": 0.9914123378970348,
+            "fpr": 0.03807390817469205,
+            "fnr": 0.010104655359076146,
+            "specificity": 0.961926091825308,
+            "balanced_accuracy": 0.9759107182331159,
+            "mcc": 0.9033710649360902,
+            "average_precision": 0.997742734237551,
+            "roc_auc": 0.9824112559168448
+          }
+        },
+        {
+          "fold": 4,
+          "groups": [
+            "hakai",
+            "philips",
+            "torii"
+          ],
+          "validation": {
+            "threshold": 0.43163004809350836,
+            "n": 5138,
+            "total": 5138,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 5137,
+            "fp": 0,
+            "fn": 0,
+            "tp": 1,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "f2": 1.0,
+            "fpr": 0.0,
+            "fnr": 0.0,
+            "specificity": 1.0,
+            "balanced_accuracy": 1.0,
+            "mcc": 1.0,
+            "average_precision": 1.0,
+            "roc_auc": 1.0
+          }
+        },
+        {
+          "fold": 5,
+          "groups": [
+            "CIC laboratory",
+            "hide-and-seek"
+          ],
+          "validation": {
+            "threshold": 0.43163004809350836,
+            "n": 5034,
+            "total": 5034,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 4160,
+            "fp": 192,
+            "fn": 5,
+            "tp": 677,
+            "accuracy": 0.9608661104489472,
+            "precision": 0.7790563866513234,
+            "recall": 0.9926686217008798,
+            "f1": 0.8729851708575113,
+            "f2": 0.9410619961078677,
+            "fpr": 0.04411764705882353,
+            "fnr": 0.007331378299120235,
+            "specificity": 0.9558823529411765,
+            "balanced_accuracy": 0.9742754873210282,
+            "mcc": 0.8589737936648583,
+            "average_precision": 0.9198919459056355,
+            "roc_auc": 0.990363078424185
+          }
+        }
+      ],
+      "selected": false,
+      "eligible": false,
+      "inference_seconds": null,
+      "elapsed_seconds": 0.02924408297985792,
+      "nested_fold_seconds": [],
+      "branches": [
+        {
+          "scope": "all",
+          "method": "raw",
+          "inputs": [
+            "balanced_rf"
+          ]
+        }
+      ],
+      "decision_fingerprint": "1761503a87b2fd840b23572cf2bdc9bbe6b53552c858d48d9583ad654dc371b4",
+      "component_hashes": {
+        "balanced_rf": "412b7c6333783ca2c541eb5b2297f40636d0b96a7468a0d3267ec8036c083ab9"
+      },
+      "rank": 15
+    },
+    {
+      "id": "balanced_hgb",
+      "order": 3,
+      "estimator": "Adaptive ensemble",
+      "protocol": "Adaptive ensemble \u00b7 grouped development",
+      "seed": 565,
+      "schema": "raw-pcap-v2",
+      "status": "complete",
+      "parameters": {
+        "strategy": "raw",
+        "routing": "all",
+        "components": "balanced_hgb",
+        "threshold": 0.5228505508565685,
+        "weight balanced_hgb": null
+      },
+      "validation": {
+        "threshold": 0.5228505508565685,
+        "n": 123594,
+        "total": 123594,
+        "abstained": 0,
+        "coverage": 1.0,
+        "tn": 10060,
+        "fp": 371,
+        "fn": 228,
+        "tp": 112935,
+        "accuracy": 0.9951534864151982,
+        "precision": 0.9967256808995111,
+        "recall": 0.997985207179025,
+        "f1": 0.9973550463860396,
+        "f2": 0.9977330473286004,
+        "fpr": 0.03556705972581727,
+        "fnr": 0.0020147928209750536,
+        "specificity": 0.9644329402741827,
+        "balanced_accuracy": 0.9812090737266038,
+        "mcc": 0.9684720031105831,
+        "average_precision": 0.9973529134870116,
+        "roc_auc": 0.9832877015122898
+      },
+      "selection": {
+        "threshold": 0.5228505508565685,
+        "constraints_met": false,
+        "capture_balanced_accuracy": 0.979343706227499,
+        "capture_recall": 0.9953479815883554,
+        "capture_fpr": 0.03666056913335736,
+        "metrics": {
+          "threshold": 0.5228505508565685,
+          "n": 123594,
+          "total": 123594,
+          "abstained": 0,
+          "coverage": 1.0,
+          "tn": 10060,
+          "fp": 371,
+          "fn": 228,
+          "tp": 112935,
+          "accuracy": 0.9951534864151982,
+          "precision": 0.9967256808995111,
+          "recall": 0.997985207179025,
+          "f1": 0.9973550463860396,
+          "f2": 0.9977330473286004,
+          "fpr": 0.03556705972581727,
+          "fnr": 0.0020147928209750536,
+          "specificity": 0.9644329402741827,
+          "balanced_accuracy": 0.9812090737266038,
+          "mcc": 0.9684720031105831,
+          "average_precision": 0.9973529134870116,
+          "roc_auc": 0.9832877015122898
+        }
+      },
+      "folds": [
+        {
+          "fold": 1,
+          "groups": [
+            "ircbot"
+          ],
+          "validation": {
+            "threshold": 0.5228505508565685,
+            "n": 50035,
+            "total": 50035,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 30,
+            "fp": 5,
+            "fn": 0,
+            "tp": 50000,
+            "accuracy": 0.9999000699510343,
+            "precision": 0.9999000099990001,
+            "recall": 1.0,
+            "f1": 0.999950002499875,
+            "f2": 0.999980000399992,
+            "fpr": 0.14285714285714285,
+            "fnr": 0.0,
+            "specificity": 0.8571428571428571,
+            "balanced_accuracy": 0.9285714285714286,
+            "mcc": 0.9257738122390988,
+            "average_precision": 0.9999999271804944,
+            "roc_auc": 0.9998959999999999
+          }
+        },
+        {
+          "fold": 2,
+          "groups": [
+            "kenjiro"
+          ],
+          "validation": {
+            "threshold": 0.5228505508565685,
+            "n": 48639,
+            "total": 48639,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 13,
+            "fp": 1,
+            "fn": 86,
+            "tp": 48539,
+            "accuracy": 0.9982113119101955,
+            "precision": 0.999979398434281,
+            "recall": 0.9982313624678664,
+            "f1": 0.9991046158596202,
+            "f2": 0.9985804805793285,
+            "fpr": 0.07142857142857142,
+            "fnr": 0.001768637532133676,
+            "specificity": 0.9285714285714286,
+            "balanced_accuracy": 0.9634013955196474,
+            "mcc": 0.3488298768920337,
+            "average_precision": 0.9999389270126173,
+            "roc_auc": 0.9285200146896806
+          }
+        },
+        {
+          "fold": 3,
+          "groups": [
+            "mirai"
+          ],
+          "validation": {
+            "threshold": 0.5228505508565685,
+            "n": 14748,
+            "total": 14748,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 861,
+            "fp": 32,
+            "fn": 141,
+            "tp": 13714,
+            "accuracy": 0.9882695958774071,
+            "precision": 0.9976720500509239,
+            "recall": 0.9898231685312162,
+            "f1": 0.993732111155393,
+            "f2": 0.9913830494751756,
+            "fpr": 0.03583426651735722,
+            "fnr": 0.010176831468783832,
+            "specificity": 0.9641657334826428,
+            "balanced_accuracy": 0.9769944510069295,
+            "mcc": 0.904170402252043,
+            "average_precision": 0.9999353248418078,
+            "roc_auc": 0.9991243898269673
+          }
+        },
+        {
+          "fold": 4,
+          "groups": [
+            "hakai",
+            "philips",
+            "torii"
+          ],
+          "validation": {
+            "threshold": 0.5228505508565685,
+            "n": 5138,
+            "total": 5138,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 5137,
+            "fp": 0,
+            "fn": 0,
+            "tp": 1,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "f2": 1.0,
+            "fpr": 0.0,
+            "fnr": 0.0,
+            "specificity": 1.0,
+            "balanced_accuracy": 1.0,
+            "mcc": 1.0,
+            "average_precision": 1.0,
+            "roc_auc": 1.0
+          }
+        },
+        {
+          "fold": 5,
+          "groups": [
+            "CIC laboratory",
+            "hide-and-seek"
+          ],
+          "validation": {
+            "threshold": 0.5228505508565685,
+            "n": 5034,
+            "total": 5034,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 4019,
+            "fp": 333,
+            "fn": 1,
+            "tp": 681,
+            "accuracy": 0.9336511720301947,
+            "precision": 0.6715976331360947,
+            "recall": 0.998533724340176,
+            "f1": 0.8030660377358491,
+            "f2": 0.9099412079102085,
+            "fpr": 0.07651654411764706,
+            "fnr": 0.001466275659824047,
+            "specificity": 0.9234834558823529,
+            "balanced_accuracy": 0.9610085901112644,
+            "mcc": 0.7867624790499026,
+            "average_precision": 0.9084072763182519,
+            "roc_auc": 0.9910028894255649
+          }
+        }
+      ],
+      "selected": false,
+      "eligible": false,
+      "inference_seconds": null,
+      "elapsed_seconds": 0.0285589590203017,
+      "nested_fold_seconds": [],
+      "branches": [
+        {
+          "scope": "all",
+          "method": "raw",
+          "inputs": [
+            "balanced_hgb"
+          ]
+        }
+      ],
+      "decision_fingerprint": "ca2ef3a72dbb67b8c952bc1131ba51121b26ea8ac9b77c6fbd154d7e13eab3a0",
+      "component_hashes": {
+        "balanced_hgb": "a770338a52da8b776cd8552dd81ddde78120198ad436e289a9225ddf5b7886bd"
+      },
+      "rank": 16
+    },
+    {
+      "id": "route tcp:balanced_hgb/udp:balanced_rf",
+      "order": 19,
+      "estimator": "Adaptive ensemble",
+      "protocol": "Adaptive ensemble \u00b7 grouped development",
+      "seed": 565,
+      "schema": "raw-pcap-v2",
+      "status": "complete",
+      "parameters": {
+        "strategy": "raw",
+        "routing": "tcp+udp",
+        "components": "balanced_hgb+balanced_rf",
+        "threshold": 0.5228505508565685,
+        "weight balanced_hgb": null,
+        "weight balanced_rf": null
+      },
+      "validation": {
+        "threshold": 0.5228505508565685,
+        "n": 123594,
+        "total": 123594,
+        "abstained": 0,
+        "coverage": 1.0,
+        "tn": 10060,
+        "fp": 371,
+        "fn": 228,
+        "tp": 112935,
+        "accuracy": 0.9951534864151982,
+        "precision": 0.9967256808995111,
+        "recall": 0.997985207179025,
+        "f1": 0.9973550463860396,
+        "f2": 0.9977330473286004,
+        "fpr": 0.03556705972581727,
+        "fnr": 0.0020147928209750536,
+        "specificity": 0.9644329402741827,
+        "balanced_accuracy": 0.9812090737266038,
+        "mcc": 0.9684720031105831,
+        "average_precision": 0.9973521359568438,
+        "roc_auc": 0.9832892992713567
+      },
+      "selection": {
+        "threshold": 0.5228505508565685,
+        "constraints_met": false,
+        "capture_balanced_accuracy": 0.979343706227499,
+        "capture_recall": 0.9953479815883554,
+        "capture_fpr": 0.03666056913335736,
+        "metrics": {
+          "threshold": 0.5228505508565685,
+          "n": 123594,
+          "total": 123594,
+          "abstained": 0,
+          "coverage": 1.0,
+          "tn": 10060,
+          "fp": 371,
+          "fn": 228,
+          "tp": 112935,
+          "accuracy": 0.9951534864151982,
+          "precision": 0.9967256808995111,
+          "recall": 0.997985207179025,
+          "f1": 0.9973550463860396,
+          "f2": 0.9977330473286004,
+          "fpr": 0.03556705972581727,
+          "fnr": 0.0020147928209750536,
+          "specificity": 0.9644329402741827,
+          "balanced_accuracy": 0.9812090737266038,
+          "mcc": 0.9684720031105831,
+          "average_precision": 0.9973521359568438,
+          "roc_auc": 0.9832892992713567
+        }
+      },
+      "folds": [
+        {
+          "fold": 1,
+          "groups": [
+            "ircbot"
+          ],
+          "validation": {
+            "threshold": 0.5228505508565685,
+            "n": 50035,
+            "total": 50035,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 30,
+            "fp": 5,
+            "fn": 0,
+            "tp": 50000,
+            "accuracy": 0.9999000699510343,
+            "precision": 0.9999000099990001,
+            "recall": 1.0,
+            "f1": 0.999950002499875,
+            "f2": 0.999980000399992,
+            "fpr": 0.14285714285714285,
+            "fnr": 0.0,
+            "specificity": 0.8571428571428571,
+            "balanced_accuracy": 0.9285714285714286,
+            "mcc": 0.9257738122390988,
+            "average_precision": 0.9999999271804944,
+            "roc_auc": 0.9998959999999999
+          }
+        },
+        {
+          "fold": 2,
+          "groups": [
+            "kenjiro"
+          ],
+          "validation": {
+            "threshold": 0.5228505508565685,
+            "n": 48639,
+            "total": 48639,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 13,
+            "fp": 1,
+            "fn": 86,
+            "tp": 48539,
+            "accuracy": 0.9982113119101955,
+            "precision": 0.999979398434281,
+            "recall": 0.9982313624678664,
+            "f1": 0.9991046158596202,
+            "f2": 0.9985804805793285,
+            "fpr": 0.07142857142857142,
+            "fnr": 0.001768637532133676,
+            "specificity": 0.9285714285714286,
+            "balanced_accuracy": 0.9634013955196474,
+            "mcc": 0.3488298768920337,
+            "average_precision": 0.9999389270126173,
+            "roc_auc": 0.9285200146896806
+          }
+        },
+        {
+          "fold": 3,
+          "groups": [
+            "mirai"
+          ],
+          "validation": {
+            "threshold": 0.5228505508565685,
+            "n": 14748,
+            "total": 14748,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 861,
+            "fp": 32,
+            "fn": 141,
+            "tp": 13714,
+            "accuracy": 0.9882695958774071,
+            "precision": 0.9976720500509239,
+            "recall": 0.9898231685312162,
+            "f1": 0.993732111155393,
+            "f2": 0.9913830494751756,
+            "fpr": 0.03583426651735722,
+            "fnr": 0.010176831468783832,
+            "specificity": 0.9641657334826428,
+            "balanced_accuracy": 0.9769944510069295,
+            "mcc": 0.904170402252043,
+            "average_precision": 0.9999317058042837,
+            "roc_auc": 0.999189251336531
+          }
+        },
+        {
+          "fold": 4,
+          "groups": [
+            "hakai",
+            "philips",
+            "torii"
+          ],
+          "validation": {
+            "threshold": 0.5228505508565685,
+            "n": 5138,
+            "total": 5138,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 5137,
+            "fp": 0,
+            "fn": 0,
+            "tp": 1,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "f2": 1.0,
+            "fpr": 0.0,
+            "fnr": 0.0,
+            "specificity": 1.0,
+            "balanced_accuracy": 1.0,
+            "mcc": 1.0,
+            "average_precision": 1.0,
+            "roc_auc": 1.0
+          }
+        },
+        {
+          "fold": 5,
+          "groups": [
+            "CIC laboratory",
+            "hide-and-seek"
+          ],
+          "validation": {
+            "threshold": 0.5228505508565685,
+            "n": 5034,
+            "total": 5034,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 4019,
+            "fp": 333,
+            "fn": 1,
+            "tp": 681,
+            "accuracy": 0.9336511720301947,
+            "precision": 0.6715976331360947,
+            "recall": 0.998533724340176,
+            "f1": 0.8030660377358491,
+            "f2": 0.9099412079102085,
+            "fpr": 0.07651654411764706,
+            "fnr": 0.001466275659824047,
+            "specificity": 0.9234834558823529,
+            "balanced_accuracy": 0.9610085901112644,
+            "mcc": 0.7867624790499026,
+            "average_precision": 0.9084036205598199,
+            "roc_auc": 0.9909961510263929
+          }
+        }
+      ],
+      "selected": false,
+      "eligible": true,
+      "inference_seconds": null,
+      "elapsed_seconds": 0.04274283396080136,
+      "nested_fold_seconds": [],
+      "branches": [
+        {
+          "scope": "tcp",
+          "method": "raw",
+          "inputs": [
+            "balanced_hgb"
+          ]
+        },
+        {
+          "scope": "udp",
+          "method": "raw",
+          "inputs": [
+            "balanced_rf"
+          ]
+        }
+      ],
+      "decision_fingerprint": "ca2ef3a72dbb67b8c952bc1131ba51121b26ea8ac9b77c6fbd154d7e13eab3a0",
+      "component_hashes": {
+        "balanced_hgb": "a770338a52da8b776cd8552dd81ddde78120198ad436e289a9225ddf5b7886bd",
+        "balanced_rf": "412b7c6333783ca2c541eb5b2297f40636d0b96a7468a0d3267ec8036c083ab9"
+      },
+      "rank": 17
+    },
+    {
+      "id": "route singleton:balanced_rf/multi:balanced_hgb",
+      "order": 18,
+      "estimator": "Adaptive ensemble",
+      "protocol": "Adaptive ensemble \u00b7 grouped development",
+      "seed": 565,
+      "schema": "raw-pcap-v2",
+      "status": "complete",
+      "parameters": {
+        "strategy": "raw",
+        "routing": "singleton+multi",
+        "components": "balanced_rf+balanced_hgb",
+        "threshold": 0.5228505508565685,
+        "weight balanced_rf": null,
+        "weight balanced_hgb": null
+      },
+      "validation": {
+        "threshold": 0.5228505508565685,
+        "n": 123594,
+        "total": 123594,
+        "abstained": 0,
+        "coverage": 1.0,
+        "tn": 10060,
+        "fp": 371,
+        "fn": 228,
+        "tp": 112935,
+        "accuracy": 0.9951534864151982,
+        "precision": 0.9967256808995111,
+        "recall": 0.997985207179025,
+        "f1": 0.9973550463860396,
+        "f2": 0.9977330473286004,
+        "fpr": 0.03556705972581727,
+        "fnr": 0.0020147928209750536,
+        "specificity": 0.9644329402741827,
+        "balanced_accuracy": 0.9812090737266038,
+        "mcc": 0.9684720031105831,
+        "average_precision": 0.9963857065569548,
+        "roc_auc": 0.9790703702847217
+      },
+      "selection": {
+        "threshold": 0.5228505508565685,
+        "constraints_met": false,
+        "capture_balanced_accuracy": 0.9793437062270895,
+        "capture_recall": 0.9953479815875365,
+        "capture_fpr": 0.03666056913335736,
+        "metrics": {
+          "threshold": 0.5228505508565685,
+          "n": 123594,
+          "total": 123594,
+          "abstained": 0,
+          "coverage": 1.0,
+          "tn": 10060,
+          "fp": 371,
+          "fn": 228,
+          "tp": 112935,
+          "accuracy": 0.9951534864151982,
+          "precision": 0.9967256808995111,
+          "recall": 0.997985207179025,
+          "f1": 0.9973550463860396,
+          "f2": 0.9977330473286004,
+          "fpr": 0.03556705972581727,
+          "fnr": 0.0020147928209750536,
+          "specificity": 0.9644329402741827,
+          "balanced_accuracy": 0.9812090737266038,
+          "mcc": 0.9684720031105831,
+          "average_precision": 0.9963857065569548,
+          "roc_auc": 0.9790703702847217
+        }
+      },
+      "folds": [
+        {
+          "fold": 1,
+          "groups": [
+            "ircbot"
+          ],
+          "validation": {
+            "threshold": 0.5228505508565685,
+            "n": 50035,
+            "total": 50035,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 30,
+            "fp": 5,
+            "fn": 0,
+            "tp": 50000,
+            "accuracy": 0.9999000699510343,
+            "precision": 0.9999000099990001,
+            "recall": 1.0,
+            "f1": 0.999950002499875,
+            "f2": 0.999980000399992,
+            "fpr": 0.14285714285714285,
+            "fnr": 0.0,
+            "specificity": 0.8571428571428571,
+            "balanced_accuracy": 0.9285714285714286,
+            "mcc": 0.9257738122390988,
+            "average_precision": 0.9999000099990001,
+            "roc_auc": 0.8571428571428571
+          }
+        },
+        {
+          "fold": 2,
+          "groups": [
+            "kenjiro"
+          ],
+          "validation": {
+            "threshold": 0.5228505508565685,
+            "n": 48639,
+            "total": 48639,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 13,
+            "fp": 1,
+            "fn": 86,
+            "tp": 48539,
+            "accuracy": 0.9982113119101955,
+            "precision": 0.999979398434281,
+            "recall": 0.9982313624678664,
+            "f1": 0.9991046158596202,
+            "f2": 0.9985804805793285,
+            "fpr": 0.07142857142857142,
+            "fnr": 0.001768637532133676,
+            "specificity": 0.9285714285714286,
+            "balanced_accuracy": 0.9634013955196474,
+            "mcc": 0.3488298768920337,
+            "average_precision": 0.9999389270126173,
+            "roc_auc": 0.9285200146896806
+          }
+        },
+        {
+          "fold": 3,
+          "groups": [
+            "mirai"
+          ],
+          "validation": {
+            "threshold": 0.5228505508565685,
+            "n": 14748,
+            "total": 14748,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 861,
+            "fp": 32,
+            "fn": 141,
+            "tp": 13714,
+            "accuracy": 0.9882695958774071,
+            "precision": 0.9976720500509239,
+            "recall": 0.9898231685312162,
+            "f1": 0.993732111155393,
+            "f2": 0.9913830494751756,
+            "fpr": 0.03583426651735722,
+            "fnr": 0.010176831468783832,
+            "specificity": 0.9641657334826428,
+            "balanced_accuracy": 0.9769944510069295,
+            "mcc": 0.904170402252043,
+            "average_precision": 0.9977604119666913,
+            "roc_auc": 0.9825580732777451
+          }
+        },
+        {
+          "fold": 4,
+          "groups": [
+            "hakai",
+            "philips",
+            "torii"
+          ],
+          "validation": {
+            "threshold": 0.5228505508565685,
+            "n": 5138,
+            "total": 5138,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 5137,
+            "fp": 0,
+            "fn": 0,
+            "tp": 1,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "f2": 1.0,
+            "fpr": 0.0,
+            "fnr": 0.0,
+            "specificity": 1.0,
+            "balanced_accuracy": 1.0,
+            "mcc": 1.0,
+            "average_precision": 1.0,
+            "roc_auc": 1.0
+          }
+        },
+        {
+          "fold": 5,
+          "groups": [
+            "CIC laboratory",
+            "hide-and-seek"
+          ],
+          "validation": {
+            "threshold": 0.5228505508565685,
+            "n": 5034,
+            "total": 5034,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 4019,
+            "fp": 333,
+            "fn": 1,
+            "tp": 681,
+            "accuracy": 0.9336511720301947,
+            "precision": 0.6715976331360947,
+            "recall": 0.998533724340176,
+            "f1": 0.8030660377358491,
+            "f2": 0.9099412079102085,
+            "fpr": 0.07651654411764706,
+            "fnr": 0.001466275659824047,
+            "specificity": 0.9234834558823529,
+            "balanced_accuracy": 0.9610085901112644,
+            "mcc": 0.7867624790499026,
+            "average_precision": 0.8836385043660456,
+            "roc_auc": 0.9873265872973089
+          }
+        }
+      ],
+      "selected": false,
+      "eligible": true,
+      "inference_seconds": null,
+      "elapsed_seconds": 0.028695542132481933,
+      "nested_fold_seconds": [],
+      "branches": [
+        {
+          "scope": "singleton",
+          "method": "raw",
+          "inputs": [
+            "balanced_rf"
+          ]
+        },
+        {
+          "scope": "multi",
+          "method": "raw",
+          "inputs": [
+            "balanced_hgb"
+          ]
+        }
+      ],
+      "decision_fingerprint": "ca2ef3a72dbb67b8c952bc1131ba51121b26ea8ac9b77c6fbd154d7e13eab3a0",
+      "component_hashes": {
+        "balanced_rf": "412b7c6333783ca2c541eb5b2297f40636d0b96a7468a0d3267ec8036c083ab9",
+        "balanced_hgb": "a770338a52da8b776cd8552dd81ddde78120198ad436e289a9225ddf5b7886bd"
+      },
+      "rank": 18
+    },
+    {
+      "id": "route singleton:balanced_hgb/multi:balanced_rf",
+      "order": 17,
+      "estimator": "Adaptive ensemble",
+      "protocol": "Adaptive ensemble \u00b7 grouped development",
+      "seed": 565,
+      "schema": "raw-pcap-v2",
+      "status": "complete",
+      "parameters": {
+        "strategy": "raw",
+        "routing": "singleton+multi",
+        "components": "balanced_hgb+balanced_rf",
+        "threshold": 0.43163004809350836,
+        "weight balanced_hgb": null,
+        "weight balanced_rf": null
+      },
+      "validation": {
+        "threshold": 0.43163004809350836,
+        "n": 123594,
+        "total": 123594,
+        "abstained": 0,
+        "coverage": 1.0,
+        "tn": 9095,
+        "fp": 1336,
+        "fn": 152,
+        "tp": 113011,
+        "accuracy": 0.9879605806107092,
+        "precision": 0.9883162654026778,
+        "recall": 0.9986568047860166,
+        "f1": 0.9934596281482133,
+        "f2": 0.9965714225245547,
+        "fpr": 0.12807976224714793,
+        "fnr": 0.0013431952139833692,
+        "specificity": 0.8719202377528521,
+        "balanced_accuracy": 0.9352885212694344,
+        "mcc": 0.9198342849705853,
+        "average_precision": 0.9940392069326808,
+        "roc_auc": 0.944386769239105
+      },
+      "selection": {
+        "threshold": 0.43163004809350836,
+        "constraints_met": false,
+        "capture_balanced_accuracy": 0.9525815781094453,
+        "capture_recall": 0.9912589679272187,
+        "capture_fpr": 0.08609581170832792,
+        "metrics": {
+          "threshold": 0.43163004809350836,
+          "n": 123594,
+          "total": 123594,
+          "abstained": 0,
+          "coverage": 1.0,
+          "tn": 9095,
+          "fp": 1336,
+          "fn": 152,
+          "tp": 113011,
+          "accuracy": 0.9879605806107092,
+          "precision": 0.9883162654026778,
+          "recall": 0.9986568047860166,
+          "f1": 0.9934596281482133,
+          "f2": 0.9965714225245547,
+          "fpr": 0.12807976224714793,
+          "fnr": 0.0013431952139833692,
+          "specificity": 0.8719202377528521,
+          "balanced_accuracy": 0.9352885212694344,
+          "mcc": 0.9198342849705853,
+          "average_precision": 0.9940392069326808,
+          "roc_auc": 0.944386769239105
+        }
+      },
+      "folds": [
+        {
+          "fold": 1,
+          "groups": [
+            "ircbot"
+          ],
+          "validation": {
+            "threshold": 0.43163004809350836,
+            "n": 50035,
+            "total": 50035,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 30,
+            "fp": 5,
+            "fn": 0,
+            "tp": 50000,
+            "accuracy": 0.9999000699510343,
+            "precision": 0.9999000099990001,
+            "recall": 1.0,
+            "f1": 0.999950002499875,
+            "f2": 0.999980000399992,
+            "fpr": 0.14285714285714285,
+            "fnr": 0.0,
+            "specificity": 0.8571428571428571,
+            "balanced_accuracy": 0.9285714285714286,
+            "mcc": 0.9257738122390988,
+            "average_precision": 0.9999999575900028,
+            "roc_auc": 0.9999394285714286
+          }
+        },
+        {
+          "fold": 2,
+          "groups": [
+            "kenjiro"
+          ],
+          "validation": {
+            "threshold": 0.43163004809350836,
+            "n": 48639,
+            "total": 48639,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 14,
+            "fp": 0,
+            "fn": 7,
+            "tp": 48618,
+            "accuracy": 0.999856082567487,
+            "precision": 1.0,
+            "recall": 0.9998560411311054,
+            "f1": 0.9999280153841408,
+            "f2": 0.9998848295889239,
+            "fpr": 0.0,
+            "fnr": 0.00014395886889460155,
+            "specificity": 1.0,
+            "balanced_accuracy": 0.9999280205655527,
+            "mcc": 0.8164378078503001,
+            "average_precision": 0.9999999661713653,
+            "roc_auc": 0.9998839515240543
+          }
+        },
+        {
+          "fold": 3,
+          "groups": [
+            "mirai"
+          ],
+          "validation": {
+            "threshold": 0.43163004809350836,
+            "n": 14748,
+            "total": 14748,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 859,
+            "fp": 34,
+            "fn": 140,
+            "tp": 13715,
+            "accuracy": 0.9882017900732303,
+            "precision": 0.9975270928794822,
+            "recall": 0.9898953446409239,
+            "f1": 0.9936965657151138,
+            "f2": 0.9914123378970348,
+            "fpr": 0.03807390817469205,
+            "fnr": 0.010104655359076146,
+            "specificity": 0.961926091825308,
+            "balanced_accuracy": 0.9759107182331159,
+            "mcc": 0.9033710649360902,
+            "average_precision": 0.9999211256143903,
+            "roc_auc": 0.9989334828044256
+          }
+        },
+        {
+          "fold": 4,
+          "groups": [
+            "hakai",
+            "philips",
+            "torii"
+          ],
+          "validation": {
+            "threshold": 0.43163004809350836,
+            "n": 5138,
+            "total": 5138,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 5137,
+            "fp": 0,
+            "fn": 0,
+            "tp": 1,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "f2": 1.0,
+            "fpr": 0.0,
+            "fnr": 0.0,
+            "specificity": 1.0,
+            "balanced_accuracy": 1.0,
+            "mcc": 1.0,
+            "average_precision": 1.0,
+            "roc_auc": 1.0
+          }
+        },
+        {
+          "fold": 5,
+          "groups": [
+            "CIC laboratory",
+            "hide-and-seek"
+          ],
+          "validation": {
+            "threshold": 0.43163004809350836,
+            "n": 5034,
+            "total": 5034,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 3055,
+            "fp": 1297,
+            "fn": 5,
+            "tp": 677,
+            "accuracy": 0.7413587604290822,
+            "precision": 0.34295845997973656,
+            "recall": 0.9926686217008798,
+            "f1": 0.509789156626506,
+            "f2": 0.719906422798809,
+            "fpr": 0.29802389705882354,
+            "fnr": 0.007331378299120235,
+            "specificity": 0.7019761029411765,
+            "balanced_accuracy": 0.8473223623210282,
+            "mcc": 0.4869283772759047,
+            "average_precision": 0.9197181352943135,
+            "roc_auc": 0.9903935696804382
+          }
+        }
+      ],
+      "selected": false,
+      "eligible": true,
+      "inference_seconds": null,
+      "elapsed_seconds": 0.02860491699539125,
+      "nested_fold_seconds": [],
+      "branches": [
+        {
+          "scope": "singleton",
+          "method": "raw",
+          "inputs": [
+            "balanced_hgb"
+          ]
+        },
+        {
+          "scope": "multi",
+          "method": "raw",
+          "inputs": [
+            "balanced_rf"
+          ]
+        }
+      ],
+      "decision_fingerprint": "88b705cc162bc0b429e9ac97910d85db3b0e5481188bd0568b37c2a16d07b2d7",
+      "component_hashes": {
+        "balanced_hgb": "a770338a52da8b776cd8552dd81ddde78120198ad436e289a9225ddf5b7886bd",
+        "balanced_rf": "412b7c6333783ca2c541eb5b2297f40636d0b96a7468a0d3267ec8036c083ab9"
+      },
+      "rank": 19
+    },
+    {
+      "id": "route tcp:balanced_rf/udp:balanced_hgb",
+      "order": 20,
+      "estimator": "Adaptive ensemble",
+      "protocol": "Adaptive ensemble \u00b7 grouped development",
+      "seed": 565,
+      "schema": "raw-pcap-v2",
+      "status": "complete",
+      "parameters": {
+        "strategy": "raw",
+        "routing": "tcp+udp",
+        "components": "balanced_rf+balanced_hgb",
+        "threshold": 0.43163004809350836,
+        "weight balanced_rf": null,
+        "weight balanced_hgb": null
+      },
+      "validation": {
+        "threshold": 0.43163004809350836,
+        "n": 123594,
+        "total": 123594,
+        "abstained": 0,
+        "coverage": 1.0,
+        "tn": 9095,
+        "fp": 1336,
+        "fn": 152,
+        "tp": 113011,
+        "accuracy": 0.9879605806107092,
+        "precision": 0.9883162654026778,
+        "recall": 0.9986568047860166,
+        "f1": 0.9934596281482133,
+        "f2": 0.9965714225245547,
+        "fpr": 0.12807976224714793,
+        "fnr": 0.0013431952139833692,
+        "specificity": 0.8719202377528521,
+        "balanced_accuracy": 0.9352885212694344,
+        "mcc": 0.9198342849705853,
+        "average_precision": 0.9940198305098524,
+        "roc_auc": 0.9437881958293789
+      },
+      "selection": {
+        "threshold": 0.43163004809350836,
+        "constraints_met": false,
+        "capture_balanced_accuracy": 0.9525815781094431,
+        "capture_recall": 0.9912589679272142,
+        "capture_fpr": 0.08609581170832803,
+        "metrics": {
+          "threshold": 0.43163004809350836,
+          "n": 123594,
+          "total": 123594,
+          "abstained": 0,
+          "coverage": 1.0,
+          "tn": 9095,
+          "fp": 1336,
+          "fn": 152,
+          "tp": 113011,
+          "accuracy": 0.9879605806107092,
+          "precision": 0.9883162654026778,
+          "recall": 0.9986568047860166,
+          "f1": 0.9934596281482133,
+          "f2": 0.9965714225245547,
+          "fpr": 0.12807976224714793,
+          "fnr": 0.0013431952139833692,
+          "specificity": 0.8719202377528521,
+          "balanced_accuracy": 0.9352885212694344,
+          "mcc": 0.9198342849705853,
+          "average_precision": 0.9940198305098524,
+          "roc_auc": 0.9437881958293789
+        }
+      },
+      "folds": [
+        {
+          "fold": 1,
+          "groups": [
+            "ircbot"
+          ],
+          "validation": {
+            "threshold": 0.43163004809350836,
+            "n": 50035,
+            "total": 50035,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 30,
+            "fp": 5,
+            "fn": 0,
+            "tp": 50000,
+            "accuracy": 0.9999000699510343,
+            "precision": 0.9999000099990001,
+            "recall": 1.0,
+            "f1": 0.999950002499875,
+            "f2": 0.999980000399992,
+            "fpr": 0.14285714285714285,
+            "fnr": 0.0,
+            "specificity": 0.8571428571428571,
+            "balanced_accuracy": 0.9285714285714286,
+            "mcc": 0.9257738122390988,
+            "average_precision": 0.9999200063994881,
+            "roc_auc": 0.8857142857142857
+          }
+        },
+        {
+          "fold": 2,
+          "groups": [
+            "kenjiro"
+          ],
+          "validation": {
+            "threshold": 0.43163004809350836,
+            "n": 48639,
+            "total": 48639,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 14,
+            "fp": 0,
+            "fn": 7,
+            "tp": 48618,
+            "accuracy": 0.999856082567487,
+            "precision": 1.0,
+            "recall": 0.9998560411311054,
+            "f1": 0.9999280153841408,
+            "f2": 0.9998848295889239,
+            "fpr": 0.0,
+            "fnr": 0.00014395886889460155,
+            "specificity": 1.0,
+            "balanced_accuracy": 0.9999280205655527,
+            "mcc": 0.8164378078503001,
+            "average_precision": 0.9999999661713653,
+            "roc_auc": 0.9998839515240543
+          }
+        },
+        {
+          "fold": 3,
+          "groups": [
+            "mirai"
+          ],
+          "validation": {
+            "threshold": 0.43163004809350836,
+            "n": 14748,
+            "total": 14748,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 859,
+            "fp": 34,
+            "fn": 140,
+            "tp": 13715,
+            "accuracy": 0.9882017900732303,
+            "precision": 0.9975270928794822,
+            "recall": 0.9898953446409239,
+            "f1": 0.9936965657151138,
+            "f2": 0.9914123378970348,
+            "fpr": 0.03807390817469205,
+            "fnr": 0.010104655359076146,
+            "specificity": 0.961926091825308,
+            "balanced_accuracy": 0.9759107182331159,
+            "mcc": 0.9033710649360902,
+            "average_precision": 0.9977456790898629,
+            "roc_auc": 0.9823358872468533
+          }
+        },
+        {
+          "fold": 4,
+          "groups": [
+            "hakai",
+            "philips",
+            "torii"
+          ],
+          "validation": {
+            "threshold": 0.43163004809350836,
+            "n": 5138,
+            "total": 5138,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 5137,
+            "fp": 0,
+            "fn": 0,
+            "tp": 1,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "f2": 1.0,
+            "fpr": 0.0,
+            "fnr": 0.0,
+            "specificity": 1.0,
+            "balanced_accuracy": 1.0,
+            "mcc": 1.0,
+            "average_precision": 1.0,
+            "roc_auc": 1.0
+          }
+        },
+        {
+          "fold": 5,
+          "groups": [
+            "CIC laboratory",
+            "hide-and-seek"
+          ],
+          "validation": {
+            "threshold": 0.43163004809350836,
+            "n": 5034,
+            "total": 5034,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 3055,
+            "fp": 1297,
+            "fn": 5,
+            "tp": 677,
+            "accuracy": 0.7413587604290822,
+            "precision": 0.34295845997973656,
+            "recall": 0.9926686217008798,
+            "f1": 0.509789156626506,
+            "f2": 0.719906422798809,
+            "fpr": 0.29802389705882354,
+            "fnr": 0.007331378299120235,
+            "specificity": 0.7019761029411765,
+            "balanced_accuracy": 0.8473223623210282,
+            "mcc": 0.4869283772759047,
+            "average_precision": 0.9199122915240318,
+            "roc_auc": 0.9903977811799206
+          }
+        }
+      ],
+      "selected": false,
+      "eligible": true,
+      "inference_seconds": null,
+      "elapsed_seconds": 0.04236141685396433,
+      "nested_fold_seconds": [],
+      "branches": [
+        {
+          "scope": "tcp",
+          "method": "raw",
+          "inputs": [
+            "balanced_rf"
+          ]
+        },
+        {
+          "scope": "udp",
+          "method": "raw",
+          "inputs": [
+            "balanced_hgb"
+          ]
+        }
+      ],
+      "decision_fingerprint": "88b705cc162bc0b429e9ac97910d85db3b0e5481188bd0568b37c2a16d07b2d7",
+      "component_hashes": {
+        "balanced_rf": "412b7c6333783ca2c541eb5b2297f40636d0b96a7468a0d3267ec8036c083ab9",
+        "balanced_hgb": "a770338a52da8b776cd8552dd81ddde78120198ad436e289a9225ddf5b7886bd"
+      },
+      "rank": 20
+    },
+    {
+      "id": "sigmoid",
+      "order": 21,
+      "estimator": "Adaptive ensemble",
+      "protocol": "Adaptive ensemble \u00b7 grouped development",
+      "seed": 565,
+      "schema": "raw-pcap-v2",
+      "status": "complete",
+      "parameters": {
+        "strategy": "soft",
+        "routing": "all",
+        "components": "balanced_rf+balanced_hgb",
+        "threshold": 0.5175411981325118,
+        "weight balanced_rf": 0.5,
+        "weight balanced_hgb": 0.5,
+        "calibrator": "sigmoid"
+      },
+      "validation": {
+        "threshold": 0.5175411981325118,
+        "n": 123594,
+        "total": 123594,
+        "abstained": 0,
+        "coverage": 1.0,
+        "tn": 8618,
+        "fp": 1813,
+        "fn": 113,
+        "tp": 113050,
+        "accuracy": 0.9844167192582164,
+        "precision": 0.984215979035895,
+        "recall": 0.9990014404001308,
+        "f1": 0.9915535947655092,
+        "f2": 0.9960089160638926,
+        "fpr": 0.17380883903748442,
+        "fnr": 0.0009985595998692153,
+        "specificity": 0.8261911609625155,
+        "balanced_accuracy": 0.9125963006813231,
+        "mcc": 0.8952584991171326,
+        "average_precision": 0.9927753756732699,
+        "roc_auc": 0.9313124639448958
+      },
+      "selection": {
+        "threshold": 0.5175411981325118,
+        "constraints_met": false,
+        "capture_balanced_accuracy": 0.9423910756769356,
+        "capture_recall": 0.9995894699863339,
+        "capture_fpr": 0.11480731863246285,
+        "metrics": {
+          "threshold": 0.5175411981325118,
+          "n": 123594,
+          "total": 123594,
+          "abstained": 0,
+          "coverage": 1.0,
+          "tn": 8618,
+          "fp": 1813,
+          "fn": 113,
+          "tp": 113050,
+          "accuracy": 0.9844167192582164,
+          "precision": 0.984215979035895,
+          "recall": 0.9990014404001308,
+          "f1": 0.9915535947655092,
+          "f2": 0.9960089160638926,
+          "fpr": 0.17380883903748442,
+          "fnr": 0.0009985595998692153,
+          "specificity": 0.8261911609625155,
+          "balanced_accuracy": 0.9125963006813231,
+          "mcc": 0.8952584991171326,
+          "average_precision": 0.9927753756732699,
+          "roc_auc": 0.9313124639448958
+        }
+      },
+      "folds": [
+        {
+          "fold": 1,
+          "groups": [
+            "ircbot"
+          ],
+          "validation": {
+            "threshold": 0.5175411981325118,
+            "n": 50035,
+            "total": 50035,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 30,
+            "fp": 5,
+            "fn": 0,
+            "tp": 50000,
+            "accuracy": 0.9999000699510343,
+            "precision": 0.9999000099990001,
+            "recall": 1.0,
+            "f1": 0.999950002499875,
+            "f2": 0.999980000399992,
+            "fpr": 0.14285714285714285,
+            "fnr": 0.0,
+            "specificity": 0.8571428571428571,
+            "balanced_accuracy": 0.9285714285714286,
+            "mcc": 0.9257738122390988,
+            "average_precision": 0.9999999275804943,
+            "roc_auc": 0.9998965714285714
+          }
+        },
+        {
+          "fold": 2,
+          "groups": [
+            "kenjiro"
+          ],
+          "validation": {
+            "threshold": 0.5175411981325118,
+            "n": 48639,
+            "total": 48639,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 13,
+            "fp": 1,
+            "fn": 103,
+            "tp": 48522,
+            "accuracy": 0.9978617981455211,
+            "precision": 0.9999793912165365,
+            "recall": 0.9978817480719794,
+            "f1": 0.9989294684399062,
+            "f2": 0.9983005723738082,
+            "fpr": 0.07142857142857142,
+            "fnr": 0.0021182519280205656,
+            "specificity": 0.9285714285714286,
+            "balanced_accuracy": 0.9632265883217039,
+            "mcc": 0.32219180007207243,
+            "average_precision": 0.9999984066305523,
+            "roc_auc": 0.994558942343004
+          }
+        },
+        {
+          "fold": 3,
+          "groups": [
+            "mirai"
+          ],
+          "validation": {
+            "threshold": 0.5175411981325118,
+            "n": 14748,
+            "total": 14748,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 859,
+            "fp": 34,
+            "fn": 10,
+            "tp": 13845,
+            "accuracy": 0.9970165446162191,
+            "precision": 0.9975502557821169,
+            "recall": 0.9992782389029231,
+            "f1": 0.9984134996754885,
+            "f2": 0.9989321635232832,
+            "fpr": 0.03807390817469205,
+            "fnr": 0.0007217610970768675,
+            "specificity": 0.961926091825308,
+            "balanced_accuracy": 0.9806021653641155,
+            "mcc": 0.9735443423377229,
+            "average_precision": 0.999935948094365,
+            "roc_auc": 0.9991337654470411
+          }
+        },
+        {
+          "fold": 4,
+          "groups": [
+            "hakai",
+            "philips",
+            "torii"
+          ],
+          "validation": {
+            "threshold": 0.5175411981325118,
+            "n": 5138,
+            "total": 5138,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 5137,
+            "fp": 0,
+            "fn": 0,
+            "tp": 1,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "f2": 1.0,
+            "fpr": 0.0,
+            "fnr": 0.0,
+            "specificity": 1.0,
+            "balanced_accuracy": 1.0,
+            "mcc": 1.0,
+            "average_precision": 1.0,
+            "roc_auc": 1.0
+          }
+        },
+        {
+          "fold": 5,
+          "groups": [
+            "CIC laboratory",
+            "hide-and-seek"
+          ],
+          "validation": {
+            "threshold": 0.5175411981325118,
+            "n": 5034,
+            "total": 5034,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 2579,
+            "fp": 1773,
+            "fn": 0,
+            "tp": 682,
+            "accuracy": 0.6477949940405244,
+            "precision": 0.2778004073319756,
+            "recall": 1.0,
+            "f1": 0.43481032833917754,
+            "f2": 0.6579201234806097,
+            "fpr": 0.40739889705882354,
+            "fnr": 0.0,
+            "specificity": 0.5926011029411765,
+            "balanced_accuracy": 0.7963005514705883,
+            "mcc": 0.40573985234684157,
+            "average_precision": 0.9216210484055022,
+            "roc_auc": 0.9918416516624978
+          }
+        }
+      ],
+      "selected": false,
+      "eligible": true,
+      "inference_seconds": null,
+      "elapsed_seconds": 0.027112916111946106,
+      "nested_fold_seconds": [
+        8.10422479105182,
+        8.239662209060043,
+        10.080450082896277,
+        10.922057916875929,
+        7.630273875081912
+      ],
+      "branches": [
+        {
+          "scope": "all",
+          "method": "soft",
+          "inputs": [
+            "balanced_rf",
+            "balanced_hgb"
+          ],
+          "weights": [
+            0.5,
+            0.5
+          ],
+          "calibrators": [
+            {
+              "method": "sigmoid",
+              "slope": 1.825888508507115,
+              "intercept": 0.6737949083303673
+            },
+            {
+              "method": "sigmoid",
+              "slope": 0.6792608749655601,
+              "intercept": 0.2179205649040614
+            }
+          ]
+        }
+      ],
+      "decision_fingerprint": "c79491d10b089c314bf57ad9cdde48f7a987a1a404801bf485358be5a9eb85bf",
+      "component_hashes": {
+        "balanced_rf": "412b7c6333783ca2c541eb5b2297f40636d0b96a7468a0d3267ec8036c083ab9",
+        "balanced_hgb": "a770338a52da8b776cd8552dd81ddde78120198ad436e289a9225ddf5b7886bd"
+      },
+      "capture_weighted_brier": 0.07187232557070042,
+      "rank": 21
+    },
+    {
+      "id": "isotonic",
+      "order": 22,
+      "estimator": "Adaptive ensemble",
+      "protocol": "Adaptive ensemble \u00b7 grouped development",
+      "seed": 565,
+      "schema": "raw-pcap-v2",
+      "status": "complete",
+      "parameters": {
+        "strategy": "soft",
+        "routing": "all",
+        "components": "balanced_rf+balanced_hgb",
+        "threshold": 0.6002438584683956,
+        "weight balanced_rf": 0.5,
+        "weight balanced_hgb": 0.5,
+        "calibrator": "isotonic"
+      },
+      "validation": {
+        "threshold": 0.6002438584683956,
+        "n": 123594,
+        "total": 123594,
+        "abstained": 0,
+        "coverage": 1.0,
+        "tn": 10326,
+        "fp": 105,
+        "fn": 48804,
+        "tp": 64359,
+        "accuracy": 0.6042769066459537,
+        "precision": 0.9983711839166046,
+        "recall": 0.5687282945839188,
+        "f1": 0.7246533466196018,
+        "f2": 0.6222878425730397,
+        "fpr": 0.01006614897900489,
+        "fnr": 0.43127170541608123,
+        "specificity": 0.9899338510209951,
+        "balanced_accuracy": 0.779331072802457,
+        "mcc": 0.3108865112737588,
+        "average_precision": 0.9842459736451084,
+        "roc_auc": 0.8363657572028056
+      },
+      "selection": {
+        "threshold": 0.6002438584683956,
+        "constraints_met": false,
+        "capture_balanced_accuracy": 0.9144429472182813,
+        "capture_recall": 0.8474280094202704,
+        "capture_fpr": 0.018542114983707614,
+        "metrics": {
+          "threshold": 0.6002438584683956,
+          "n": 123594,
+          "total": 123594,
+          "abstained": 0,
+          "coverage": 1.0,
+          "tn": 10326,
+          "fp": 105,
+          "fn": 48804,
+          "tp": 64359,
+          "accuracy": 0.6042769066459537,
+          "precision": 0.9983711839166046,
+          "recall": 0.5687282945839188,
+          "f1": 0.7246533466196018,
+          "f2": 0.6222878425730397,
+          "fpr": 0.01006614897900489,
+          "fnr": 0.43127170541608123,
+          "specificity": 0.9899338510209951,
+          "balanced_accuracy": 0.779331072802457,
+          "mcc": 0.3108865112737588,
+          "average_precision": 0.9842459736451084,
+          "roc_auc": 0.8363657572028056
+        }
+      },
+      "folds": [
+        {
+          "fold": 1,
+          "groups": [
+            "ircbot"
+          ],
+          "validation": {
+            "threshold": 0.6002438584683956,
+            "n": 50035,
+            "total": 50035,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 30,
+            "fp": 5,
+            "fn": 0,
+            "tp": 50000,
+            "accuracy": 0.9999000699510343,
+            "precision": 0.9999000099990001,
+            "recall": 1.0,
+            "f1": 0.999950002499875,
+            "f2": 0.999980000399992,
+            "fpr": 0.14285714285714285,
+            "fnr": 0.0,
+            "specificity": 0.8571428571428571,
+            "balanced_accuracy": 0.9285714285714286,
+            "mcc": 0.9257738122390988,
+            "average_precision": 0.9999999140085991,
+            "roc_auc": 0.9999385714285715
+          }
+        },
+        {
+          "fold": 2,
+          "groups": [
+            "kenjiro"
+          ],
+          "validation": {
+            "threshold": 0.6002438584683956,
+            "n": 48639,
+            "total": 48639,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 14,
+            "fp": 0,
+            "fn": 48621,
+            "tp": 4,
+            "accuracy": 0.00037007339789058165,
+            "precision": 1.0,
+            "recall": 8.226221079691517e-05,
+            "f1": 0.00016451088856443685,
+            "f2": 0.00010282564882984412,
+            "fpr": 0.0,
+            "fnr": 0.9999177377892031,
+            "specificity": 1.0,
+            "balanced_accuracy": 0.5000411311053985,
+            "mcc": 0.00015388268174177145,
+            "average_precision": 0.999995434008548,
+            "roc_auc": 0.9849305912596401
+          }
+        },
+        {
+          "fold": 3,
+          "groups": [
+            "mirai"
+          ],
+          "validation": {
+            "threshold": 0.6002438584683956,
+            "n": 14748,
+            "total": 14748,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 859,
+            "fp": 34,
+            "fn": 175,
+            "tp": 13680,
+            "accuracy": 0.985828586927041,
+            "precision": 0.9975207816829518,
+            "recall": 0.9873691808011548,
+            "f1": 0.9924190213645762,
+            "f2": 0.9893829374837273,
+            "fpr": 0.03807390817469205,
+            "fnr": 0.012630819198845183,
+            "specificity": 0.961926091825308,
+            "balanced_accuracy": 0.9746476363132314,
+            "mcc": 0.886722994440009,
+            "average_precision": 0.9999124131760172,
+            "roc_auc": 0.9990682573429898
+          }
+        },
+        {
+          "fold": 4,
+          "groups": [
+            "hakai",
+            "philips",
+            "torii"
+          ],
+          "validation": {
+            "threshold": 0.6002438584683956,
+            "n": 5138,
+            "total": 5138,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 5137,
+            "fp": 0,
+            "fn": 0,
+            "tp": 1,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "f2": 1.0,
+            "fpr": 0.0,
+            "fnr": 0.0,
+            "specificity": 1.0,
+            "balanced_accuracy": 1.0,
+            "mcc": 1.0,
+            "average_precision": 1.0,
+            "roc_auc": 1.0
+          }
+        },
+        {
+          "fold": 5,
+          "groups": [
+            "CIC laboratory",
+            "hide-and-seek"
+          ],
+          "validation": {
+            "threshold": 0.6002438584683956,
+            "n": 5034,
+            "total": 5034,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 4286,
+            "fp": 66,
+            "fn": 8,
+            "tp": 674,
+            "accuracy": 0.9852999602701629,
+            "precision": 0.9108108108108108,
+            "recall": 0.9882697947214076,
+            "f1": 0.9479606188466948,
+            "f2": 0.9717416378316033,
+            "fpr": 0.015165441176470588,
+            "fnr": 0.011730205278592375,
+            "specificity": 0.9848345588235294,
+            "balanced_accuracy": 0.9865521767724685,
+            "mcc": 0.9404791379105145,
+            "average_precision": 0.909642850175116,
+            "roc_auc": 0.9915529112579783
+          }
+        }
+      ],
+      "selected": false,
+      "eligible": true,
+      "inference_seconds": null,
+      "elapsed_seconds": 0.025388624984771013,
+      "nested_fold_seconds": [
+        8.104262040928006,
+        8.23969875019975,
+        10.080468707950786,
+        10.92207029205747,
+        7.630288874963298
+      ],
+      "branches": [
+        {
+          "scope": "all",
+          "method": "soft",
+          "inputs": [
+            "balanced_rf",
+            "balanced_hgb"
+          ],
+          "weights": [
+            0.5,
+            0.5
+          ],
+          "calibrators": [
+            {
+              "method": "isotonic",
+              "x": [
+                0.0,
+                0.14563682958254864,
+                0.14568242331815276,
+                0.24723762272529082,
+                0.25085347597859065,
+                0.4284940321243853,
+                0.4285711637973496,
+                0.4315471944861484,
+                0.43163004809350836,
+                0.4446487579458958,
+                0.4490170128251821,
+                0.655738494601564,
+                0.6580586058951485,
+                0.6702368944005902,
+                0.6887117426804936,
+                0.997667100828463,
+                0.9981780788917216
+              ],
+              "y": [
+                7.157029133704597e-05,
+                7.157029133704597e-05,
+                0.030075761985441964,
+                0.030075761985441964,
+                0.03975133466957054,
+                0.03975133466957054,
+                0.057395143487858714,
+                0.057395143487858714,
+                0.8232339954923995,
+                0.8232339954923995,
+                0.9584454297206044,
+                0.9584454297206044,
+                0.963360505525009,
+                0.963360505525009,
+                0.9792109379910716,
+                0.9792109379910716,
+                1.0
+              ]
+            },
+            {
+              "method": "isotonic",
+              "x": [
+                3.64262427461169e-05,
+                4.440451925683419e-05,
+                0.0016063961989335517,
+                0.001616972478791515,
+                0.00608410250776499,
+                0.006194580871071666,
+                0.007762886565091403,
+                0.007989196068771107,
+                0.010675888720303426,
+                0.011411366488249837,
+                0.025819522274202727,
+                0.026833293503504982,
+                0.027321563560924796,
+                0.027418966547655303,
+                0.5220248301033575,
+                0.5228505508565685,
+                0.5729019096500156,
+                0.5782831476203282,
+                0.9979005413528907,
+                0.9979036447156036,
+                0.998788544318318,
+                0.998832754859008,
+                0.9999813501969171
+              ],
+              "y": [
+                0.0,
+                7.128918630413373e-05,
+                7.128918630413373e-05,
+                0.0002781720597217265,
+                0.0002781720597217265,
+                0.0014481359529580015,
+                0.0014481359529580015,
+                0.010168027733603851,
+                0.010168027733603851,
+                0.02600035384219066,
+                0.02600035384219066,
+                0.036204416322462886,
+                0.036204416322462886,
+                0.04602794876817168,
+                0.04602794876817168,
+                0.5284955610069527,
+                0.5284955610069527,
+                0.9173563678003535,
+                0.9173563678003535,
+                0.9711113601049306,
+                0.9711113601049306,
+                0.991730940614594,
+                0.991730940614594
+              ]
+            }
+          ]
+        }
+      ],
+      "decision_fingerprint": "b839028a7a644d688d781e6f0eeebbc29fb31e330654f627e54a56dced1d8b61",
+      "component_hashes": {
+        "balanced_rf": "412b7c6333783ca2c541eb5b2297f40636d0b96a7468a0d3267ec8036c083ab9",
+        "balanced_hgb": "a770338a52da8b776cd8552dd81ddde78120198ad436e289a9225ddf5b7886bd"
+      },
+      "capture_weighted_brier": 0.10368761398726953,
+      "rank": 22
+    },
+    {
+      "id": "stack C=1",
+      "order": 24,
+      "estimator": "Adaptive ensemble",
+      "protocol": "Adaptive ensemble \u00b7 grouped development",
+      "seed": 565,
+      "schema": "raw-pcap-v2",
+      "status": "complete",
+      "parameters": {
+        "strategy": "linear",
+        "routing": "all",
+        "components": "balanced_rf+balanced_hgb",
+        "threshold": 0.8146706137844884,
+        "weight balanced_rf": null,
+        "weight balanced_hgb": null,
+        "regularization": 1.0
+      },
+      "validation": {
+        "threshold": 0.8146706137844884,
+        "n": 123594,
+        "total": 123594,
+        "abstained": 0,
+        "coverage": 1.0,
+        "tn": 10242,
+        "fp": 189,
+        "fn": 48978,
+        "tp": 64185,
+        "accuracy": 0.6021894266711977,
+        "precision": 0.9970640320626339,
+        "recall": 0.5671906895363326,
+        "f1": 0.7230605451258048,
+        "f2": 0.6207134650868622,
+        "fpr": 0.0181190681622088,
+        "fnr": 0.43280931046366744,
+        "specificity": 0.9818809318377912,
+        "balanced_accuracy": 0.7745358106870619,
+        "mcc": 0.3055306242262728,
+        "average_precision": 0.9853020621385615,
+        "roc_auc": 0.8581219116650469
+      },
+      "selection": {
+        "threshold": 0.8146706137844884,
+        "constraints_met": false,
+        "capture_balanced_accuracy": 0.8491950469561272,
+        "capture_recall": 0.7188205947964399,
+        "capture_fpr": 0.02043050088418541,
+        "metrics": {
+          "threshold": 0.8146706137844884,
+          "n": 123594,
+          "total": 123594,
+          "abstained": 0,
+          "coverage": 1.0,
+          "tn": 10242,
+          "fp": 189,
+          "fn": 48978,
+          "tp": 64185,
+          "accuracy": 0.6021894266711977,
+          "precision": 0.9970640320626339,
+          "recall": 0.5671906895363326,
+          "f1": 0.7230605451258048,
+          "f2": 0.6207134650868622,
+          "fpr": 0.0181190681622088,
+          "fnr": 0.43280931046366744,
+          "specificity": 0.9818809318377912,
+          "balanced_accuracy": 0.7745358106870619,
+          "mcc": 0.3055306242262728,
+          "average_precision": 0.9853020621385615,
+          "roc_auc": 0.8581219116650469
+        }
+      },
+      "folds": [
+        {
+          "fold": 1,
+          "groups": [
+            "ircbot"
+          ],
+          "validation": {
+            "threshold": 0.8146706137844884,
+            "n": 50035,
+            "total": 50035,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 30,
+            "fp": 5,
+            "fn": 0,
+            "tp": 50000,
+            "accuracy": 0.9999000699510343,
+            "precision": 0.9999000099990001,
+            "recall": 1.0,
+            "f1": 0.999950002499875,
+            "f2": 0.999980000399992,
+            "fpr": 0.14285714285714285,
+            "fnr": 0.0,
+            "specificity": 0.8571428571428571,
+            "balanced_accuracy": 0.9285714285714286,
+            "mcc": 0.9257738122390988,
+            "average_precision": 0.9997612784808876,
+            "roc_auc": 0.8857165714285715
+          }
+        },
+        {
+          "fold": 2,
+          "groups": [
+            "kenjiro"
+          ],
+          "validation": {
+            "threshold": 0.8146706137844884,
+            "n": 48639,
+            "total": 48639,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 14,
+            "fp": 0,
+            "fn": 48621,
+            "tp": 4,
+            "accuracy": 0.00037007339789058165,
+            "precision": 1.0,
+            "recall": 8.226221079691517e-05,
+            "f1": 0.00016451088856443685,
+            "f2": 0.00010282564882984412,
+            "fpr": 0.0,
+            "fnr": 0.9999177377892031,
+            "specificity": 1.0,
+            "balanced_accuracy": 0.5000411311053985,
+            "mcc": 0.00015388268174177145,
+            "average_precision": 0.9999952561381524,
+            "roc_auc": 0.9849122291590158
+          }
+        },
+        {
+          "fold": 3,
+          "groups": [
+            "mirai"
+          ],
+          "validation": {
+            "threshold": 0.8146706137844884,
+            "n": 14748,
+            "total": 14748,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 891,
+            "fp": 2,
+            "fn": 355,
+            "tp": 13500,
+            "accuracy": 0.975793327908869,
+            "precision": 0.9998518737964746,
+            "recall": 0.9743774810537712,
+            "f1": 0.9869503235003838,
+            "f2": 0.9793679811961348,
+            "fpr": 0.0022396416573348264,
+            "fnr": 0.025622518946228797,
+            "specificity": 0.9977603583426652,
+            "balanced_accuracy": 0.9860689196982182,
+            "mcc": 0.833678822355292,
+            "average_precision": 0.9985070598009186,
+            "roc_auc": 0.9758123146344942
+          }
+        },
+        {
+          "fold": 4,
+          "groups": [
+            "hakai",
+            "philips",
+            "torii"
+          ],
+          "validation": {
+            "threshold": 0.8146706137844884,
+            "n": 5138,
+            "total": 5138,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 5137,
+            "fp": 0,
+            "fn": 0,
+            "tp": 1,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "f2": 1.0,
+            "fpr": 0.0,
+            "fnr": 0.0,
+            "specificity": 1.0,
+            "balanced_accuracy": 1.0,
+            "mcc": 1.0,
+            "average_precision": 1.0,
+            "roc_auc": 0.9999999999999998
+          }
+        },
+        {
+          "fold": 5,
+          "groups": [
+            "CIC laboratory",
+            "hide-and-seek"
+          ],
+          "validation": {
+            "threshold": 0.8146706137844884,
+            "n": 5034,
+            "total": 5034,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 4170,
+            "fp": 182,
+            "fn": 2,
+            "tp": 680,
+            "accuracy": 0.9634485498609455,
+            "precision": 0.7888631090487239,
+            "recall": 0.9970674486803519,
+            "f1": 0.8808290155440415,
+            "f2": 0.947075208913649,
+            "fpr": 0.04181985294117647,
+            "fnr": 0.002932551319648094,
+            "specificity": 0.9581801470588235,
+            "balanced_accuracy": 0.9776237978695876,
+            "mcc": 0.8678142978736958,
+            "average_precision": 0.9119423928846158,
+            "roc_auc": 0.9912274465779713
+          }
+        }
+      ],
+      "selected": false,
+      "eligible": true,
+      "inference_seconds": null,
+      "elapsed_seconds": 0.02757925004698336,
+      "nested_fold_seconds": [
+        8.10433766595088,
+        8.239771499997005,
+        10.08050391706638,
+        10.922094083856791,
+        7.630318708950654
+      ],
+      "branches": [
+        {
+          "scope": "all",
+          "method": "linear",
+          "inputs": [
+            "balanced_rf",
+            "balanced_hgb"
+          ],
+          "intercept": 0.26823995782774945,
+          "coefficients": [
+            0.1301721656887936,
+            0.6212162579244457
+          ]
+        }
+      ],
+      "decision_fingerprint": "980ffbfc5db48b20444e352d4dd59e38a4b778803f6cd42ddab89e2ce52c97fb",
+      "component_hashes": {
+        "balanced_rf": "412b7c6333783ca2c541eb5b2297f40636d0b96a7468a0d3267ec8036c083ab9",
+        "balanced_hgb": "a770338a52da8b776cd8552dd81ddde78120198ad436e289a9225ddf5b7886bd"
+      },
+      "capture_weighted_brier": 0.18142546615714497,
+      "rank": 23
+    },
+    {
+      "id": "stack C=0.1",
+      "order": 23,
+      "estimator": "Adaptive ensemble",
+      "protocol": "Adaptive ensemble \u00b7 grouped development",
+      "seed": 565,
+      "schema": "raw-pcap-v2",
+      "status": "complete",
+      "parameters": {
+        "strategy": "linear",
+        "routing": "all",
+        "components": "balanced_rf+balanced_hgb",
+        "threshold": 0.8146581561732498,
+        "weight balanced_rf": null,
+        "weight balanced_hgb": null,
+        "regularization": 0.1
+      },
+      "validation": {
+        "threshold": 0.8146581561732498,
+        "n": 123594,
+        "total": 123594,
+        "abstained": 0,
+        "coverage": 1.0,
+        "tn": 10242,
+        "fp": 189,
+        "fn": 48978,
+        "tp": 64185,
+        "accuracy": 0.6021894266711977,
+        "precision": 0.9970640320626339,
+        "recall": 0.5671906895363326,
+        "f1": 0.7230605451258048,
+        "f2": 0.6207134650868622,
+        "fpr": 0.0181190681622088,
+        "fnr": 0.43280931046366744,
+        "specificity": 0.9818809318377912,
+        "balanced_accuracy": 0.7745358106870619,
+        "mcc": 0.3055306242262728,
+        "average_precision": 0.9853271593527178,
+        "roc_auc": 0.8583927928229795
+      },
+      "selection": {
+        "threshold": 0.8146581561732498,
+        "constraints_met": false,
+        "capture_balanced_accuracy": 0.8491950469561271,
+        "capture_recall": 0.7188205947964399,
+        "capture_fpr": 0.02043050088418552,
+        "metrics": {
+          "threshold": 0.8146581561732498,
+          "n": 123594,
+          "total": 123594,
+          "abstained": 0,
+          "coverage": 1.0,
+          "tn": 10242,
+          "fp": 189,
+          "fn": 48978,
+          "tp": 64185,
+          "accuracy": 0.6021894266711977,
+          "precision": 0.9970640320626339,
+          "recall": 0.5671906895363326,
+          "f1": 0.7230605451258048,
+          "f2": 0.6207134650868622,
+          "fpr": 0.0181190681622088,
+          "fnr": 0.43280931046366744,
+          "specificity": 0.9818809318377912,
+          "balanced_accuracy": 0.7745358106870619,
+          "mcc": 0.3055306242262728,
+          "average_precision": 0.9853271593527178,
+          "roc_auc": 0.8583927928229795
+        }
+      },
+      "folds": [
+        {
+          "fold": 1,
+          "groups": [
+            "ircbot"
+          ],
+          "validation": {
+            "threshold": 0.8146581561732498,
+            "n": 50035,
+            "total": 50035,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 30,
+            "fp": 5,
+            "fn": 0,
+            "tp": 50000,
+            "accuracy": 0.9999000699510343,
+            "precision": 0.9999000099990001,
+            "recall": 1.0,
+            "f1": 0.999950002499875,
+            "f2": 0.999980000399992,
+            "fpr": 0.14285714285714285,
+            "fnr": 0.0,
+            "specificity": 0.8571428571428571,
+            "balanced_accuracy": 0.9285714285714286,
+            "mcc": 0.9257738122390988,
+            "average_precision": 0.9997612784808876,
+            "roc_auc": 0.8857165714285715
+          }
+        },
+        {
+          "fold": 2,
+          "groups": [
+            "kenjiro"
+          ],
+          "validation": {
+            "threshold": 0.8146581561732498,
+            "n": 48639,
+            "total": 48639,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 14,
+            "fp": 0,
+            "fn": 48621,
+            "tp": 4,
+            "accuracy": 0.00037007339789058165,
+            "precision": 1.0,
+            "recall": 8.226221079691517e-05,
+            "f1": 0.00016451088856443685,
+            "f2": 0.00010282564882984412,
+            "fpr": 0.0,
+            "fnr": 0.9999177377892031,
+            "specificity": 1.0,
+            "balanced_accuracy": 0.5000411311053985,
+            "mcc": 0.00015388268174177145,
+            "average_precision": 0.9999952561381524,
+            "roc_auc": 0.9849122291590158
+          }
+        },
+        {
+          "fold": 3,
+          "groups": [
+            "mirai"
+          ],
+          "validation": {
+            "threshold": 0.8146581561732498,
+            "n": 14748,
+            "total": 14748,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 891,
+            "fp": 2,
+            "fn": 355,
+            "tp": 13500,
+            "accuracy": 0.975793327908869,
+            "precision": 0.9998518737964746,
+            "recall": 0.9743774810537712,
+            "f1": 0.9869503235003838,
+            "f2": 0.9793679811961348,
+            "fpr": 0.0022396416573348264,
+            "fnr": 0.025622518946228797,
+            "specificity": 0.9977603583426652,
+            "balanced_accuracy": 0.9860689196982182,
+            "mcc": 0.833678822355292,
+            "average_precision": 0.9985070598009186,
+            "roc_auc": 0.9758123146344942
+          }
+        },
+        {
+          "fold": 4,
+          "groups": [
+            "hakai",
+            "philips",
+            "torii"
+          ],
+          "validation": {
+            "threshold": 0.8146581561732498,
+            "n": 5138,
+            "total": 5138,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 5137,
+            "fp": 0,
+            "fn": 0,
+            "tp": 1,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "f2": 1.0,
+            "fpr": 0.0,
+            "fnr": 0.0,
+            "specificity": 1.0,
+            "balanced_accuracy": 1.0,
+            "mcc": 1.0,
+            "average_precision": 1.0,
+            "roc_auc": 0.9999999999999998
+          }
+        },
+        {
+          "fold": 5,
+          "groups": [
+            "CIC laboratory",
+            "hide-and-seek"
+          ],
+          "validation": {
+            "threshold": 0.8146581561732498,
+            "n": 5034,
+            "total": 5034,
+            "abstained": 0,
+            "coverage": 1.0,
+            "tn": 4170,
+            "fp": 182,
+            "fn": 2,
+            "tp": 680,
+            "accuracy": 0.9634485498609455,
+            "precision": 0.7888631090487239,
+            "recall": 0.9970674486803519,
+            "f1": 0.8808290155440415,
+            "f2": 0.947075208913649,
+            "fpr": 0.04181985294117647,
+            "fnr": 0.002932551319648094,
+            "specificity": 0.9581801470588235,
+            "balanced_accuracy": 0.9776237978695876,
+            "mcc": 0.8678142978736958,
+            "average_precision": 0.9119423928846158,
+            "roc_auc": 0.9912274465779713
+          }
+        }
+      ],
+      "selected": false,
+      "eligible": true,
+      "inference_seconds": null,
+      "elapsed_seconds": 0.028331459034234285,
+      "nested_fold_seconds": [
+        8.1042987909168,
+        8.2397356252186,
+        10.080486499937251,
+        10.922082250006497,
+        7.630303834099323
+      ],
+      "branches": [
+        {
+          "scope": "all",
+          "method": "linear",
+          "inputs": [
+            "balanced_rf",
+            "balanced_hgb"
+          ],
+          "intercept": 0.2684402558997876,
+          "coefficients": [
+            0.13042442951866762,
+            0.6209293403980849
+          ]
+        }
+      ],
+      "decision_fingerprint": "980ffbfc5db48b20444e352d4dd59e38a4b778803f6cd42ddab89e2ce52c97fb",
+      "component_hashes": {
+        "balanced_rf": "412b7c6333783ca2c541eb5b2297f40636d0b96a7468a0d3267ec8036c083ab9",
+        "balanced_hgb": "a770338a52da8b776cd8552dd81ddde78120198ad436e289a9225ddf5b7886bd"
+      },
+      "capture_weighted_brier": 0.18117486931018287,
+      "rank": 24
+    }
+  ],
+  "seconds": 46.8202731248457
+}

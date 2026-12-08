@@ -62,7 +62,10 @@ def render(artifact, ui, deployed):
             ui.table([{"Configuration": name, "Threshold": point["threshold"]} for name, point in profiles.items()])
         else:
             st.caption("The deployed ensemble configuration is unavailable.")
-    if protocol == "generalization":
+    if protocol.startswith("Adaptive ensemble"):
+        st.caption("Selection favors trials meeting pooled recall and FPR goals, then ranks capture-balanced accuracy, "
+                   "Matthews correlation and F1. The selected trial remains research-only. The trial table is sorted by validation rank.")
+    elif protocol == "generalization":
         st.caption("Selection first requires 80% recall and at most 1% FPR where feasible, then ranks by "
                    "pooled balanced accuracy, Matthews correlation, and FPR. These are development measurements.")
     else:

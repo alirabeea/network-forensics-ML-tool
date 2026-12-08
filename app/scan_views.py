@@ -1,14 +1,14 @@
 """Primary scan results, investigations, and report downloads."""
 
 from pathlib import Path
-import json
 
 import pandas as pd
 import streamlit as st
 
 from app import charts, views
 from network_forensics.forensics.report import wireshark_filter
-from network_forensics.forensics.scan import BOTH, ML_ONLY, SIGNATURE_ONLY, LIMITED, UNFLAGGED, export_scan
+from network_forensics.forensics.scan import BOTH, ML_ONLY, SIGNATURE_ONLY, LIMITED, UNFLAGGED, decision_threshold, export_scan
+from network_forensics.inference.ensemble import calibrate_score, policy_components
 
 
 def metrics(entries, key="capture_metrics"):
@@ -53,11 +53,14 @@ def finding_filters(table, key):
     return table
 
 
-def results(scan, open_finding, paper):
+def results(scan, open_finding):
     info = scan.summary
     signature_status = info["signatures"]["status"]
     views.heading(info["filename"], f"{info['scan_mode']} scan · {info['analysis_seconds']:.2f} s",
                   "Scan results")
+    if policy := info["ensemble"]:
+        version = policy.get("version", "release schema 1")
+        st.caption(f"ML policy · {policy['name'].replace('_', ' ')} · {version}")
     with st.container(border=True):
         if signature_status == "failed":
             st.error("Signature detection failed", icon=":material/error:")
@@ -85,6 +88,12 @@ def results(scan, open_finding, paper):
                        "Unique flagged flows": info["flagged_flows"],
                        "Unmatched findings": info["unmatched"] if signature_status == "complete" else None}
             st.dataframe([current, comparison], hide_index=True)
+    if "decision_evidence" in info:
+        suppressed = scan.flows.loc[scan.flows["ensemble_suppressed"], "flow_id"]
+        if not suppressed.empty:
+            st.warning(f"Individual classifiers flagged {len(suppressed):,} flows that the ensemble left unflagged.")
+            st.button("Inspect model disagreement", on_click=open_finding, args=(suppressed.iloc[0], True),
+                      icon=":material/manage_search:")
     st.subheader("Findings")
     if scan.findings.empty:
         st.caption("No supported network flows were reconstructed." if scan.flows.empty else
@@ -127,17 +136,22 @@ def results(scan, open_finding, paper):
         if not flagged.empty:
             st.subheader("Most flagged destinations")
             views.plot(charts.ranks(flagged, "destination_ip"), "flagged_destinations")
-    technical(scan, paper)
+    technical(scan)
 
 
-def technical(scan, paper):
+def technical(scan):
     with st.expander("Technical Details", key="technical_details", on_change="rerun"):
         if not st.session_state["technical_details"]:
             return
         info = scan.summary
         st.markdown("**Engine coverage and provenance**")
-        st.json({key: info[key] for key in ("ensemble", "issues", "signatures", "auxiliary", "threshold",
-                                           "skipped_packets", "stages") if key in info}, expanded=False)
+        policy = info["ensemble"]
+        context = {key: info[key] for key in ("issues", "signatures", "auxiliary", "threshold",
+                                              "decision_evidence", "skipped_packets", "stages") if key in info}
+        if policy:
+            context["ensemble"] = {key: value for key, value in policy.items()
+                                   if key not in {"validation", "profiles"}}
+        st.json(context, expanded=False)
         if scan.alerts:
             st.markdown("**Signature alerts**")
             subset = scan.alerts[:500]
@@ -165,32 +179,6 @@ def technical(scan, paper):
                 views.plot(charts.scores(frame, tested.summary["threshold"]), "technical_scores")
         if not scan.flows.empty:
             st.bar_chart(scan.flows["protocol"].value_counts(), x_label="Protocol", y_label="Flows")
-        evidence = paper / "ENSEMBLE_EVIDENCE.json"
-        if evidence.is_file():
-            benchmark = json.loads(evidence.read_text())
-            st.markdown("**Capture-group validation**")
-            metrics_table = [{"Candidate": name.replace("_", " "), "F1": views.pct(row["validation"]["metrics"]["f1"]),
-                              "Recall": views.pct(row["validation"]["metrics"]["recall"]),
-                              "FPR": views.pct(row["validation"]["metrics"]["fpr"])}
-                             for name, row in benchmark["candidates"].items() if row["eligible"]]
-            st.dataframe(metrics_table, hide_index=True)
-            independent = benchmark.get("independent", {})
-            chosen = independent.get("ensembles", {}).get(benchmark["selected"])
-            if chosen:
-                st.caption(f"Untouched capture replay · {independent['rows']:,} matched flows")
-                st.json(chosen["metrics"], expanded=False)
-                if chosen["pr_curve"]:
-                    st.line_chart(pd.DataFrame(chosen["pr_curve"]), x="recall", y="precision", x_label="Recall",
-                                  y_label="Precision")
-        history = paper / "EXPERIMENT_EVIDENCE.json"
-        profiles = paper / "OPERATING_POINTS.json"
-        if history.is_file() and profiles.is_file() and st.checkbox("Show historical model benchmarks"):
-            followup = json.loads((paper / "CAPTURE_FOLLOWUP.json").read_text())
-            views.performance(json.loads(profiles.read_text()), json.loads(history.read_text()), followup)
-            raw_ml = paper / "RAW_ML_EVIDENCE.json"
-            if raw_ml.is_file():
-                augmentation = json.loads((paper / "RAW_ML_AUGMENTATION.json").read_text())
-                views.raw_ml_performance(json.loads(raw_ml.read_text()), augmentation)
 
 
 def investigate(scan, preferred, revision):
@@ -203,6 +191,10 @@ def investigate(scan, preferred, revision):
         identifiers = filtered["finding"].tolist()
     else:
         filtered = scan.flows
+        if "ensemble_suppressed" in filtered and st.checkbox(
+            "Only flows where a component flagged and the ensemble did not", key=f"filter_disagreement_{revision}"
+        ):
+            filtered = filtered.loc[filtered["ensemble_suppressed"]]
         query = st.text_input("Search flows", placeholder="Flow reference, endpoint, or protocol",
                               key=f"flow_search_{revision}").strip()
         if query:
@@ -271,6 +263,13 @@ def investigate(scan, preferred, revision):
             st.caption("Ensemble decision unavailable for this flow.")
         if pd.notna(row["ensemble_score"]):
             st.metric("Ensemble score", f"{row['ensemble_score']:.5f}")
+        if policy := scan.summary["ensemble"]:
+            if selected := next((item for item in policy["branches"] if item["scope"] == row.get("ensemble_route")), None):
+                st.caption(f"Route · {selected['scope']} · {selected['method'].title()} · "
+                           f"Ensemble cutoff {policy['threshold']:.6g}")
+                if selected["method"] == "vote":
+                    st.caption("The score is the sum of positive vote weights.")
+                st.dataframe(component_evidence(scan, policy, selected, row), hide_index=True)
         individual = [{"Model": views.model_label(key), "Score": model.scores[row.name],
                        "Flagged": bool(model.flags[row.name])} for key, model in scan.batch.models.items()]
         if individual:
@@ -288,6 +287,27 @@ def investigate(scan, preferred, revision):
         features = sorted({feature for model in scan.batch.models.values() for feature in model.summary["features"]})
         if features:
             st.dataframe({"Feature": features, "Observed": [row[key] for key in features]}, hide_index=True)
+
+
+def component_evidence(scan, policy, branch, row):
+    evidence = []
+    for index, key in enumerate(branch["inputs"]):
+        bundle = policy_components(policy)[key]
+        model = scan.batch.models.get(key) or scan.batch.models.get(bundle)
+        auxiliary = scan.batch.auxiliary_scores.get(key, scan.batch.auxiliary_scores.get(bundle))
+        score = model.scores[row.name] if model else auxiliary[row.name] if auxiliary is not None else None
+        cutoff = decision_threshold(policy, branch, index)
+        if cutoff is None and model:
+            cutoff = model.summary["threshold"]
+        entry = {"Decision component": bundle, "Score": score, "Cutoff": cutoff,
+                 "Flag": bool(score >= cutoff) if pd.notna(score) and cutoff is not None else None,
+                 "Available": bool(pd.notna(score))}
+        if "weights" in branch:
+            entry["Weight"] = branch["weights"][index]
+        if branch["method"] == "soft" and pd.notna(score):
+            entry["Calibrated score"] = float(calibrate_score(score, branch["calibrators"][index]))
+        evidence.append(entry)
+    return evidence
 
 
 @st.cache_data(show_spinner=False, max_entries=2)
@@ -325,10 +345,13 @@ def reports(scan, paper, navigate):
                 ("CS565-Research-Paper.pdf", "Research paper", "Evaluation methodology and experimental results."),
                 ("FINAL_EVALUATION.json", "Evaluation results", "Recorded cohort metrics, curves and confusion matrices."),
                 ("GENERALIZATION_CORRECTION.json", "Generalization correction", "Revised diagnostic replay and validation evidence."),
+                ("ADAPTIVE_ENSEMBLE.json", "Adaptive evaluation", "Reserved capture outcomes, complementarity and artifact inventory."),
             ],
             "Optimization results": [
                 ("FINAL_TRIALS.json", "Optimization trials", "Historical trial configurations, objectives and folds."),
                 ("FINAL_DIAGNOSTICS.json", "Optimization diagnostics", "Recorded evidence for the optimization study."),
+                ("ADAPTIVE_TRIALS.json", "Adaptive trials", "Grouped ensemble configurations and validation evidence."),
+                ("ADAPTIVE_LEARNING.json", "Threshold recalibration", "Frozen and size-specific threshold measurements."),
             ],
             "Research figures": [(str(path.relative_to(paper)), path.stem.replace("_", " ").capitalize(),
                                   "Published research figure.") for path in sorted((paper / "figures").rglob("*.png"))],

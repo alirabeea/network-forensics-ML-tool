@@ -24,6 +24,8 @@ def option(page, label, name):
 
 def upload(page, capture):
     page.locator("input[type=file]").set_input_files(str(capture.resolve()), timeout=60_000)
+    filename = page.locator(".st-key-upload_panel").get_by_test_id("stText").get_by_text(capture.name, exact=True)
+    expect(filename).to_be_visible(timeout=60_000)
     button = page.get_by_role("button", name=re.compile(r"^Start .* Scan$"))
     expect(button).to_be_enabled()
     button.click()

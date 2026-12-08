@@ -1,0 +1,18 @@
+[
+  {
+    "capture": "university-dns",
+    "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Normal-4-only-DNS/2015-03-24_capture1-only-dns.pcap",
+    "sha256": "7fbefbe1a18867bc683f59890cbc0124e5f6166e5aa13035fcf1ccf2f06f7ae4",
+    "prefix_limit": 12582912,
+    "bytes": 772961,
+    "publisher_scenario": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Normal-4-only-DNS/"
+  },
+  {
+    "capture": "controlled-web",
+    "url": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Normal-25/2017-04-25_win-normal.pcap",
+    "sha256": "c57639708c565d6efab9066dd55c54180751da511c121424c32b80bd78407396",
+    "prefix_limit": 12582912,
+    "bytes": 12582912,
+    "publisher_scenario": "https://mcfp.felk.cvut.cz/publicDatasets/CTU-Normal-25/"
+  }
+]

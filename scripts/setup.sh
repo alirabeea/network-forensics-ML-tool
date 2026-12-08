@@ -4,12 +4,13 @@ set -euo pipefail
 root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
 cd "$root"
 case "${1:-}" in
-  "") action=configure ;;
+  "") action=ml ;;
+  --with-signatures) action=configure ;;
   --update-rules) action=update ;;
-  *) printf 'Usage: %s [--update-rules]\n' "$0" >&2; exit 2 ;;
+  *) printf 'Usage: %s [--with-signatures|--update-rules]\n' "$0" >&2; exit 2 ;;
 esac
 if (( $# > 1 )); then
-  printf 'Usage: %s [--update-rules]\n' "$0" >&2
+  printf 'Usage: %s [--with-signatures|--update-rules]\n' "$0" >&2
   exit 2
 fi
 
@@ -51,6 +52,10 @@ if [[ ! -f "$stamp" || "$(cat "$stamp")" != "$dependency_key" ]] ||
   printf '%s\n' "$dependency_key" > "$stamp"
 fi
 python -m network_forensics.forensics.local_setup models
+if [[ "$action" == ml ]]; then
+  printf 'ML-only mode is ready. Start with ./scripts/start.sh.\n'
+  exit 0
+fi
 
 signature_unavailable() {
   if [[ "$action" == update ]]; then

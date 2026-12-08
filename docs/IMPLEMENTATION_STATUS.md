@@ -64,3 +64,7 @@ Setup and startup were exercised on ARM64 Ubuntu with Python 3.12. The project v
 ## Full labeled dataset follow-up
 
 All eight CIC tables were ingested. Each expanded CIC classifier used 1,581,489 fitting rows and each expanded raw classifier used 123,594. The app now reports exact exclusions and measured learning curves under Training Data. The contaminated Somfy 7-1 evaluation was retired from the dashboard. The verified replacement found fewer false alerts and more misses with the new raw ensemble, so the deployed policy remains the release ensemble. [Full audit and experiments](DATASET_EXPANSION.md)
+
+## Adaptive policy and ML-only verification
+
+The release remains the recommended policy. The new registry, nested calibration comparison, reserve capture results, dataset inventory, and size-specific threshold measurements are published with the paper. The research candidate is selectable in Advanced Settings. Browser checks covered ML-first sessions, explicit Hybrid mode, reset, reports, and model evidence on narrow and desktop views. ML does not reliably detect Slammer, set6 remains unlabeled at flow level, and the measured ensemble still misses both FTP-Patator diagnostic slices. [Adaptive results and limits](ADAPTIVE_ENSEMBLE.md)

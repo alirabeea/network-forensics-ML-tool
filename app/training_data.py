@@ -56,6 +56,19 @@ def learning(data, ui):
     ui.plot(draw, "measured-learning-sizes")
     ui.table(rows)
     ui.download("Download all learning measurements", data["learning"], "learning-curve-full")
+    if study := data.get("adaptive_learning"):
+        st.subheader("Size-specific threshold selection")
+        st.caption(study["protocol"])
+        records = [{"Flows fitted": point["training_rows"], "Threshold policy": label,
+                    "Measure": point[metric] if metric.endswith("_seconds") else point[key][metric],
+                    "Threshold": point[key]["threshold"]}
+                   for point in study["points"] for key, label in
+                   (("fixed", "Frozen threshold"), ("recalibrated", "Threshold selected at each size"))]
+        chart = px.line(records, x="Flows fitted", y="Measure", color="Threshold policy", log_x=True,
+                        markers=True, hover_data=["Threshold"], labels={"Measure": ui.LABEL[metric]},
+                        color_discrete_sequence=ui.COLORS)
+        ui.plot(chart, "threshold-recalibration-curve")
+        ui.download("Download threshold recalibration measurements", study, "recalibration-learning")
 
 
 def fit_counts(data, ui):

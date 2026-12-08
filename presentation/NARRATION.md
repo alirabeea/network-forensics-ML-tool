@@ -47,7 +47,7 @@ In **Model performance**, open **Independent IoT-23 ML replay**. Clarify that al
 
 ## Current scanner demonstration
 
-Start with `./scripts/start.sh`. Open **Scan**, upload Slammer, and select **Start Comprehensive Scan**. On **Results**, read the ML flag count, signature-only count, and overlap. Open the finding and copy its Wireshark filter. Download the forensic HTML and CSV from **Reports**. Return to **Scan**, switch off **Check known threat signatures**, and scan the same capture. Open the same-capture comparison and explain the unchanged ML outcome. Use **Model Performance** for labeled research results.
+Start with `./scripts/start.sh`. Open **Scan**, upload Slammer, turn on **Check known threat signatures**, and select **Start Comprehensive Scan**. On **Results**, read the ML flag count, signature-only count, and overlap. Open the finding and copy its Wireshark filter. Download the forensic HTML and CSV from **Reports**. Return to **Scan**, switch off **Check known threat signatures**, and scan the same capture. Open the same-capture comparison and explain the unchanged ML outcome. Use **Model Performance** for labeled research results.
 
 For Slammer, report zero ensemble flags, two genuine signature alerts, and one unique flow finding. For set6, report zero ensemble flags and 17 signature-only flows. In the separate untouched Okiru and Somfy study, the ensemble caught all 115,354 paired positives with zero flags among the 55 benign flows. Point out that the attack examples are from one recording and two individual models tied the ensemble. [Ensemble evidence](../docs/ENSEMBLE.md)
 
@@ -71,3 +71,11 @@ On slide 11, explain that the ML-only replays still missed Slammer and all 30 pa
 Open **Model Performance → Training Data**. Show that each of the three expanded CIC models received 1,581,489 fitting rows and the raw flow models received 123,594 each. Select balanced accuracy on the learning curve and explain that the test cohort and threshold stayed fixed as the fit size changed. In Files and exclusions, explain the conflicting Somfy 7-1 label provenance.
 
 On the verified holdout the expanded raw vote lowered false alerts from 33 to 19, and missed 61 attacks versus one for the release. On Gafgyt the candidate missed all 41 labeled malicious flows. The ordinary scanner uses the release. The viewer can open the natural, vector-overlap-removed and balanced cohorts as distinct evaluations.
+
+## Adaptive ensemble and current scan default
+
+Start the capture demo with **Start ML-Only Scan**. Both policies leave Slammer unflagged. Enable **Check known threat signatures** and run the capture again to show signature evidence as a separate result. Restore the defaults before leaving the workspace. On set6, show the disagreement link and how the maximum release vote stayed below the ensemble cutoff. Explain that set6 lacks independent per-flow labels.
+
+On the new reserved evaluation slide, compare TP 57,685, FP 1 and FN 1 for the release with TP 57,681, FP 0 and FN 5 for the selected adaptive candidate. Explain that both missed the single C&C-Mirai flow, and that the candidate missed four extra port-scan flows. The deployment gate preserved the previous release. Open **Model Performance → Adaptive Ensemble** and select the historical cohort to show Gafgyt counts of 41, 0, and 40 for the release, adaptive candidate, and capture-balanced HGB.
+
+In **Training Data**, show the frozen versus recalibrated curves. Threshold fitting raised the full-size fit from 78.16% to 87.43% balanced accuracy on the same CIC holdout. End with the lack of independent malicious UDP coverage and the continuing FTP-Patator misses. The team still needs to record and submit its narrated report.

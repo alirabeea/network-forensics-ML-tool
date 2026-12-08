@@ -12,7 +12,7 @@ import pandas as pd
 from network_forensics.forensics.report import wireshark_filter
 from network_forensics.forensics.signatures import checksum_diagnostic
 from network_forensics.inference.analysis import analyze_models
-from network_forensics.inference.ensemble import policy_components, score_policy
+from network_forensics.inference.ensemble import named_component, policy_components, route_policy, score_policy, validate_component
 from network_forensics.models.artifacts import load_model
 
 ML_ONLY = "ML only"
@@ -37,15 +37,19 @@ def scan_capture(source, filename, requests, *, policy=None, mode="recommended",
     started = perf_counter()
     loader = kwargs.pop("loader", load_model)
     components = policy_components(policy)
+    requests = tuple(requests)
+    auxiliary = tuple(kwargs.pop("auxiliary", ()))
+    paths = {request.path: request.key for request in (*requests, *auxiliary)}
 
     def checked_loader(path):
         model, metadata = loader(path)
         if mode == "recommended" and policy:
             identity = f"{path.parent.name}/{path.stem}"
-            key = next((key for key, artifact in components.items() if artifact == identity), None)
-            if key and (metadata["sha256"] != policy["artifacts"][key] or
-                        identity != f"{metadata['protocol']}/{metadata['model']}"):
-                raise ValueError("Bundle does not match the validated policy digest.")
+            key = paths.get(path)
+            if key not in components:
+                key = next((alias for alias, bundle in components.items() if bundle == identity), None)
+            if key:
+                validate_component(policy, key, metadata)
         return model, metadata
 
     if signatures and signature_settings is None:
@@ -53,22 +57,27 @@ def scan_capture(source, filename, requests, *, policy=None, mode="recommended",
         signature_settings = resolve()
     run_signatures = signatures and signature_settings.ready
     batch = analyze_models(source, filename, requests, loader=checked_loader, stage=stage, allow_partial=True,
-                           signatures=run_signatures, signature_settings=signature_settings, **kwargs)
+                           signatures=run_signatures, signature_settings=signature_settings,
+                           auxiliary=auxiliary, **kwargs)
     if signatures and not run_signatures:
         batch.signatures = {"status": "unavailable", "detail": signature_settings.detail, "alerts": []}
     if stage:
         stage("Combining findings", "")
     scores = {}
-    singleton = (batch.flows["total_fwd_packets"] + batch.flows["total_backward_packets"]).eq(1).to_numpy()
+    counts = (batch.flows["total_fwd_packets"] + batch.flows["total_backward_packets"]).to_numpy()
+    singleton = counts == 1
+    routing = {"protocol": batch.flows["protocol"].to_numpy(), "packets": counts}
     if mode == "recommended":
         for key, identity in components.items():
-            entry = batch.models.get(identity)
+            entry = batch.models.get(key) or batch.models.get(identity)
             if entry is not None:
                 scores[key] = entry.scores
+            elif key in batch.auxiliary_scores:
+                scores[key] = batch.auxiliary_scores[key]
         for key, name in (("packet", "packet_ml_score"), ("anomaly", "anomaly_rank")):
             if name in batch.flows and name in batch.capture["auxiliary"]:
                 scores[key] = batch.flows[name].to_numpy()
-        fused = score_policy(policy, scores, singleton) if policy else np.full(len(singleton), np.nan)
+        fused = score_policy(policy, scores, singleton, **routing) if policy else np.full(len(singleton), np.nan)
         threshold = policy["threshold"] if policy else None
     else:
         requested = {request.key for request in requests}
@@ -76,10 +85,42 @@ def scan_capture(source, filename, requests, *, policy=None, mode="recommended",
         fused = np.mean(values, axis=0) if values and requested == set(batch.models) else np.full(len(singleton), np.nan)
         threshold = 0.5 if mode == "manual_majority" else 1 / len(values) if values else None
     result = consolidate(batch, fused, threshold, policy if mode == "recommended" else None, mode)
+    if mode == "recommended" and policy:
+        annotate_decisions(result, policy, scores, route_policy(policy, singleton, **routing))
     if stage:
         stage("Preparing the report", "")
     result.summary["analysis_seconds"] = perf_counter() - started
     return result
+
+
+def decision_threshold(policy, branch, offset):
+    key = branch["inputs"][offset]
+    return (branch["parameters"][offset][0] if branch["method"] == "vote"
+            else named_component(policy, key).get("threshold"))
+
+
+def annotate_decisions(scan, policy, scores, routes):
+    flows = scan.flows
+    flows["ensemble_route"] = routes
+    positive, available = np.zeros(len(flows), dtype=int), np.zeros(len(flows), dtype=int)
+    for branch in policy["branches"]:
+        for offset, key in enumerate(branch["inputs"]):
+            cutoff = decision_threshold(policy, branch, offset)
+            if cutoff is None:
+                identity = policy_components(policy)[key]
+                model = scan.batch.models.get(identity)
+                cutoff = model.summary["threshold"] if model else None
+            if key in scores and cutoff is not None:
+                applies = (routes == branch["scope"]) & np.isfinite(scores[key])
+                available += applies
+                positive += applies & (scores[key] >= cutoff)
+    flows["component_disagreement"] = (positive > 0) & (positive < available)
+    flows["ensemble_suppressed"] = (positive > 0) & flows["ml_flagged"].eq(False).fillna(False).to_numpy(dtype=bool)
+    scan.summary["decision_evidence"] = {
+        "disagreement": int(flows["component_disagreement"].sum()),
+        "suppressed": int(flows["ensemble_suppressed"].sum()),
+        "routes": flows["ensemble_route"].value_counts().to_dict(),
+    }
 
 
 def consolidate(batch, scores, threshold, policy, mode):

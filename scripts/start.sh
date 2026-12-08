@@ -29,9 +29,6 @@ fi
 if ! python -m network_forensics.forensics.local_setup models; then
   printf 'ML coverage may be limited. Run ./scripts/setup.sh and check the model bundles.\n' >&2
 fi
-if ! python -m network_forensics.forensics.local_setup check; then
-  printf 'Starting in ML-only mode. Signature detection is unavailable.\n' >&2
-fi
-
+printf 'ML-only is selected. Enable known threat signatures in Scan to check Suricata.\n'
 printf 'Launching Network Forensics at http://127.0.0.1:%s\n' "$port"
 exec python -m streamlit run "$root/app/main.py" --server.headless true --server.address 127.0.0.1 --server.port "$port"

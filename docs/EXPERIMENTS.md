@@ -53,3 +53,7 @@ The unified scanner's policy was selected with nested capture-group development 
 ## Final optimization run
 
 The new run compares seventy-four actual grouped, stratified and fusion configurations. Models and thresholds are selected before untouched evaluation. The candidate's apparent gain in high-recall grouped validation did not hold across environments. On the new IoT-23 holdout, both ensembles made the same decisions, with 98.09% FPR. The candidate raised Monday FPR and still missed all 30 FTP-Patator flows. The release stays recommended. [Protocol, comparisons and commands](FINAL_OPTIMIZATION.md) [Frozen evidence and curves](../reports/paper/FINAL_EVALUATION.json)
+
+## Adaptive policy follow-up
+
+The 24-configuration search uses archived grouped scores for hard votes and nested capture-group scores for calibration and stackers. The frozen two-voter candidate failed the behavior-recall promotion gate on 59,673 newly evaluated flows. The 37,766-flow set remains historical diagnostic evidence. The fixed and recalibrated learning curves share the existing CIC held-out partition. [Methods, results and commands](ADAPTIVE_ENSEMBLE.md)

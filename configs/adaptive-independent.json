@@ -1,0 +1,13 @@
+[
+  {
+    "capture": "CTU-IoT-Malware-Capture-52-1",
+    "group": "mirai-52-new-recording",
+    "split": "test",
+    "capture_url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset-v2/CTU-IoT-Malware-Capture-52-1/pcap/2019-03-08-13-24-30-192.168.1.197.pcap",
+    "capture_sha256": "aa7cf9339acbecc1314340b6485a2fb83193efbf7746432714e8719bd621844c",
+    "capture_prefix_limit": 25165824,
+    "labels_url": "https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset-v2/CTU-IoT-Malware-Capture-52-1/2019-03-08-13-24-30-192.168.1.197-zeek-conn-log.labeled",
+    "labels_sha256": "65123a205790827cbc7daf4951c445dd2377837b98583edfd6081d1885c128f8",
+    "labels_prefix_limit": 50331648
+  }
+]

@@ -1,0 +1,85 @@
+{
+  "schema": 2,
+  "version": "adaptive-1.0.0",
+  "name": "vote balanced_lr/balanced_rf 0.500/0.500",
+  "threshold": 1.0,
+  "validation": {
+    "threshold": 1.0,
+    "n": 123594,
+    "total": 123594,
+    "abstained": 0,
+    "coverage": 1.0,
+    "tn": 10350,
+    "fp": 81,
+    "fn": 996,
+    "tp": 112167,
+    "accuracy": 0.9912859847565416,
+    "precision": 0.9992783835792175,
+    "recall": 0.9911985366241616,
+    "f1": 0.9952220610351757,
+    "f2": 0.9928040361125863,
+    "fpr": 0.007765314926660914,
+    "fnr": 0.008801463375838392,
+    "specificity": 0.9922346850733391,
+    "balanced_accuracy": 0.9917166108487503,
+    "mcc": 0.9467806615342251,
+    "average_precision": 0.9992454168687183,
+    "roc_auc": 0.9958918119823243
+  },
+  "branches": [
+    {
+      "scope": "all",
+      "method": "vote",
+      "inputs": [
+        "balanced_lr",
+        "balanced_rf"
+      ],
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "parameters": [
+        [
+          0.5297003998497591
+        ],
+        [
+          0.43163004809350836
+        ]
+      ]
+    }
+  ],
+  "registry": {
+    "balanced_lr": {
+      "bundle": "research/capture-balanced/logistic_regression",
+      "role": "decision",
+      "kind": "flow",
+      "sha256": "d1ff7bab286fedccbd2430010ffacffcd158d7b4a95f85c012903048b2ea7287",
+      "feature_schema": "raw-pcap-v2",
+      "threshold": 0.5297003998497591
+    },
+    "balanced_rf": {
+      "bundle": "research/capture-balanced/random_forest",
+      "role": "decision",
+      "kind": "flow",
+      "sha256": "412b7c6333783ca2c541eb5b2297f40636d0b96a7468a0d3267ec8036c083ab9",
+      "feature_schema": "raw-pcap-v2",
+      "threshold": 0.43163004809350836
+    },
+    "packet_specialist": {
+      "bundle": "singleton/hist_gradient_boosting",
+      "role": "support",
+      "kind": "singleton",
+      "threshold": 0.43085335172808636,
+      "sha256": "f0173bf759b86e971e584d9b41ce6cf60d41fb7da3440e252096e86ea7d67ee1",
+      "feature_schema": "singleton-packet"
+    },
+    "anomaly_ranker": {
+      "bundle": "anomaly/isolation_forest",
+      "role": "support",
+      "kind": "anomaly",
+      "threshold": 0.99,
+      "sha256": "7d58c8ae206e3776a86119459c9b567c9d2617aa895a85f47c97931f5a862ddf",
+      "feature_schema": "raw-pcap-v2"
+    }
+  }
+}

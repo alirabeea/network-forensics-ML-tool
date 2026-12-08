@@ -43,6 +43,7 @@ class CaptureAnalysis:
     signatures: dict | None = None
     capture: dict = field(default_factory=dict)
     issues: dict = field(default_factory=dict)
+    auxiliary_scores: dict[str, np.ndarray] = field(default_factory=dict)
 
     def for_model(self, key):
         result = self.models[key]
@@ -153,9 +154,13 @@ def analyze_models(source, filename, requests, *, limits=Limits(), progress=None
         )
     features = {schema: _features(extracted.flows, schema) for schema in schemas}
     auxiliary_results = {}
+    auxiliary_scores = {}
     for key, model in extras.items():
         try:
-            auxiliary_results.update(_auxiliary_results(extracted.flows, features, [model]))
+            result = _auxiliary_results(extracted.flows, features, [model])
+            auxiliary_results.update(result)
+            column = next(iter(result))
+            auxiliary_scores[key] = extracted.flows[column].to_numpy(copy=True)
         except (ValueError, OSError, FloatingPointError) as error:
             if not allow_partial:
                 raise
@@ -209,7 +214,8 @@ def analyze_models(source, filename, requests, *, limits=Limits(), progress=None
                                           settings=signature_settings)
     if stage:
         stage("Preparing results", f"{len(extracted.flows):,} flows · {len(models)} model(s)")
-    return CaptureAnalysis(extracted.flows, models, perf_counter() - begin, signature_result, capture, issues)
+    return CaptureAnalysis(extracted.flows, models, perf_counter() - begin, signature_result,
+                           capture, issues, auxiliary_scores)
 
 
 def analyze(source, filename, model, *, threshold=None, limits=Limits(), progress=None, loaded=None, signatures=False):

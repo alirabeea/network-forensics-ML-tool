@@ -75,6 +75,10 @@ def main(args):
                                 reduced_motion="reduce", permissions=["clipboard-read", "clipboard-write"])
         page.goto(args.url)
         heading(page, "Scan network traffic")
+        signature = page.get_by_role("switch", name="Check known threat signatures")
+        expect(page.get_by_role("button", name="Start ML-Only Scan")).to_be_disabled()
+        expect(signature).not_to_be_checked()
+        signature.press("Space")
         hybrid = page.get_by_role("button", name="Start Comprehensive Scan")
         expect(hybrid).to_be_disabled(timeout=120000)
         expect(page.get_by_role("switch", name="Check known threat signatures")).to_be_checked()
@@ -167,6 +171,7 @@ def main(args):
         page.get_by_text("Manual model comparison", exact=True).click()
         page.get_by_role("button", name="Restore Recommended Defaults").click()
         expect(page.get_by_role("radio", name="Recommended automatic ensemble")).to_be_checked()
+        expect(page.get_by_role("switch", name="Check known threat signatures")).not_to_be_checked()
         nav(page, "Model Performance")
         heading(page, "Model Performance")
         expect(page.locator(".js-plotly-plot:visible").first).to_be_visible(timeout=30000)
@@ -200,7 +205,7 @@ def main(args):
             viewport = browser.new_page(viewport={"width": width, "height": 900}, reduced_motion="reduce")
             viewport.goto(args.url)
             heading(viewport, "Scan network traffic")
-            expect(viewport.get_by_role("button", name="Start Comprehensive Scan")).to_be_disabled(timeout=120000)
+            expect(viewport.get_by_role("button", name="Start ML-Only Scan")).to_be_disabled(timeout=120000)
             assert viewport.get_by_test_id("stMain").evaluate("el => el.scrollWidth <= el.clientWidth + 1"), width
             if width == 390:
                 save(viewport, args.output, "scan-mobile")

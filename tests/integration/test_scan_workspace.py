@@ -61,10 +61,24 @@ def test_scan_mode_controls_execution_and_exports(monkeypatch, traffic, ready, s
 
 
 def test_navigation_empty_states_and_research(monkeypatch):
-    monkeypatch.setattr(sc, "resolve", lambda: sc.Readiness(sc.Paths(), "test", "Missing engine"))
+    checks = []
+
+    def resolve():
+        checks.append(True)
+        return sc.Readiness(sc.Paths(), "test", "Missing engine")
+
+    monkeypatch.setattr(sc, "resolve", resolve)
     app = AppTest.from_file(APP, default_timeout=60).run()
     assert app.button(key="nav_Scan").type == "button"
+    assert app.session_state["scan_mode_preference"] is False
+    assert app.toggle(key="signature_toggle").value is False
+    assert not checks
+    app.toggle(key="signature_toggle").set_value(True).run()
     assert any("Suricata unavailable" in item.value for item in app.warning)
+    assert checks
+    app.button(key="reset_settings").click().run()
+    assert app.toggle(key="signature_toggle").value is False
+    assert app.session_state["scan_mode_preference"] is False
     assert next(item for item in app.button if item.label == "Start ML-Only Scan").disabled
     app.button(key="nav_Results").click().run()
     assert app.button(key="nav_Results").proto.type == "primary"

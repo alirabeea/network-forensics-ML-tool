@@ -62,3 +62,9 @@ The progress panel is driven by extractor and scanner stage callbacks. Its perce
 ## Dataset expansion
 
 The research ingestion path validates original CSV columns and labels in chunks, caches per-file Parquet shards, and persists audited source, holdout and fitting counts. A separate offline extractor streams closed legacy flows to Parquet and stores timeout directions in SQLite. Training Data reads frozen versioned evidence and does not fit models during application startup. [Dataset expansion](DATASET_EXPANSION.md)
+
+## Versioned ensemble registry and engine selection
+
+Historical schema-1 policies use fixed component aliases. Schema 2 maps stable component IDs to model bundles, hashes, schemas, thresholds, and decision or supporting roles. The loader rejects duplicate payloads, incompatible feature schemas, invalid calibration, and overlapping routing scopes. Models project features from one extraction and the fusion service abstains when a decision component has no score for a flow. The policy supports hard voting, calibrated soft voting, fixed logistic stacking, and routes based on protocol and packet count. Model disagreement is shown as investigation evidence alongside the actual ensemble decision.
+
+Fresh Streamlit sessions start with the signature engine disabled. Reset returns to the same mode. Suricata paths are resolved only on explicit opt-in. Results and exports carry their own scan mode and signature status. A subsequent ML-only scan processes no signature alerts from an earlier capture. [Policy evaluation](ADAPTIVE_ENSEMBLE.md)

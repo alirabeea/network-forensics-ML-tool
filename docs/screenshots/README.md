@@ -10,3 +10,5 @@ These images come from the local Streamlit app in Chromium. The forensic views u
 | Model Performance | [Overview](model-performance.png) · [Hyperparameter X–Y](hyperparameter-optimization.png) |
 | Reports | [Forensic downloads](reports.png) |
 | 390 px viewport | [Scan](scan-mobile.png) · [Model Performance](performance-mobile.png) |
+
+The current workflow starts with [ML-only Scan](scan-ml-default.png). The [adaptive evaluation](adaptive-evaluation.png) uses the saved reserved-cohort metrics. The [set6 investigation](model-disagreement.png) shows real component scores and the reason the release vote left the selected flow unflagged.

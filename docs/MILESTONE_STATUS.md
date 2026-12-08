@@ -70,3 +70,7 @@ The README gives exact commands with data and artifact paths. Both captures are 
 | Record final video | Updated slides and narration are available. | Final team recording and submission remain open. |
 
 [Final experiment and reproduction details](FINAL_OPTIMIZATION.md)
+
+## Adaptive follow-up
+
+The scanner launches in ML-only mode and shows component disagreement in Results and Investigate. An additional reserved evaluation and controlled threshold study extend the accuracy and false-alarm evidence. The adaptive candidate stayed research-only, and the Slammer and FTP-Patator ML misses remain unresolved. The human-presented submission video remains a team deliverable. [Exact results](ADAPTIVE_ENSEMBLE.md)
