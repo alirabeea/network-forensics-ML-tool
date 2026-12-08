@@ -1,0 +1,72 @@
+[
+  {
+    "capture_sha256": "2a32158374fce6635272ff8fc0ff39b88e1e759100a6384b9a2c8b14ad5dc7b6",
+    "schema_hash": "ea855a20318a44f7f8e15f7841c2d0e6c501be0fd247777c347ba295893f6691",
+    "extractor_version": "1.0",
+    "capture": "CTU-Honeypot-Capture-7-2",
+    "flows": 744,
+    "storage_order": "flow closure",
+    "stats": {
+      "format": "PCAP",
+      "size_bytes": 33104424,
+      "packets": 119638,
+      "supported_packets": 110624,
+      "unsupported_packets": 9014,
+      "malformed_packets": 0,
+      "truncated_packets": 0,
+      "out_of_order_packets": 0,
+      "singleton_flows": 0,
+      "zero_duration_flows": 0,
+      "capture_start": "2019-07-03T14:41:16.663814+00:00",
+      "capture_end": "2019-07-04T14:41:07.710619+00:00",
+      "extraction_seconds": 0.6573821660131216,
+      "packet_protocols": {
+        "TCP": 110416,
+        "UDP": 208
+      },
+      "unsupported_reasons": {
+        "Non-IP traffic": 9014
+      },
+      "link_types": {
+        "1": 119638
+      }
+    },
+    "parquet_sha256": "9c77d2942def7f7f0f6fb455fc68010deaa76664f56b111b5b0c1ba8a0c69303",
+    "identical_to_in_memory_features": true
+  },
+  {
+    "capture_sha256": "4d0a00c33a4bf11228158baddd47c38f702731ea8d75ef1201061fc8bbd878b9",
+    "schema_hash": "ea855a20318a44f7f8e15f7841c2d0e6c501be0fd247777c347ba295893f6691",
+    "extractor_version": "1.0",
+    "capture": "CTU-IoT-Malware-Capture-20-1",
+    "flows": 3026,
+    "storage_order": "flow closure",
+    "stats": {
+      "format": "PCAP",
+      "size_bytes": 4057401,
+      "packets": 50156,
+      "supported_packets": 41207,
+      "unsupported_packets": 8949,
+      "malformed_packets": 0,
+      "truncated_packets": 0,
+      "out_of_order_packets": 0,
+      "singleton_flows": 621,
+      "zero_duration_flows": 621,
+      "capture_start": "2018-10-02T11:12:49.600293+00:00",
+      "capture_end": "2018-10-03T11:12:27.243622+00:00",
+      "extraction_seconds": 0.3252535418141633,
+      "packet_protocols": {
+        "UDP": 5998,
+        "TCP": 35209
+      },
+      "unsupported_reasons": {
+        "Non-IP traffic": 8949
+      },
+      "link_types": {
+        "1": 50156
+      }
+    },
+    "parquet_sha256": "103465d15d450870e5121c3b32d0f223c1c2e631772751db4ec9db0186195064",
+    "identical_to_in_memory_features": true
+  }
+]

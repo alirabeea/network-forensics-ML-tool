@@ -20,6 +20,8 @@ def add_baselines(data):
     for cohort in data["cohorts"].values():
         if not cohort["results"]:
             continue
+        if {"Always benign", "Always malicious", "Training majority", "Stratified random"} <= cohort["results"].keys():
+            continue
         reference = max(cohort["results"].values(), key=lambda model: sum(
             row["benign"] + row["malicious"] for row in model["by_capture"].values()
         ))

@@ -307,8 +307,10 @@ class PcapExtractor:
     def extract(
         self, source: BinaryIO, limits: Limits = Limits(),
         progress: Callable[[int, int], None] | None = None,
-        *, stage=None, enriched=False,
+        *, stage=None, enriched=False, row_sink=None, timeout_store=None, active_limit=None,
     ) -> Extraction:
+        if row_sink is not None and enriched:
+            raise ValueError("Streaming row export supports the legacy schema. Enriched context needs ordered flows.")
         if dpkt is None:
             raise CaptureError("The dpkt extractor dependency is missing. Install the project with pip install -r requirements.txt.")
         started = perf_counter()
@@ -324,7 +326,9 @@ class PcapExtractor:
         if stage:
             stage("Reconstructing flows", format_name)
         stats = CaptureStats(format_name, size)
-        active, timed_out, expiry, rows = {}, {}, [], []
+        active, expiry, rows = {}, [], []
+        timed_out = {} if timeout_store is None else timeout_store
+        closed = 0
         first = latest = None
 
         def unsupported(reason):
@@ -332,11 +336,17 @@ class PcapExtractor:
             stats.unsupported_reasons[reason] = stats.unsupported_reasons.get(reason, 0) + 1
 
         def close(flow, reason):
-            if len(rows) >= limits.max_flows:
+            nonlocal closed
+            if closed >= limits.max_flows:
                 raise CaptureError(f"Capture exceeds {limits.max_flows:,} flows. Use a smaller capture.")
             stats.singleton_flows += flow.overall_length.count == 1
             stats.zero_duration_flows += flow.last == flow.start
-            rows.append(flow.row(reason))
+            row = flow.row(reason)
+            if row_sink is None:
+                rows.append(row)
+            else:
+                row_sink(row)
+            closed += 1
 
         for index, (timestamp, link, raw, truncated) in enumerate(packets, 1):
             if index > limits.max_packets:
@@ -379,8 +389,10 @@ class PcapExtractor:
                     close(old, "timeout")
             flow = active.get(key)
             if flow is None:
-                if len(active) + len(rows) >= limits.max_flows:
+                if len(active) + closed >= limits.max_flows:
                     raise CaptureError(f"Capture exceeds {limits.max_flows:,} flows. Use a smaller capture.")
+                if active_limit is not None and len(active) >= active_limit:
+                    raise CaptureError(f"The offline active-flow limit of {active_limit:,} has been reached.")
                 direction = timed_out.pop(key, (origin, peer))
                 flow = active[key] = Flow(*direction, protocol, timestamp, index)
                 if enriched:
@@ -402,7 +414,7 @@ class PcapExtractor:
         if progress:
             progress(size, size)
         if stage:
-            stage("Extracting features", f"{len(rows):,} flow records")
+            stage("Extracting features", f"{closed:,} flow records")
         packet_features = (*PACKET_FEATURES[1:], *DATA_PACKET_FEATURES) if enriched else ()
         frame = pd.DataFrame.from_records(rows, columns=(*METADATA, *packet_features, *FEATURES))
         if not frame.empty:

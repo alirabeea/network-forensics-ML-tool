@@ -304,13 +304,45 @@ The new experiment added 8,000 benign and 8,000 malicious development flows samp
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Kenjiro + Somfy / release and optimized | 97.50% | 97.50% | 100% | 98.73% | 50.95% | 0.1364 | 1.91% | 98.09% | 0% |
 | Kenjiro + Somfy / retrained | 97.50% | 97.50% | 100% | 98.73% | 50.99% | 0.1387 | 1.97% | 98.03% | 0% |
-| New recordings / release and optimized | 33.46% | 33.46% | 100% | 50.14% | 50.01% | 0.0082 | 0.02% | 99.98% | 0% |
-| New recordings / retrained | 0.02% | 0.01% | 0.02% | 0.01% | 0.02% | −0.9995 | 0.02% | 99.98% | 99.98% |
+| Quarantined cohort / release and optimized | 33.46% | 33.46% | 100% | 50.14% | 50.01% | 0.0082 | 0.02% | 99.98% | 0% |
+| Quarantined cohort / retrained | 0.02% | 0.01% | 0.02% | 0.01% | 0.02% | −0.9995 | 0.02% | 99.98% | 99.98% |
+
+**Subsequent integrity finding.** The earlier cohort designated as new recordings contains a mislabeled packet-identical alias. The numerical results below are retained as a historical record of that invalid evaluation. The next section reports the corrected holdout.
 
 The release and retrained confusion counts on the diagnostic cohort were respectively 116,040 / 2,981 / 58 / 0 and 116,040 / 2,979 / 60 / 0 in TP / FP / TN / FN order. On the new recordings they were 59,765 / 118,873 / 24 / 0 and 13 / 118,870 / 27 / 59,752. The new set used the first bounded recordings from malware capture 17 and Somfy capture 7-1. The latter uses recording-level benign provenance. Its Zeek file supplies connection structure and has no per-flow binary label field. The recordings were excluded from the development candidate, but 112,945 flows on the new recordings shared rounded vectors with development. This is capture separation within one dataset, with known feature recurrence. The two capture results show that the candidate flagged 118,860 of 118,884 Somfy benign flows and missed 59,752 of 59,765 attacks on capture 17. Its ROC AUC of 0.00027 and expected calibration error of 0.778 show severe ranking and calibration failure on this particular pairing. Reversing scores after seeing those labels would require a separate new evaluation.
 
 ![Figure 14. Matched confusion-rate comparisons and diagnostic ranking curves.](figures/optimization/generalization-correction.png)
 
-In Kenjiro, benign and malicious classes had the same medians of one forward packet, zero duration and zero first payload bytes. Across the diagnostic cohort, 93,394 flows lay in rounded raw feature groups that contained both labels. In the fresh Somfy prefix, most labeled benign flows also had the one-packet, zero-duration, zero-payload pattern, unlike the two-packet median of the prior Somfy recording. These measurements support substantial class overlap and capture dependence in current features. Neither the groups nor the publisher labels support treating millions of similar flows as independent environments. Additional development data should cover diverse benign and malicious behavior within the same capture environments. Additional grouping or features that bring independent context to otherwise similar flows may also be necessary.
+In Kenjiro, benign and malicious classes had the same medians of one forward packet, zero duration and zero first payload bytes. Across the diagnostic cohort, 93,394 flows lay in rounded raw feature groups that contained both labels. In the quarantined prefix, most flows labeled benign also had the one-packet, zero-duration, zero-payload pattern, unlike the two-packet median of the prior Somfy recording. These measurements support substantial class overlap and capture dependence in current features. Neither the groups nor the publisher labels support treating millions of similar flows as independent environments. Additional development data should cover diverse benign and malicious behavior within the same capture environments. Additional grouping or features that bring independent context to otherwise similar flows may also be necessary.
 
 No policy detected the known Slammer flow in the ML-only replay. Release, optimized and retrained models flagged 0, 9 and 10 of 38 set6 flows respectively. Flow-level truth is unavailable for set6. All three missed all 30 paired FTP-Patator flows across two capture slices. On benign CIC Monday, the retrained candidate flagged 134 of 6,680 flows versus 49 for the release and 251 for the old optimization candidate. The trial failed the development constraint and the new capture check. We retained the deployed artifact and used the dashboard to surface its measured limitations.
+
+<!-- pagebreak -->
+
+## Full dataset expansion
+
+We read all eight original labeled CIC-IDS2017 tables spanning Monday through Friday. The archive contained 3,119,345 input rows. Label and protocol checks left 2,829,047 eligible rows. Removing 502,669 exact duplicate rows and 334,468 rows with conflicting labels on identical modeled vectors yielded 1,991,910 unique usable flows. The new processing retained the verified 21-feature schema. It cached compact Parquet shards and kept the raw archive outside version control.
+
+We reserved 15,494 rows with rounded vectors shared by previously inspected diagnostic captures. The outer 80/20 assignment kept each rounded vector on one side. Logistic Regression, Random Forest and Histogram Gradient Boosting each fitted on 1,581,489 rows. The 394,927-row test contained 67,154 malicious rows. Five held-day development folds selected thresholds for ten configurations. The expanded raw study fitted three separate 45-feature pipelines on 123,594 publisher-matched flows after duplicate removal, conflicting-label exclusion, and capture/class caps. It evaluated 24 classifier configurations and four hard-vote alternatives.
+
+A source identity audit found that the alleged Somfy 7-1 prefix and the real malware 7-1 prefix had identical SHA-256 and reconstructed flow identities. They disagreed on 118,865 labels. We quarantined that source and invalidated the previously reported pooled capture evaluation. The new holdout uses four other recordings and contains 37,522 malicious and 244 benign matched flows. The clean version excludes 25,030 rows sharing rounded vectors with the new raw fits. All ML comparisons disabled signature analysis.
+
+| Verified evaluation | True positive | False positive | True negative | False negative |
+| --- | ---: | ---: | ---: | ---: |
+| IoT-23 release | 37,521 | 33 | 211 | 1 |
+| IoT-23 expanded raw vote | 37,461 | 19 | 225 | 61 |
+| IoT-23 expanded CIC forest | 37,482 | 158 | 86 | 40 |
+
+The new raw vote improved pooled balanced accuracy from 93.24% to 96.03% and reduced benign false alerts from 13.52% to 7.79%. MCC declined from 0.9273 to 0.8507. It missed all 41 paired Gafgyt flows, while the release detected all 41. This result favors retaining the release for ordinary scans. Expanded CIC models recovered all 30 paired FTP-Patator diagnostic flows, though the expanded forest incorrectly flagged 39 of 244 paired benign flows in the two slices. The expanded raw vote flagged no Slammer or set6 flows.
+
+![Figure 15. Verified independent captures show a loss of recall in Gafgyt capture 60-1.](figures/expansion/independent-capture-tradeoffs.png)
+
+<!-- pagebreak -->
+
+## Learning curves and dataset scale
+
+We evaluated eight true boosting fits from 10,000 to 1,581,489 training rows on the same held-out CIC benchmark. Balanced accuracy declined from 87.96% to 78.16% between those endpoints under the frozen threshold. The expanded CIC forest attained 86.78% balanced accuracy on 373,759 shared test rows after exclusion of the archived forest's training-vector overlap. The earlier forest reached 97.96% on that same cohort. More training traffic increased documented coverage, including real FTP-Patator and SSH-Patator examples, while leaving broader detection effectiveness unresolved. In ML-only replay, the expanded forest and boosting models flagged the verified Slammer flow. On set6 they flagged 29 and 28 flows, respectively. Per-flow labels for set6 are unavailable.
+
+![Figure 16. Actual boosting runs across eight fitting sizes. Every point uses the same CIC test cohort and frozen decision threshold.](figures/expansion/measured-learning-curves.png)
+
+A separate offline Parquet export streams the legacy feature schema with the same flow state machine. Its two complete real capture outputs, on Somfy 7-2 and Torii 20-1, matched in-memory extraction. The dashboard displays original, retained, fitted, and evaluation counts separately, plus actual learning curves and excluded-source provenance. Large enriched CIC PCAP reprocessing and independently labeled benign environments beyond the verified scenarios remain future work.

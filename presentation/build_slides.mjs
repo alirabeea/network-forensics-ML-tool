@@ -18,6 +18,7 @@ const { monday, tuesday } = evidence.raw_reference_evaluation;
 const profiles = JSON.parse(await fs.readFile(path.join(root, "reports/paper/OPERATING_POINTS.json"), "utf8"));
 const followup = JSON.parse(await fs.readFile(path.join(root, "reports/paper/CAPTURE_FOLLOWUP.json"), "utf8"));
 const correction = JSON.parse(await fs.readFile(path.join(root, "reports/paper/GENERALIZATION_CORRECTION.json"), "utf8"));
+const expansion = JSON.parse(await fs.readFile(path.join(root, "reports/paper/DATASET_EXPANSION.json"), "utf8"));
 const boosting = profiles.protocols.grouped.models.hist_gradient_boosting.profiles;
 const later = followup.paired_followup.models["grouped/hist_gradient_boosting"]["Validated default"];
 const choice = training.protocols.grouped.models.find(
@@ -163,29 +164,36 @@ pairs(page, [
 const compared = [
   ["Diagnostic | release", "diagnostic_rerun", "Prior weighted ensemble"],
   ["Diagnostic | retrained", "diagnostic_rerun", "Grouped generalization candidate"],
-  ["New captures | release", "fresh_capture", "Prior weighted ensemble"],
-  ["New captures | retrained", "fresh_capture", "Grouped generalization candidate"],
+  ["Verified captures | release", "expansion_fresh", "Prior weighted ensemble"],
+  ["Verified captures | expanded", "expansion_fresh", "Capture-balanced research ensemble"],
 ];
-page = slide("High F1 masked a high false-positive rate", "Both frozen ensembles assigned the same maximum vote to all 116,040 malicious flows and 2,981 benign flows on the diagnostic cohort. Always malicious had 98.71% F1 and 50% balanced accuracy. The new Somfy recording uses publisher-designated benign provenance.\n\nSources\n• GENERALIZATION_CORRECTION.json, paired scores and capture counts\n• GENERALIZATION_COMPARISON.csv, model and baseline metrics");
-text(page, "cohort-note", "None of 16 retrained configurations met 80% recall and 1% FPR in grouped validation.",
+page = slide("High F1 masked a high false-positive rate", "Both frozen ensembles assigned the maximum vote to all 116,040 malicious flows and 2,981 benign flows on the earlier Kenjiro diagnostic. The source audit excluded Somfy 7-1 from the later independent comparison.\n\nSources\n• GENERALIZATION_CORRECTION.json, diagnostic scores\n• DATASET_EXPANSION.json, verified holdout and source integrity");
+text(page, "cohort-note", "The verified holdout excluded the mislabeled Somfy 7-1 recording.",
   77, 132, 1110, 48, { fontSize: 24, color: muted });
 table(page, [["Labeled cohort", "Recall", "F1", "FPR", "Balanced acc."], ...compared.map(([label, key, name]) => {
-  const scores = correction.cohorts[key].results[name].profiles.Balanced;
+  const scores = (expansion.cohorts[key] ?? correction.cohorts[key]).results[name].profiles.Balanced;
   return [label, pct(scores.recall), pct(scores.f1), pct(scores.fpr), pct(scores.balanced_accuracy)];
 })], 77, 204, 1120, 295, 380);
-text(page, "retained-policy", "The retrained candidate failed on the new recordings. Neither policy met the target.",
+text(page, "retained-policy", "The expanded vote reduced false alerts and missed all 41 labeled Gafgyt flows.",
   77, 544, 1110, 60, { fontSize: 25, color: teal, bold: true });
 
 page = slide("Missed attacks guide the next experiment", "Show the row-normalized confusion matrix, baseline comparison, and score distributions in Model Performance. All replays used ML only.\n\nSources\n• GENERALIZATION_CORRECTION.json, paired CIC and sample replays\n• GENERALIZATION_PARETO.csv, grouped validation tradeoffs");
 pairs(page, [
-  ["FTP-Patator", "All three policies missed all 30 paired attack flows across two independent CIC excerpts."],
-  ["Slammer and set6", "All three policies missed Slammer. Retraining flagged 10 of 38 set6 flows, where per-flow truth is unavailable."],
-  ["Training coverage", "Collect more labeled environments with both classes and check capture overlap before declaring a holdout."],
+  ["FTP-Patator", "The expanded CIC models found all 30 paired attacks. The expanded forest also flagged 39 of 244 benign flows."],
+  ["Slammer and set6", "The expanded raw vote flagged neither capture. The set6 recording has no independent per-flow labels."],
+  ["Capture identity", "The two 7-1 inputs shared a packet prefix and had 118,865 conflicting labels. We quarantined the honeypot alias."],
+]);
+
+page = slide("Larger fits did not guarantee better detection", "Open Training Data and select balanced accuracy on the learning curve. Every boosting point used the same held-out CIC rows and threshold. The full CSV archive covers all five days.\n\nSources\n• DATASET_EXPANSION.json, original, retained and fitted counts\n• EXPANDED_LEARNING_CURVES.csv, measured fitting sizes");
+pairs(page, [
+  ["Full labeled CIC archive", `${expansion.cic.original_rows.toLocaleString()} input rows. Each expanded CIC model fitted ${expansion.cic_fit.training.toLocaleString()} rows.`],
+  ["Expanded PCAP-derived training", `${expansion.raw.training.rows.toLocaleString()} flows fitted per model. Capture-group validation selected a two-model vote.`],
+  ["Measured learning curves", "Boosting balanced accuracy fell from 87.96% at 10,000 rows to 78.16% at full size on the same CIC holdout."],
 ]);
 
 page = slide("Conclusions and team presentation", "Ali Rabeea and Mitchell Calapai are the authors. Suggested recording roles: Ali presents data, reconstruction, and evaluation. Mitchell presents the interface, error cases, and limitations. Team members should confirm individual implementation attributions before recording.");
 pairs(page, [
-  ["Observed result", "Grouped benchmark results overstated transfer performance. New recordings exposed near-total benign misclassification."],
+  ["Observed result", "Expanded raw training reduced false alerts on a verified holdout and lost recall on an entire attack cohort."],
   ["Forensic use", "The application supplies reviewable leads, ranked flow evidence, and portable exports."],
   ["Presenters", "Ali Rabeea presents the data, extractor, and experiments. Mitchell Calapai presents the live workflow and forensic findings."],
 ]);
@@ -212,7 +220,7 @@ await finalizePresentation({
   layoutArgs: ["--expected-slide-size-emu", "12192000,6858000",
                "--require-native-table-slide", "5", "--require-native-table-slide", "6", "--require-native-table-slide", "7",
                "--require-native-table-slide", "10"],
-  explicitTotalSlideCount: 12, requiredNativeTableOwnerSlides: [5, 6, 7, 10],
+  explicitTotalSlideCount: 13, requiredNativeTableOwnerSlides: [5, 6, 7, 10],
   fontPolicy: { basis: "design", families: [font] },
   verifyArtifactToolImport: true, receiptPath: path.join(scratch, "validation.json"),
 });

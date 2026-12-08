@@ -57,6 +57,8 @@ Thumbs.db
 !/models/release/optimized/*.joblib
 !/models/release/optimized-packet/hist_gradient_boosting.joblib
 !/models/release/optimized-anomaly/isolation_forest.joblib
+!/models/research/expanded-cic/*.joblib
+!/models/research/capture-balanced/*.joblib
 
 # Generated experiments and temporary reports
 /results/metrics/*
@@ -78,6 +80,9 @@ Thumbs.db
 /models/course/
 /models/raw-ml/
 /models/optimization/
+/models/cic-expanded/
+/models/discrimination/
+/models/discrimination-expanded/
 /reports/forensic/runs/
 /presentation/.build/
 /tmp/slides/

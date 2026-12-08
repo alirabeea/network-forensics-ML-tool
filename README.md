@@ -154,3 +154,7 @@ Published figures and aggregate tables are in `reports/paper/`. Rebuild the pape
 More details are in [architecture](docs/ARCHITECTURE.md), [dataset provenance](docs/DATASET.md), [experiments](docs/EXPERIMENTS.md), [milestones](docs/MILESTONE_STATUS.md), and [implementation status](docs/IMPLEMENTATION_STATUS.md).
 
 The mid-project deadline is November 30, 2026 at 11:59 PM EST. The final deadline is December 9, 2026 at 11:59 PM EST.
+
+## Expanded training research
+
+Open **Model Performance → Training Data** for exact trained sample counts, source files, exclusions, and measured learning curves. The full-data benchmark and raw-capture transfer results are reproducible from the pinned inputs. The release ensemble remains the scan default. [Dataset expansion and verification](docs/DATASET_EXPANSION.md)

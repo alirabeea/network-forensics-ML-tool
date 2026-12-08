@@ -60,3 +60,7 @@ The browser replay used real Slammer and set6 captures and a locally validated S
 The expanded pytest run passed 79 tests across application, extraction, inference, evaluation, and native EVE parity. The optional tcpdump DNS control was deselected because its capture was unavailable. Both Wireshark signature controls and the original CIC capture tests passed. Chromium checked scan selection and replacement, missing and failed signature engines, report downloads, navigation state, investigation clipboard, all performance sections, interactive trial views, and viewport widths of 1920, 1440, 1280, 1024, 768 and 390 px. A separate Chromium check downloaded a valid Plotly PNG.
 
 Setup and startup were exercised on ARM64 Ubuntu with Python 3.12. The project validated a local Suricata 7.0.3 configuration and reported an occupied port before launching. Setup also completed without Suricata by leaving the ML-only mode available. See the [browser screenshot gallery](screenshots/README.md) and [user guide](USER_GUIDE.md).
+
+## Full labeled dataset follow-up
+
+All eight CIC tables were ingested. Each expanded CIC classifier used 1,581,489 fitting rows and each expanded raw classifier used 123,594. The app now reports exact exclusions and measured learning curves under Training Data. The contaminated Somfy 7-1 evaluation was retired from the dashboard. The verified replacement found fewer false alerts and more misses with the new raw ensemble, so the deployed policy remains the release ensemble. [Full audit and experiments](DATASET_EXPANSION.md)

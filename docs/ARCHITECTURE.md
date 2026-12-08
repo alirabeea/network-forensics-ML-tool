@@ -58,3 +58,7 @@ The optimized policy specifies digest-pinned aliases, component voting threshold
 Streamlit remains the local frontend. Native widgets provide file upload, focus and keyboard behavior, sidebar collapse, charts, and downloads. The application shell and page modules use shared layout and CSS tokens. Keeping UI and inference in one process preserves the existing service entry points, cached model bundles, and per-session analysis state, and avoids another server or JavaScript build. Browser checks target the pinned Streamlit release because selector names and responsive widget behavior can change across versions.
 
 The progress panel is driven by extractor and scanner stage callbacks. Its percentage is the fraction of input bytes read. The remaining stages use indeterminate status. Reports are generated from the scan snapshot, and labeled performance and optimization views read persisted artifacts independently of the active capture.
+
+## Dataset expansion
+
+The research ingestion path validates original CSV columns and labels in chunks, caches per-file Parquet shards, and persists audited source, holdout and fitting counts. A separate offline extractor streams closed legacy flows to Parquet and stores timeout directions in SQLite. Training Data reads frozen versioned evidence and does not fit models during application startup. [Dataset expansion](DATASET_EXPANSION.md)

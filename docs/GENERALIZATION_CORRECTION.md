@@ -16,3 +16,7 @@ The workflow invokes no signature analysis. Historical results remain in the ori
 1. Use `scripts/prepare_raw_ml.py --download --split dev` for the original IoT development inputs. Prepare `configs/generalization-captures.json` and `configs/optimization-independent.json` separately with the same script and explicit `--source` and `--output` directories.
 2. Restore the CIC archive and bounded Monday, Tuesday and Tuesday-late files using the pinned acquisition route. Use `local_prefix` and `validated_rows` in `scripts/augment_raw_ml.py` to prepare the pinned Wednesday and Thursday prefixes. Save their concatenated rows as Parquet with `group="cic-development"` and `split="dev"`. [Dataset instructions](DATASET.md)
 3. Run `scripts/evaluate_generalization.py` with `--development` pointing to the original IoT, new capture, and paired CIC Parquet inputs. Set `--fresh` to the new capture Parquet, `--diagnostic` to the Kenjiro and Somfy Parquet, `--cic` to the CIC reference directory and `--samples` to the checksum-pinned Slammer and set6 directory. Then run `scripts/render_generalization.py` and `scripts/render_paper.py`.
+
+## Subsequent capture-identity correction
+
+The `fresh_capture` cohort described above contains a packet-identical alias of a development malware capture. The 118,884 shared flow identities carried 118,865 conflicting labels. Use the earlier section as a historical record of the contaminated measurement. The verified replacements and their measurements are in [Dataset expansion](DATASET_EXPANSION.md).

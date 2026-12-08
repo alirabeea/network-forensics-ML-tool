@@ -1,9 +1,11 @@
 """Reconstruct consistent features and structurally join publisher labels to raw captures."""
 
 import argparse
+from datetime import datetime
 import io
 import json
 from pathlib import Path
+import re
 from tempfile import TemporaryDirectory
 from urllib.request import urlopen
 import shutil
@@ -58,6 +60,18 @@ def bounded_bytes(path, *, partial=False):
         return source.read(boundary)
 
 
+def verify_capture_date(url, capture_start):
+    match = re.search(r"/(\d{4}-\d{2}-\d{2})-\d{2}-\d{2}-\d{2}", url)
+    if not match:
+        return
+    if not capture_start:
+        raise ValueError("A publisher capture with a named recording date has no packet timestamps.")
+    declared = datetime.strptime(match[1], "%Y-%m-%d").date()
+    observed = datetime.fromisoformat(capture_start).date()
+    if abs((observed - declared).days) > 1:
+        raise ValueError(f"Capture identity mismatch: publisher filename date {declared}, first packet date {observed}.")
+
+
 def prepare(args):
     manifest = json.loads(args.manifest.read_text())
     selected_split = getattr(args, "split", None)
@@ -68,6 +82,7 @@ def prepare(args):
     captures = []
     args.output.mkdir(parents=True, exist_ok=True)
     provenance = []
+    identities = {}
     for spec in manifest:
         capture = args.source / spec["capture"] / "capture.pcap"
         labels = capture.with_name("conn.labeled")
@@ -77,8 +92,18 @@ def prepare(args):
             "labels_sha256": checked_input(labels, spec["labels_url"], spec["labels_sha256"], args.download,
                                            prefix_limit=spec.get("labels_prefix_limit"), is_label=True),
         }
-        prefix = bounded_bytes(capture, partial="capture_prefix_limit" in spec)
-        extracted = PcapExtractor().extract(io.BytesIO(prefix), enriched=True)
+        if "capture_prefix_limit" in spec or not getattr(args, "complete", False):
+            prefix = bounded_bytes(capture, partial="capture_prefix_limit" in spec)
+            extracted = PcapExtractor().extract(io.BytesIO(prefix), enriched=True)
+            processed_bytes = len(prefix)
+        else:
+            with capture.open("rb") as source:
+                extracted = PcapExtractor().extract(source, enriched=True)
+            processed_bytes = capture.stat().st_size
+        verify_capture_date(spec["capture_url"], extracted.stats.capture_start)
+        if extracted.capture_sha256 in identities:
+            raise ValueError(f"Packet prefix is shared by {spec['capture']} and {identities[extracted.capture_sha256]}.")
+        identities[extracted.capture_sha256] = spec["capture"]
         reference = reference_rows(labels, benign_recording=spec["capture"].startswith("CTU-Honeypot-"))
         matched = match_reference(extracted.flows, reference)
         matched["target"] = matched["label"].eq("Malicious").astype("int8")
@@ -87,8 +112,9 @@ def prepare(args):
         matched["split"] = spec["split"]
         captures.append(matched)
         entry = {
-            **spec, **inputs, "prefix_sha256": extracted.capture_sha256, "prefix_bytes": len(prefix),
-            "complete_file": len(prefix) == capture.stat().st_size and "capture_prefix_limit" not in spec,
+            **spec, **inputs, "prefix_sha256": extracted.capture_sha256, "prefix_bytes": processed_bytes,
+            "first_packet_utc": extracted.stats.capture_start,
+            "complete_file": processed_bytes == capture.stat().st_size and "capture_prefix_limit" not in spec,
             "packets": extracted.stats.packets,
             "extracted_flows": len(extracted.flows), "reference_tcp_udp": len(reference), "matched": len(matched),
             "label_counts": matched["label"].value_counts().to_dict(),
@@ -107,6 +133,7 @@ def main():
     parser.add_argument("--output", type=Path, default=Path("data/processed/raw-ml"))
     parser.add_argument("--download", action="store_true")
     parser.add_argument("--split", help="Prepare only captures with this manifest split.")
+    parser.add_argument("--complete", action="store_true", help="Process complete hash-pinned files within the extractor limits.")
     prepare(parser.parse_args())
 
 

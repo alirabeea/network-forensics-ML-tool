@@ -47,6 +47,7 @@ def validated_rows(path, archive, day):
     labels = paired.loc[keep, ["flow_id", "original_label"]]
     matched = found.merge(labels, on="flow_id", validate="one_to_one")
     matched["target"] = matched["original_label"].ne("BENIGN").astype(int)
+    matched["label"] = matched["original_label"].where(matched["target"].eq(0), "Malicious").replace("BENIGN", "Benign")
     matched["detail"] = matched["original_label"]
     matched["group"] = matched["capture"] = f"CIC-IDS2017-{day}"
     matched["split"] = "dev" if day == "Wednesday" else "test"

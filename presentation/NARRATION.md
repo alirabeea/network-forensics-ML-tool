@@ -61,6 +61,13 @@ Describe the Slammer result with the two engines separately. The ML vote did not
 
 ## Capture generalization correction
 
-On slide 10, compare the 98.73% diagnostic F1 with the 98.09% false-positive rate. Always flagging every flow would yield 98.71% F1. The release's 50.95% balanced accuracy tells us the scanner was barely better than chance at that operating point. Both frozen votes assigned their maximum score to all malicious flows and nearly all benign flows. On new recordings, the release flagged 118,873 of 118,897 benign flows. The development-selected candidate performed worse overall and the grouped search found no configuration meeting both the recall and false-positive targets.
+On slide 10, compare the 98.73% diagnostic F1 with the 98.09% false-positive rate. Always flagging every flow would yield 98.71% F1. The release's 50.95% balanced accuracy tells us the scanner was barely better than chance at that operating point. Both frozen votes assigned their maximum score to all malicious flows and nearly all benign flows. The earlier Somfy 7-1 comparison used a packet-identical alias with conflicting labels. The verified holdout used different recordings and is shown in the expansion results.
 
 On slide 11, explain that the ML-only replays still missed Slammer and all 30 paired FTP-Patator flows. The ten flags on set6 cannot be scored without per-flow ground truth. Demonstrate the row-normalized matrix, class distributions, and before-and-after comparison. Explain that more representative capture environments are needed to tell recurring benign behavior apart from malicious traffic.
+
+
+## Dataset expansion demonstration
+
+Open **Model Performance → Training Data**. Show that each of the three expanded CIC models received 1,581,489 fitting rows and the raw flow models received 123,594 each. Select balanced accuracy on the learning curve and explain that the test cohort and threshold stayed fixed as the fit size changed. In Files and exclusions, explain the conflicting Somfy 7-1 label provenance.
+
+On the verified holdout the expanded raw vote lowered false alerts from 33 to 19, and missed 61 attacks versus one for the release. On Gafgyt the candidate missed all 41 labeled malicious flows. The ordinary scanner uses the release. The viewer can open the natural, vector-overlap-removed and balanced cohorts as distinct evaluations.

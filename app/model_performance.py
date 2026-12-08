@@ -9,7 +9,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from app import charts
+from app import charts, training_data
 from app.views import heading
 from network_forensics.evaluation.baselines import NAMES as BASELINES, NOTE as BASELINE_NOTE, add_baselines, balanced_f1
 from network_forensics.evaluation.performance import (
@@ -18,7 +18,7 @@ from network_forensics.evaluation.performance import (
 
 SECTIONS = (
     "Overview", "Model Comparison", "Confusion Matrices", "Detection Curves", "Attack Performance",
-    "Hyperparameter Optimization", "Training and Generalization", "Efficiency and Explainability", "Dataset Analysis",
+    "Hyperparameter Optimization", "Training and Generalization", "Efficiency and Explainability", "Dataset Analysis", "Training Data",
 )
 LABEL = {
     "accuracy": "Accuracy", "precision": "Precision", "recall": "Recall", "f1": "F1-score", "f2": "F2-score",
@@ -60,7 +60,20 @@ def cache_results(folder, revisions):
         data["models"].update(correction["models"])
         trials["trials"].extend(correction["trials"])
         data["default_cohort"] = "diagnostic_rerun"
-        validate(data, trials)
+    expansion = read_optional(Path(folder) / "DATASET_EXPANSION.json")
+    if expansion:
+        if (expansion["schema"] != 1 or expansion["parent"] != data["experiment"]
+                or expansion["policy_sha256"] != data["policy_sha256"]):
+            raise ValueError("Dataset expansion refers to a different evaluation release.")
+        for cohort in expansion["integrity"]["invalidated_cohorts"]:
+            data["cohorts"].pop(cohort, None)
+        data["cohorts"].update(expansion["cohorts"])
+        data["models"].update(expansion["models"])
+        trials["trials"].extend(expansion["raw_trials"])
+        data["expansion"] = {key: value for key, value in expansion.items() if key not in {"cohorts", "models"}}
+        data["expansion"]["fresh_sources"] = expansion["cohorts"]["expansion_fresh"]["provenance"]["sources"]
+        data["default_cohort"] = "expansion_fresh"
+    validate(data, trials)
     return add_baselines(data), trials
 
 
@@ -209,9 +222,11 @@ def overview(data, cohort, selected, names, profile, colors, active):
         st.subheader("Precision–recall")
         curve_plot(cohort, [selected], colors, "pr", "overview-pr")
     st.subheader("Model and baseline comparison")
-    bars(comparison_rows(cohort, [*names, *[name for name in BASELINES if name not in names]], profile),
+    baseline_names = [name for name in (*BASELINES, "Training majority", "Stratified random")
+                      if name not in names and name in cohort["results"]]
+    bars(comparison_rows(cohort, [*names, *baseline_names], profile),
          ("balanced_accuracy", "specificity", "recall"), colors, "overview-comparison")
-    st.caption(BASELINE_NOTE)
+    st.caption(baseline_note(cohort))
 
 
 def performance_warning(cohort, row):
@@ -231,6 +246,12 @@ def performance_warning(cohort, row):
     return " ".join(messages)
 
 
+def baseline_note(cohort):
+    if "Training majority" in cohort["results"]:
+        return "Training majority and stratified random use CIC fitted prevalence. Random decisions are seeded. All controls cover every labeled flow."
+    return BASELINE_NOTE
+
+
 def comparison(cohort, names, profile, colors, recommended):
     rows = comparison_rows(cohort, names, profile)
     comparison_keys = (*CORE[:4], *COUNT, "fpr", "fnr", "specificity", "balanced_accuracy", "average_precision",
@@ -238,7 +259,7 @@ def comparison(cohort, names, profile, colors, recommended):
     records = [{"Model": name, "Deployed": name == recommended, "Operating profile": row["profile"],
                 **{key: row[key] for key in comparison_keys}} for name, row in rows.items()]
     table(records)
-    st.caption(BASELINE_NOTE + " F1 at 50% prevalence gives the two covered classes equal weight using observed recall and FPR.")
+    st.caption(baseline_note(cohort) + " F1 at 50% prevalence gives the two covered classes equal weight using observed recall and FPR.")
     download("Download model comparison CSV", records, "model-comparison", csv=True)
     choice = st.selectbox("Comparison view", ["Core metrics", "Error rates", "Benign detection", "Metric ranking",
                                                "Accuracy and inference time", "Before and after", "Balanced accuracy", "Matthews correlation", "Specificity"])
@@ -531,9 +552,8 @@ def render(folder, model_root):
     heading("Model Performance", "Explore how the scanner performed on labeled network traffic.")
     try:
         paths = [folder / name for name in ("FINAL_EVALUATION.json", "FINAL_TRIALS.json")]
-        correction = folder / "GENERALIZATION_CORRECTION.json"
-        if correction.exists():
-            paths.append(correction)
+        paths.extend(folder / name for name in ("GENERALIZATION_CORRECTION.json", "DATASET_EXPANSION.json")
+                     if (folder / name).is_file())
         data, trials = cache_results(str(folder), tuple(path.stat().st_mtime_ns for path in paths))
     except (OSError, ValueError):
         st.warning("Evaluation results are unavailable. Restore FINAL_EVALUATION.json and FINAL_TRIALS.json "
@@ -556,7 +576,7 @@ def render(folder, model_root):
         ordered = sorted(available, key=lambda value: (value != recommended, value))
         selected = st.selectbox("Primary model", ordered, key=f"perf_primary_{key}")
         peers = [name for name in ordered if name != selected]
-        defaults = sorted((name for name in peers if name.startswith(("Prior weighted", "Optimized ", "Grouped "))),
+        defaults = sorted((name for name in peers if name.startswith(("Prior weighted", "Optimized ", "Grouped ", "Capture-balanced "))),
                           key=lambda name: (not name.endswith("ensemble"), name))
         comparison_names = st.multiselect("Comparison models", peers, default=(defaults or peers)[:3],
                                          key=f"perf_peers_{key}_{selected}")
@@ -571,10 +591,11 @@ def render(folder, model_root):
         st.caption("Kenjiro and Somfy were inspected during the prior release evaluation. This cohort is diagnostic data.")
     names = list(dict.fromkeys([selected, *comparison_names]))
     colors = color_map(data)
+    baseline_names = tuple(name for name in (*BASELINES, "Training majority", "Stratified random") if name in cohort["results"])
     if view == "Overview":
         overview(data, cohort, selected, names, profile, colors, active)
     elif view == "Model Comparison":
-        comparison(cohort, list(dict.fromkeys([*names, *BASELINES])), profile, colors, data["recommended"])
+        comparison(cohort, list(dict.fromkeys([*names, *baseline_names])), profile, colors, data["recommended"])
     elif view == "Confusion Matrices":
         confusion(cohort, selected, names, profile)
     elif view == "Detection Curves":
@@ -587,6 +608,8 @@ def render(folder, model_root):
         generalization(data, trials, selected, cohort)
     elif view == "Efficiency and Explainability":
         efficiency(data, trials, cohort, names, profile, colors, folder)
+    elif view == "Training Data":
+        training_data.render(data.get("expansion"), sys.modules[__name__])
     else:
         dataset_analysis(cohort, key, data)
     if cohort["rows"]:

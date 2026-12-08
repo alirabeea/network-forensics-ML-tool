@@ -41,3 +41,7 @@ For the December follow-up, `Tuesday-late-bounded.pcapng` uses bytes 4,000,001,6
 ## Final optimization cohorts
 
 Grouped development uses the original IoT-23 development selection plus 2,996 strictly matched benign Wednesday and Thursday CIC prefixes. Monday and both Tuesday diagnostic slices remained outside fitted partitions. New untouched labeled evaluation used publisher prefixes from IoT-23v2 capture 33-1 (Kenjiro) and honeypot capture 7-6 (Somfy). The manifests pin source paths, bounded byte counts and hashes. The preparation code uses structural flow matching, validates per-source checksums and trims incomplete capture records. The new untouched cohort contained 116,040 malicious and 3,039 benign matched flows. [Independent capture manifest](../configs/optimization-independent.json) [Matching method and class counts](FINAL_OPTIMIZATION.md)
+
+## Full labeled corpus and capture audit
+
+The full CIC labeled archive and additional raw-capture preparation are documented with exact file, eligibility and fit counts in [Dataset expansion](DATASET_EXPANSION.md). The audit found a publisher packet-prefix identity collision under the two IoT-23 `7-1` names. The purported honeypot prefix is quarantined, and the earlier pooled evaluation is excluded from active dashboard comparisons.

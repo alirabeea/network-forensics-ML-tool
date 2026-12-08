@@ -19,13 +19,9 @@ def option(page, label, name):
     field = page.get_by_role("combobox", name=label, exact=True)
     if field.input_value() == name:
         return
-    if label == "Evaluation dataset and protocol":
-        widget = page.get_by_test_id("stSelectbox").filter(has=field)
-        widget.get_by_role("button", name="Open", exact=True).click()
-    else:
-        field.evaluate("element => element.scrollIntoView({block: 'center'})")
-        field.click()
-        field.fill(name)
+    field.evaluate("element => element.scrollIntoView({block: 'center'})")
+    field.click()
+    field.fill(name)
     choice = page.get_by_role("option", name=name, exact=True)
     expect(choice).to_be_visible()
     choice.click()
@@ -49,6 +45,9 @@ def show(page, label, charts=1):
 
 def verify(url, capture, second, output):
     expect.set_options(timeout=20_000)
+    report = Path(__file__).resolve().parents[1] / "reports/paper/DATASET_EXPANSION.json"
+    expanded = json.loads(report.read_text())
+    current = expanded["cohorts"]["expansion_fresh"]["results"]["Prior weighted ensemble"]["profiles"]["Balanced"]
     output.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
@@ -74,14 +73,15 @@ def verify(url, capture, second, output):
         expect(desktop.get_by_text("Accuracy", exact=True).first).to_be_visible()
         expect(desktop.get_by_text("Balanced accuracy", exact=True).first).to_be_visible()
         expect(desktop.get_by_text("Matthews correlation", exact=True).first).to_be_visible()
-        expect(desktop.get_by_text("This model flagged 2,981 of 3,039 covered benign flows", exact=False)).to_be_visible()
+        observed = f"This model flagged {current['fp']:,} of {current['fp'] + current['tn']:,} covered benign flows"
+        expect(desktop.get_by_text(observed, exact=False)).to_be_visible()
         expect(desktop.locator(".js-plotly-plot:visible").nth(2)).to_be_visible()
         screenshot(desktop, output, "overview")
         show(desktop, "Model Comparison")
         screenshot(desktop, output, "comparison")
         csv = download(desktop, "Download model comparison CSV", output).read_text()
         assert "balanced_f1" in csv.splitlines()[0]
-        assert all(name in csv for name in ("Always benign", "Always malicious", "Cohort majority", "Stratified random"))
+        assert all(name in csv for name in ("Always benign", "Always malicious", "Training majority", "Stratified random"))
         option(desktop, "Comparison view", "Matthews correlation")
         expect(desktop.locator(".js-plotly-plot:visible").first).to_be_visible()
         show(desktop, "Confusion Matrices", charts=2)
@@ -141,15 +141,26 @@ def verify(url, capture, second, output):
         assert len(trials) > 1 and sum(row["selected"] for row in trials) == 1
         assert all(len(row["folds"]) == 5 for row in trials if row["status"] == "complete")
         desktop.get_by_text("Evaluation Details", exact=True).click()
-        option(desktop, "Evaluation dataset and protocol", "Tuesday-bounded.pcapng · Previously examined cross-dataset diagnostic replay")
-        expect(desktop.get_by_text("Tuesday-bounded.pcapng · Previously examined cross-dataset diagnostic replay · 119 labeled flows",
-                                   exact=True)).to_be_visible()
-        option(desktop, "Primary model", "Optimized Histogram Gradient Boosting")
-        assert json.loads(download(desktop, "Download evaluation JSON", output).read_text())["rows"] == 119
+        alternate = expanded["cohorts"]["expansion_fresh_balanced"]
+        label = f"{alternate['label']} · {alternate['protocol']}"
+        option(desktop, "Evaluation dataset and protocol", label)
+        expect(desktop.get_by_text(f"{label} · {alternate['rows']:,} labeled flows", exact=True)).to_be_visible()
+        option(desktop, "Primary model", "Capture-balanced research ensemble")
+        assert json.loads(download(desktop, "Download evaluation JSON", output).read_text())["rows"] == alternate["rows"]
         desktop.get_by_text("Evaluation Details", exact=True).click()
         show(desktop, "Training and Generalization")
         show(desktop, "Efficiency and Explainability")
         show(desktop, "Dataset Analysis")
+        show(desktop, "Training Data")
+        expect(desktop.get_by_text(f"{expanded['cic_fit']['training']:,}", exact=True).first).to_be_visible()
+        option(desktop, "Learning curve metric", "False-positive rate")
+        expect(desktop.locator(".js-plotly-plot:visible .ytitle").first).to_have_text("False-positive rate")
+        screenshot(desktop, output, "training-learning-curves")
+        sizes = json.loads(download(desktop, "Download all learning measurements", output).read_text())
+        assert len(sizes) == len(expanded["learning"]) and max(row["training_rows"] for row in sizes) == expanded["cic_fit"]["training"]
+        show(desktop, "Files and exclusions", charts=0)
+        expect(desktop.get_by_text("Quarantined Somfy 7-1.", exact=False)).to_be_visible()
+        screenshot(desktop, output, "training-files")
         navigate(desktop, "Scan")
         desktop.get_by_text("Advanced Settings", exact=True).click()
         expect(desktop.get_by_role("combobox", name="Ensemble configuration")).to_have_value("Release ensemble")

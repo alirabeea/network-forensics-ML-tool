@@ -1,0 +1,170 @@
+{
+  "artifact_version": 1,
+  "model": "hist_gradient_boosting",
+  "protocol": "capture-balanced",
+  "trained_utc": "2026-12-08T02:30:12.294563+00:00",
+  "threshold": 0.5228505508565685,
+  "seed": 565,
+  "extractor": "cic2017-biflow",
+  "extractor_version": "1.0",
+  "features": [
+    "flow_duration",
+    "total_fwd_packets",
+    "total_backward_packets",
+    "total_length_of_fwd_packets",
+    "total_length_of_bwd_packets",
+    "fwd_packet_length_max",
+    "fwd_packet_length_min",
+    "fwd_packet_length_mean",
+    "fwd_packet_length_std",
+    "bwd_packet_length_max",
+    "bwd_packet_length_min",
+    "bwd_packet_length_mean",
+    "bwd_packet_length_std",
+    "flow_bytes_per_second",
+    "flow_packets_per_second",
+    "flow_iat_mean",
+    "flow_iat_std",
+    "flow_iat_max",
+    "flow_iat_min",
+    "fwd_iat_total",
+    "bwd_iat_total",
+    "protocol_number",
+    "first_payload_bytes",
+    "first_transport_header_bytes",
+    "first_tcp_syn",
+    "first_tcp_ack",
+    "first_tcp_rst",
+    "first_payload_entropy",
+    "first_payload_printable_fraction",
+    "first_payload_zero_fraction",
+    "payload_packet_count",
+    "first_data_payload_bytes",
+    "first_data_payload_entropy",
+    "first_data_printable_fraction",
+    "first_data_zero_fraction",
+    "source_flows_60s",
+    "source_peer_count_60s",
+    "source_port_count_60s",
+    "transport_payload_bytes",
+    "forward_header_bytes",
+    "backward_header_bytes",
+    "syn_count",
+    "ack_count",
+    "fin_count",
+    "rst_count"
+  ],
+  "schema_hash": "e020426d92cb06829241833b0b9aded5805e3eae976c761d3faaef32919ea786",
+  "preprocessing_version": "1.0",
+  "capture_compatible": true,
+  "dataset": {
+    "development_sha256": "21636075a912fddf02a1a63b74b5e54bd47d1eb9dc43351aaf80e27f1c2a88a9",
+    "additional_sha256": "9c75d8b869a9fe46b9a42664ae3a2b62086acb266f39798ba8bbd2f96b13ed26",
+    "source_manifest": "configs/discrimination-iot23.json",
+    "seed": 565,
+    "cap_per_capture_and_class": 50000,
+    "expanded_counts": {
+      "available": 315812,
+      "exact_duplicates": 139054,
+      "conflicting_label_rows": 1095,
+      "curated": 175663,
+      "capped": 52069,
+      "raw_development_sha256": "4fc47a037121cd4610457bbcff9f494fc2d72aa9d6ecbe5e6a6fc7b12bb2f2fc"
+    },
+    "partition_sizes": [
+      {
+        "train": 73559,
+        "validation": 50035,
+        "validation_groups": [
+          "ircbot"
+        ]
+      },
+      {
+        "train": 74955,
+        "validation": 48639,
+        "validation_groups": [
+          "kenjiro"
+        ]
+      },
+      {
+        "train": 108846,
+        "validation": 14748,
+        "validation_groups": [
+          "mirai"
+        ]
+      },
+      {
+        "train": 118456,
+        "validation": 5138,
+        "validation_groups": [
+          "hakai",
+          "philips",
+          "torii"
+        ]
+      },
+      {
+        "train": 118560,
+        "validation": 5034,
+        "validation_groups": [
+          "CIC laboratory",
+          "hide-and-seek"
+        ]
+      }
+    ]
+  },
+  "validation": {
+    "threshold": 0.5228505508565685,
+    "n": 123594,
+    "total": 123594,
+    "abstained": 0,
+    "coverage": 1.0,
+    "tn": 10060,
+    "fp": 371,
+    "fn": 228,
+    "tp": 112935,
+    "accuracy": 0.9951534864151982,
+    "precision": 0.9967256808995111,
+    "recall": 0.997985207179025,
+    "f1": 0.9973550463860396,
+    "f2": 0.9977330473286004,
+    "fpr": 0.03556705972581727,
+    "fnr": 0.0020147928209750536,
+    "specificity": 0.9644329402741827,
+    "balanced_accuracy": 0.9812090737266038,
+    "mcc": 0.9684720031105831,
+    "average_precision": 0.9973529134870116,
+    "roc_auc": 0.9832877015122898
+  },
+  "hyperparameters": {
+    "categorical_features": "from_dtype",
+    "class_weight": null,
+    "early_stopping": false,
+    "interaction_cst": null,
+    "l2_regularization": 2,
+    "learning_rate": 0.1,
+    "loss": "log_loss",
+    "max_bins": 255,
+    "max_depth": null,
+    "max_features": 1.0,
+    "max_iter": 100,
+    "max_leaf_nodes": 15,
+    "min_samples_leaf": 30,
+    "monotonic_cst": null,
+    "n_iter_no_change": 10,
+    "random_state": 565,
+    "scoring": "loss",
+    "tol": 1e-07,
+    "validation_fraction": 0.1,
+    "verbose": 0,
+    "warm_start": false
+  },
+  "software": {
+    "python": "3.11.17",
+    "scikit_learn": "1.9.1",
+    "numpy": "2.4.6",
+    "pandas": "2.3.3",
+    "joblib": "1.6.0"
+  },
+  "sha256": "a770338a52da8b776cd8552dd81ddde78120198ad436e289a9225ddf5b7886bd",
+  "feature_schema": "raw-pcap-v2"
+}
