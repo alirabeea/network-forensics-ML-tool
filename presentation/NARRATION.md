@@ -79,3 +79,7 @@ Start the capture demo with **Start ML-Only Scan**. Both policies leave Slammer 
 On the new reserved evaluation slide, compare TP 57,685, FP 1 and FN 1 for the release with TP 57,681, FP 0 and FN 5 for the selected adaptive candidate. Explain that both missed the single C&C-Mirai flow, and that the candidate missed four extra port-scan flows. The deployment gate preserved the previous release. Open **Model Performance → Adaptive Ensemble** and select the historical cohort to show Gafgyt counts of 41, 0, and 40 for the release, adaptive candidate, and capture-balanced HGB.
 
 In **Training Data**, show the frozen versus recalibrated curves. Threshold fitting raised the full-size fit from 78.16% to 87.43% balanced accuracy on the same CIC holdout. End with the lack of independent malicious UDP coverage and the continuing FTP-Patator misses. The team still needs to record and submit its narrated report.
+
+## Course template and screenshot sequence
+
+For the final narrated submission, use the professor’s required titles and order with the exhibits in the [screenshot guide](screenshots/README.md). It provides an 8–9 minute sequence and identifies two results to discuss. Verify the exact approved wording before filling the Goals slide. Keep the final recording under ten minutes. The repository’s research deck and silent browser recording are reference materials.

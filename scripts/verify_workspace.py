@@ -4,6 +4,8 @@ import argparse
 import json
 from pathlib import Path
 
+from verify_performance import research_view
+
 from playwright.sync_api import expect, sync_playwright
 
 
@@ -174,14 +176,14 @@ def main(args):
         expect(page.get_by_role("switch", name="Check known threat signatures")).not_to_be_checked()
         nav(page, "Model Performance")
         heading(page, "Model Performance")
+        research_view(page, "Overview")
         expect(page.locator(".js-plotly-plot:visible").first).to_be_visible(timeout=30000)
         save(page, args.output, "model-performance")
         for section in ("Model Comparison", "Confusion Matrices", "Detection Curves", "Attack Performance",
                         "Training and Generalization", "Efficiency and Explainability", "Dataset Analysis"):
-            page.get_by_text(section, exact=True).first.click()
-            expect(page.get_by_role("radio", name=section, exact=True)).to_be_checked()
+            research_view(page, section)
             idle(page)
-        page.get_by_text("Hyperparameter Optimization", exact=True).first.click()
+        research_view(page, "Hyperparameter Optimization")
         y = page.get_by_role("combobox", name="Y-axis metric")
         expect(y).to_be_visible(timeout=30000)
         expect(page.locator(".js-plotly-plot:visible .ytitle").first).to_have_text("F1-score", timeout=30000)
@@ -211,7 +213,7 @@ def main(args):
                 save(viewport, args.output, "scan-mobile")
                 nav(viewport, "Model Performance")
                 heading(viewport, "Model Performance")
-                expect(viewport.locator(".js-plotly-plot:visible").first).to_be_visible(timeout=30000)
+                expect(viewport.get_by_text("Research evidence index", exact=True)).to_be_visible(timeout=30000)
                 save(viewport, args.output, "performance-mobile")
                 assert viewport.get_by_test_id("stMain").evaluate("el => el.scrollWidth <= el.clientWidth + 1")
             viewport.close()

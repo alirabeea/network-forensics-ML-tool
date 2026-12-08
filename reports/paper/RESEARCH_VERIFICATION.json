@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "recorded_utc": "2026-12-08T23:01:11.674999+00:00",
+  "pytest": {
+    "tests": 93,
+    "failures": 0,
+    "skipped": 0,
+    "errors": 0,
+    "passed": 93
+  },
+  "automated_test_categories": {
+    "Adaptive Ensemble": 6,
+    "Capture Followup": 3,
+    "Dataset Expansion": 4,
+    "Ensemble": 5,
+    "Extraction": 8,
+    "Followup": 4,
+    "Performance": 8,
+    "Preprocessing": 4,
+    "Raw Ml": 6,
+    "Research Exhibits": 3,
+    "Scaffold": 8,
+    "Scan Workspace": 5,
+    "Signature Workflow": 7,
+    "Signatures": 6,
+    "Suricata Config": 8,
+    "Training": 4,
+    "Workflow": 4
+  },
+  "workflow": {
+    "viewports": [
+      1920,
+      1440,
+      1280,
+      1024,
+      768,
+      390
+    ],
+    "engine": "Chromium",
+    "verified_at": "2026-12-08T22:28:48.666602+00:00",
+    "large_capture": {
+      "packets": 120000,
+      "flows": 57732,
+      "analysis_seconds": 3.126286083832383,
+      "capture_sha256": "0afca8fb01bc7cf16885d62c381ad239f1b6dd105fcabd26e0f2568614c9a53e"
+    },
+    "checks": [
+      {
+        "scenario": "Fresh session",
+        "expected": "ML-only by default",
+        "observed": "Signatures disabled",
+        "status": "Pass"
+      },
+      {
+        "scenario": "Slammer PCAP",
+        "expected": "1 packet, 1 flow",
+        "observed": "1 packet, 1 flow",
+        "status": "Pass"
+      },
+      {
+        "scenario": "Signature opt-in",
+        "expected": "Separate signature alert",
+        "observed": "1 signature-only flow",
+        "status": "Pass"
+      },
+      {
+        "scenario": "Malformed input",
+        "expected": "Reject before analysis",
+        "observed": "Scan blocked with error",
+        "status": "Pass"
+      },
+      {
+        "scenario": "Large PCAP",
+        "expected": "Process 120,000 packets",
+        "observed": "Reconstructed 57,732 flows",
+        "status": "Pass"
+      }
+    ]
+  },
+  "presentation": {
+    "research_sections": 16,
+    "png_exports": 41,
+    "image_width": 1920,
+    "image_height": 1080,
+    "formats": [
+      "PNG",
+      "SVG",
+      "CSV",
+      "JSON"
+    ],
+    "themes": [
+      "Light",
+      "Dark"
+    ],
+    "narrow_widths": [
+      1024,
+      768,
+      390
+    ],
+    "browser": "Chromium"
+  }
+}

@@ -1,0 +1,214 @@
+{
+  "schema": 1,
+  "experiments": [
+    {
+      "id": "cic-original",
+      "title": "Original CIC benchmark",
+      "objective": "Compare three tabular classifiers",
+      "dataset": "CIC-IDS2017 labeled flows",
+      "method": "Stratified 80/20 and rounded-feature grouped holdout. Five development folds per scheme.",
+      "models": "Logistic regression, random forest, histogram gradient boosting",
+      "status": "Published benchmark",
+      "artifacts": [
+        "EXPERIMENT_EVIDENCE.json",
+        "OPERATING_POINTS.json"
+      ],
+      "finding": "Within-dataset metrics and operating points establish the original baseline.",
+      "limitation": "Synthetic lab distribution and split sensitivity."
+    },
+    {
+      "id": "cic-replays",
+      "title": "Original and extended PCAP matches",
+      "objective": "Check extraction compatibility and capture transfer",
+      "dataset": "CIC Monday and two Tuesday excerpts",
+      "method": "Paired capture flows and labels. Additional Wireshark format tests use outcome checks without class labels.",
+      "models": "Original grouped CIC classifiers",
+      "status": "Historical diagnostic",
+      "artifacts": [
+        "EXPERIMENT_EVIDENCE.json",
+        "CAPTURE_FOLLOWUP.json"
+      ],
+      "finding": "Compatibility passed for documented fields. Grouped HGB missed both FTP slices.",
+      "limitation": "The matchable subset does not represent every extracted flow."
+    },
+    {
+      "id": "raw-standard",
+      "title": "Raw capture 80/20",
+      "objective": "Benchmark the raw feature schema",
+      "dataset": "IoT-23v2 development captures",
+      "method": "Stratified holdout with capture overlap and explicit duplicate counts.",
+      "models": "Raw LR, RF, HGB",
+      "status": "Published benchmark",
+      "artifacts": [
+        "RAW_ML_STANDARD80.json"
+      ],
+      "finding": "Adds a within-pool comparison point for raw features.",
+      "limitation": "Capture overlap can make transfer look easier."
+    },
+    {
+      "id": "raw-expansion",
+      "title": "Raw features and short-flow specialists",
+      "objective": "Test richer features, singleton routing and anomaly rank",
+      "dataset": "IoT-23v2 plus verified CIC pairs",
+      "method": "Capture-separated development and holdout. Cross-dataset paired replays.",
+      "models": "Raw v2 classifiers, singleton HGB, Isolation Forest, augmented forest",
+      "status": "Published benchmark",
+      "artifacts": [
+        "RAW_ML_EVIDENCE.json",
+        "RAW_ML_AUGMENTATION.json",
+        "RAW_ML_REPLAYS.json"
+      ],
+      "finding": "Expanded features and mixed-source training changed false alarms and attack coverage.",
+      "limitation": "Anomaly rank and singleton review evidence have separate semantics."
+    },
+    {
+      "id": "release-ensemble",
+      "title": "Original release ensemble",
+      "objective": "Compare hard, soft and stacked decisions",
+      "dataset": "IoT-23v2 and verified Wednesday CIC pairs",
+      "method": "Capture-group validation and a separate historical Okiru/Somfy replay.",
+      "models": "Weighted vote, hard vote, calibrated soft vote, stack",
+      "status": "Production policy and historical benchmarks",
+      "artifacts": [
+        "ENSEMBLE_EVIDENCE.json",
+        "ENSEMBLE_REPLAYS.json"
+      ],
+      "finding": "The selected weighted vote became the production release.",
+      "limitation": "Rare behaviors have sparse labeled support."
+    },
+    {
+      "id": "optimization",
+      "title": "Hyperparameter and ensemble optimization",
+      "objective": "Compare recorded model search spaces and operating points",
+      "dataset": "IoT-23v2 and verified Wednesday/Thursday CIC pairs",
+      "method": "Grouped out-of-fold validation plus a separately recorded standard 80/20 holdout.",
+      "models": "Optimized LR, RF, HGB, singleton, anomaly and ensemble",
+      "status": "Published research candidate",
+      "artifacts": [
+        "FINAL_EVALUATION.json",
+        "FINAL_TRIALS.json",
+        "FINAL_REPLAYS.json",
+        "FINAL_DIAGNOSTICS.json",
+        "FINAL_INDEPENDENT_REPLAYS.json"
+      ],
+      "finding": "Selected parameters and fold outcomes are preserved. The research policy remained optional.",
+      "limitation": "The previously scored independent cohort is now diagnostic evidence."
+    },
+    {
+      "id": "external-transfer",
+      "title": "External capture and signature controls",
+      "objective": "Check cross-environment behavior",
+      "dataset": "IoT-23v2 and external diagnostic samples",
+      "method": "Capture partitions, transfer replays and separate signature controls.",
+      "models": "Historical ML models and independent optional signatures",
+      "status": "Historical comparison",
+      "artifacts": [
+        "GENERALIZATION_EVIDENCE.json"
+      ],
+      "finding": "Model outputs vary substantially by environment. Signature controls are separate.",
+      "limitation": "Ground truth varies by capture."
+    },
+    {
+      "id": "generalization",
+      "title": "Generalization correction",
+      "objective": "Expose class dominance and benchmark frozen policies",
+      "dataset": "Kenjiro and Somfy IoT-23v2 diagnostic rerun",
+      "method": "Repeat scoring with existing flags, class-conditioned rates and comparison baselines.",
+      "models": "Release, optimized and grouped generalization candidate",
+      "status": "Historical diagnostic",
+      "artifacts": [
+        "GENERALIZATION_CORRECTION.json"
+      ],
+      "finding": "High F1 coexisted with a large false-positive burden.",
+      "limitation": "A different cohort from this artifact, fresh_capture, was invalidated."
+    },
+    {
+      "id": "somfy-invalid",
+      "title": "Contaminated Somfy alias",
+      "objective": "Investigate repeated feature sequences and contradictory labels",
+      "dataset": "Somfy 7-1 and malware 7-1",
+      "method": "Packet prefix, paired flow identity and label audit.",
+      "models": "No model-performance claim",
+      "status": "Invalidated",
+      "artifacts": [
+        "GENERALIZATION_CORRECTION.json",
+        "DATASET_EXPANSION.json"
+      ],
+      "finding": "The apparent benign capture matched the malware packet prefix. The alias was quarantined.",
+      "limitation": "Metrics for fresh_capture are excluded."
+    },
+    {
+      "id": "full-cic",
+      "title": "Full CIC archive expansion",
+      "objective": "Measure changes with expanded fit data",
+      "dataset": "Full CIC-IDS2017 labeled archive",
+      "method": "Rounded-feature outer partitions plus held-day fitting folds. Reserve diagnostic vectors.",
+      "models": "Expanded CIC LR, RF and HGB",
+      "status": "Published benchmark",
+      "artifacts": [
+        "DATASET_EXPANSION.json",
+        "EXPANSION_STREAM_CHECKS.json"
+      ],
+      "finding": "Expanded fits and exact lineage are recorded. Streaming feature exports were checked separately.",
+      "limitation": "The fixed CIC holdout is within the dataset."
+    },
+    {
+      "id": "balanced-raw",
+      "title": "Capture-balanced raw expansion",
+      "objective": "Reduce false alarms while preserving behavior coverage",
+      "dataset": "IoT-23v2 and CIC paired data",
+      "method": "Capture-weighted training and group validation. Verified fresh IoT-23v2 cohort.",
+      "models": "Capture-balanced LR, RF, HGB and vote",
+      "status": "Published research candidate",
+      "artifacts": [
+        "DATASET_EXPANSION.json"
+      ],
+      "finding": "The selected vote reduced false positives and missed the Gafgyt heartbeat cohort.",
+      "limitation": "Port-scan flows dominate the evaluation positives."
+    },
+    {
+      "id": "adaptive",
+      "title": "Adaptive ensemble",
+      "objective": "Test whether components and calibration improve decisions",
+      "dataset": "Expanded raw development and reserved Mirai/DNS/web",
+      "method": "Nested group folds for calibration and stacking. Freeze policy before reserved scoring.",
+      "models": "Adaptive LR/RF vote and frozen comparative policies",
+      "status": "Published research candidate",
+      "artifacts": [
+        "ADAPTIVE_ENSEMBLE.json",
+        "ADAPTIVE_TRIALS.json"
+      ],
+      "finding": "The selected vote failed the behavior-recall promotion gate. Production kept the release.",
+      "limitation": "The reserved tests have no malicious UDP and almost all positives are port scans."
+    },
+    {
+      "id": "learning",
+      "title": "Learning curves and cutoff recalibration",
+      "objective": "Separate fit-size effects from cutoff transfer",
+      "dataset": "Expanded CIC-IDS2017",
+      "method": "Identical held-out feature vectors. Near-duplicate-purged held-day folds estimate size-specific cutoffs.",
+      "models": "Expanded HGB",
+      "status": "Published benchmark",
+      "artifacts": [
+        "DATASET_EXPANSION.json",
+        "ADAPTIVE_LEARNING.json"
+      ],
+      "finding": "Recalibration partly reversed the full-size drop and lowered results at some smaller sizes.",
+      "limitation": "This study concerns one model family and one fixed holdout."
+    },
+    {
+      "id": "verification",
+      "title": "Software and browser verification",
+      "objective": "Verify documented workflows",
+      "dataset": "Unit fixtures, public PCAP and PCAPNG, independent large capture",
+      "method": "Pytest plus desktop and responsive Chromium workflows.",
+      "models": "Production release and optional adaptive policy",
+      "status": "Software verification",
+      "artifacts": [
+        "RESEARCH_VERIFICATION.json"
+      ],
+      "finding": "The receipt records completed suites and observed browser checks.",
+      "limitation": "Workflow verification measures implementation behavior."
+    }
+  ]
+}

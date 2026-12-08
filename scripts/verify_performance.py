@@ -20,9 +20,13 @@ def option(page, label, name):
     if field.input_value() == name:
         return
     field.evaluate("element => element.scrollIntoView({block: 'center'})")
-    field.click()
-    field.fill(name)
+    dropdown = page.get_by_role("listbox")
+    if not dropdown.is_visible():
+        field.locator("xpath=ancestor::*[@data-testid='stSelectbox']").get_by_role("button", name="Open").click()
+    expect(dropdown).to_be_visible()
     choice = page.get_by_role("option", name=name, exact=True)
+    if not choice.is_visible():
+        field.fill(name)
     expect(choice).to_be_visible()
     choice.click()
     expect(field).to_have_value(name)
@@ -35,9 +39,32 @@ def screenshot(page, output, filename):
     page.screenshot(path=str(output / (filename + ".png")))
 
 
+RESEARCH_SECTIONS = {
+    "Attack Performance": "Attack and Protocol Performance",
+    "Adaptive Ensemble": "Ensemble Evolution",
+    "Training and Generalization": "Generalization and Independent Evaluation",
+    "Efficiency and Explainability": "Efficiency and Runtime",
+    "Dataset Analysis": "Datasets and Preprocessing",
+    "Training Data": "Datasets and Preprocessing",
+    "Hyperparameter Optimization": "Hyperparameter Optimization",
+}
+
+
+def research_view(page, label):
+    if label in ("Overview", "Model Comparison", "Confusion Matrices", "Detection Curves"):
+        option(page, "Research section", "Model Performance")
+    elif label in RESEARCH_SECTIONS:
+        option(page, "Research section", RESEARCH_SECTIONS[label])
+        if label not in ("Training Data", "Dataset Analysis"):
+            return
+    control = page.get_by_role("radio", name=label, exact=True)
+    if not control.is_checked():
+        page.get_by_role("radiogroup").filter(has=control).get_by_text(label, exact=True).click()
+    expect(control).to_be_checked()
+
+
 def show(page, label, charts=1):
-    page.get_by_text(label, exact=True).click()
-    expect(page.get_by_role("radio", name=label, exact=True)).to_be_checked()
+    research_view(page, label)
     if charts:
         expect(page.locator(".js-plotly-plot:visible").nth(charts - 1)).to_be_visible()
     expect(page.get_by_test_id("stException")).to_have_count(0)
@@ -68,6 +95,7 @@ def verify(url, capture, second, output, extras=()):
         assert first["signatures"]["status"] == "disabled"
         navigate(desktop, "Model Performance")
         expect(desktop.get_by_role("heading", name="Model Performance")).to_be_visible()
+        research_view(desktop, "Overview")
         expect(desktop.get_by_text("Accuracy", exact=True).first).to_be_visible()
         expect(desktop.get_by_text("Balanced accuracy", exact=True).first).to_be_visible()
         expect(desktop.get_by_text("Matthews correlation", exact=True).first).to_be_visible()
@@ -143,6 +171,7 @@ def verify(url, capture, second, output, extras=()):
         trials = json.loads(download(desktop, "Full trials and folds JSON", output).read_text())
         assert len(trials) > 1 and sum(row["selected"] for row in trials) == 1
         assert all(len(row["folds"]) == 5 for row in trials if row["status"] == "complete")
+        research_view(desktop, "Overview")
         desktop.get_by_text("Evaluation Details", exact=True).click()
         alternate = expanded["cohorts"]["expansion_fresh_balanced"]
         label = f"{alternate['label']} · {alternate['protocol']}"
@@ -219,7 +248,7 @@ def verify(url, capture, second, output, extras=()):
         if show_sidebar.is_visible():
             show_sidebar.click()
         navigate(mobile, "Model Performance")
-        expect(mobile.locator(".js-plotly-plot:visible").first).to_be_visible()
+        expect(mobile.get_by_text("Research evidence index", exact=True)).to_be_visible()
         collapse_sidebar = mobile.get_by_role("button", name="Collapse sidebar")
         if collapse_sidebar.is_visible():
             collapse_sidebar.click()

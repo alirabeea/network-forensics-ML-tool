@@ -162,3 +162,7 @@ Open **Model Performance → Training Data** for exact trained sample counts, so
 ## Adaptive ensemble results
 
 Open **Model Performance → Adaptive Ensemble** for the 59,673-flow reserved evaluation, the historical component complementarity analysis, and exact recall and false-positive counts. The selected LR/RF research candidate removed one false positive and added four missed positives on the reserved cohort. The release remains the default. Training Data includes the fixed versus recalibrated threshold study. [Adaptive experiment and reproduction](docs/ADAPTIVE_ENSEMBLE.md)
+
+## Research dashboard and presentation exports
+
+Open **Model Performance** for the project overview and evidence index. Then choose a research section or switch on **Presentation Mode** to download presentation-sized PNG and SVG images and their underlying data. The screenshot guide maps the exhibits to the professor’s template and an 8–9 minute narration. [Dashboard methods](docs/RESEARCH_DASHBOARD.md) · [Presentation screenshot guide](presentation/screenshots/README.md)

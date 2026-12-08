@@ -9,18 +9,14 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from app import charts, training_data
+from app import charts, research_workspace, training_data
 from app.views import heading
 from network_forensics.evaluation.baselines import NAMES as BASELINES, NOTE as BASELINE_NOTE, add_baselines, balanced_f1
 from network_forensics.evaluation.performance import (
     PROFILE_NAMES, category, load_evaluation, normalized_matrix, pareto_front, trial_heatmap, trial_metric, validate,
 )
 
-SECTIONS = (
-    "Overview", "Model Comparison", "Confusion Matrices", "Detection Curves", "Attack Performance",
-    "Hyperparameter Optimization", "Adaptive Ensemble", "Training and Generalization", "Efficiency and Explainability",
-    "Dataset Analysis", "Training Data",
-)
+RESULT_VIEWS = ("Overview", "Model Comparison", "Confusion Matrices", "Detection Curves", "Archived Cohort Comparison")
 LABEL = {
     "accuracy": "Accuracy", "precision": "Precision", "recall": "Recall", "f1": "F1-score", "f2": "F2-score",
     "fpr": "False-positive rate", "fnr": "False-negative rate", "specificity": "Specificity",
@@ -569,7 +565,29 @@ def render(folder, model_root):
     from app import performance_search
     import sys
 
-    heading("Model Performance", "Explore how the scanner performed on labeled network traffic.")
+    heading("Model Performance", "Explore the experiments, capture evidence, and research findings.")
+    try:
+        research = research_workspace.load(folder, model_root)
+    except (OSError, ValueError, KeyError) as error:
+        st.warning(f"Presentation evidence is unavailable. {error}")
+        research = None
+    if research and st.toggle("Presentation Mode", key="presentation_mode",
+                              help="Show an isolated 16:9 panel with image and data downloads."):
+        research_workspace.present(research)
+        return
+    section = st.selectbox("Research section", research_workspace.SECTIONS, key="research_section")
+    if research and section == "Research Overview":
+        if research.files.get("custom_model_directory"):
+            st.caption("The archive describes the published release. This instance uses a custom model directory.")
+        research_workspace.overview(research, folder)
+        return
+    if research and section in research_workspace.VISUALS:
+        research_workspace.show(research, section)
+        return
+    if research and section == "Ensemble Evolution":
+        research_workspace.display(research, "evolution")
+        adaptive_view(folder, model_root)
+        return
     try:
         paths = [folder / name for name in ("FINAL_EVALUATION.json", "FINAL_TRIALS.json")]
         paths.extend(folder / name for name in ("GENERALIZATION_CORRECTION.json", "DATASET_EXPANSION.json",
@@ -583,6 +601,24 @@ def render(folder, model_root):
     active = source_status(data, model_root)
     if not active:
         st.warning("The loaded ensemble differs from the evaluated release. These results describe the saved research run.")
+    if section == "Datasets and Preprocessing":
+        choice = st.radio("Dataset research view", ["Training Data", "Dataset Analysis"], horizontal=True)
+        if choice == "Training Data":
+            training_data.render(data.get("expansion"), sys.modules[__name__])
+            return
+    if section == "Training Size and Learning Curves":
+        if data.get("expansion"):
+            training_data.learning(data["expansion"], sys.modules[__name__])
+        return
+    if section == "Hyperparameter Optimization":
+        performance_search.render(trials, sys.modules[__name__], read_optional(model_root / "ensemble.json"))
+        return
+    if section == "Model Performance":
+        view = st.radio("Performance view", RESULT_VIEWS, horizontal=True, key="performance_section")
+        if view == "Archived Cohort Comparison" and research:
+            variant, normalized = research_workspace.controls("performance")
+            research_workspace.display(research, "performance", variant=variant, normalized=normalized)
+            return
     default = data["default_cohort"]
     cohort_keys = [default, *[key for key in data["cohorts"] if key != default]]
     with st.expander("Evaluation Details"):
@@ -606,9 +642,12 @@ def render(folder, model_root):
         st.caption("Models without the selected profile retain their recorded Balanced threshold. Table rows identify the point used.")
         download("Download evaluation JSON", cohort, "evaluation-" + key)
     with st.container(border=True, key="performance_toolbar"):
-        view = st.radio("Performance view", SECTIONS, horizontal=True, key="performance_section")
-        if view != "Adaptive Ensemble":
-            st.caption(f"{cohort['label']} · {cohort_protocol(key, cohort)} · {cohort['rows']:,} labeled flows")
+        if section != "Model Performance":
+            view = {"Attack and Protocol Performance": "Attack Performance",
+                    "Generalization and Independent Evaluation": "Training and Generalization",
+                    "Efficiency and Runtime": "Efficiency and Explainability",
+                    "Datasets and Preprocessing": "Dataset Analysis"}.get(section, "Overview")
+        st.caption(f"{cohort['label']} · {cohort_protocol(key, cohort)} · {cohort['rows']:,} labeled flows")
     if key in {"independent", "diagnostic_rerun"}:
         st.caption("Kenjiro and Somfy were inspected during the prior release evaluation. This cohort is diagnostic data.")
     names = list(dict.fromkeys([selected, *comparison_names]))
@@ -624,16 +663,10 @@ def render(folder, model_root):
         detection_curves(cohort, selected, names, colors)
     elif view == "Attack Performance":
         attack_performance(data, cohort, selected, names, colors)
-    elif view == "Hyperparameter Optimization":
-        performance_search.render(trials, sys.modules[__name__], read_optional(model_root / "ensemble.json"))
-    elif view == "Adaptive Ensemble":
-        adaptive_view(folder, model_root)
     elif view == "Training and Generalization":
         generalization(data, trials, selected, cohort)
     elif view == "Efficiency and Explainability":
         efficiency(data, trials, cohort, names, profile, colors, folder)
-    elif view == "Training Data":
-        training_data.render(data.get("expansion"), sys.modules[__name__])
     else:
         dataset_analysis(cohort, key, data)
     if cohort["rows"]:
